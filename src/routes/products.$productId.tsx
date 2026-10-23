@@ -89,7 +89,7 @@ function ProductPage() {
       </div>
 
       <PriceHistory history={product.history} />
-      <OffersList offers={product.offers} />
+      <OffersList productId={product._id} offers={product.offers} />
     </main>
   )
 }

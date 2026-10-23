@@ -4,7 +4,8 @@ import { internal } from './_generated/api'
 import { recordCheck } from './prices'
 import { loadRates } from './rates'
 import { toPln } from './lib/currency'
-import { countryFromUrl, normalizeUrl, shopFromUrl } from './lib/pageReader'
+import { normalizeUrl } from './lib/pageReader'
+import { insertOffer } from './offers'
 import { money, priceSource, productInfo } from './validators'
 
 const SPARKLINE_POINTS = 30
@@ -81,24 +82,15 @@ export const add = mutation({
     inStock: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const url = normalizeUrl(args.url)
     const existing = await ctx.db
       .query('offers')
-      .withIndex('by_url', (q) => q.eq('url', url))
+      .withIndex('by_url', (q) => q.eq('url', normalizeUrl(args.url)))
       .first()
     if (existing) return { status: 'duplicate' as const, productId: existing.productId }
 
     const productId = await ctx.db.insert('products', args.product)
-    await ctx.db.insert('offers', {
-      productId,
-      url,
-      shop: shopFromUrl(url),
-      country: countryFromUrl(url),
-      price: args.price,
-      priceSource: args.priceSource,
-      inStock: args.inStock,
-      checkedAt: Date.now(),
-    })
+    const { url, price, priceSource, inStock } = args
+    await insertOffer(ctx, { productId, url, price, priceSource, inStock })
     // The first point of the price history. Without a rate for the currency yet, fetch
     // rates first and record right after.
     if (!(await recordCheck(ctx, productId))) {

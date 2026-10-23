@@ -1,7 +1,51 @@
 import { ConvexError, v } from 'convex/values'
-import { mutation } from './_generated/server'
+import { mutation, type MutationCtx } from './_generated/server'
+import type { Id } from './_generated/dataModel'
+import { countryFromUrl, normalizeUrl, shopFromUrl, type Money } from './lib/pageReader'
 import { recordCheck } from './prices'
-import { money } from './validators'
+import { money, priceSource } from './validators'
+
+type NewOffer = {
+  productId: Id<'products'>
+  url: string
+  price?: Money
+  priceSource: 'page' | 'manual'
+  inStock?: boolean
+}
+
+/** Inserts an offer unless its page is already tracked; returns the existing one's product then. */
+export async function insertOffer(ctx: MutationCtx, offer: NewOffer) {
+  const url = normalizeUrl(offer.url)
+  const existing = await ctx.db
+    .query('offers')
+    .withIndex('by_url', (q) => q.eq('url', url))
+    .first()
+  if (existing) return { status: 'duplicate' as const, productId: existing.productId }
+  await ctx.db.insert('offers', {
+    ...offer,
+    url,
+    shop: shopFromUrl(url),
+    country: countryFromUrl(url),
+    checkedAt: Date.now(),
+  })
+  return { status: 'added' as const, productId: offer.productId }
+}
+
+// Adds another shop page to an existing product, then re-records the lowest price.
+export const add = mutation({
+  args: {
+    productId: v.id('products'),
+    url: v.string(),
+    price: v.optional(money),
+    priceSource,
+    inStock: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const result = await insertOffer(ctx, args)
+    if (result.status === 'added') await recordCheck(ctx, args.productId)
+    return result
+  },
+})
 
 // Sets a new price on an offer whose price is typed in by hand (the shop blocks reading
 // or shows no price). Page-read offers are updated by the daily check instead.

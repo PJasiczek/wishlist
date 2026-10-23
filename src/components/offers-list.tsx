@@ -3,6 +3,8 @@ import { useMutation } from 'convex/react'
 import { ConvexError } from 'convex/values'
 import type { FunctionReturnType } from 'convex/server'
 import { api } from '../../convex/_generated/api'
+import type { Id } from '../../convex/_generated/dataModel'
+import { AddOfferForm } from '@/components/add-offer-form'
 import { PriceFields } from '@/components/price-fields'
 import { Button } from '@/components/ui/button'
 import { formatMoney, parseMoneyInput } from '@/lib/money'
@@ -11,7 +13,7 @@ type Offer = NonNullable<FunctionReturnType<typeof api.products.get>>['offers'][
 
 // "Offers" on the product page: every tracked shop, cheapest first, with where its price
 // comes from. States are written out, never shown by colour or greying alone.
-export function OffersList({ offers }: { offers: Offer[] }) {
+export function OffersList({ productId, offers }: { productId: Id<'products'>; offers: Offer[] }) {
   const titleId = useId()
   return (
     <section aria-labelledby={titleId} className="mt-12">
@@ -25,6 +27,7 @@ export function OffersList({ offers }: { offers: Offer[] }) {
           <OfferRow key={offer._id} offer={offer} canRemove={offers.length > 1} />
         ))}
       </ul>
+      <AddOfferForm productId={productId} />
     </section>
   )
 }
