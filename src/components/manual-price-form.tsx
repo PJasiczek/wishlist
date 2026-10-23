@@ -4,7 +4,8 @@ import { api } from '../../convex/_generated/api'
 import { countryFromUrl, shopFromUrl, type PageReading } from '../../convex/lib/pageReader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { CURRENCIES, parseMoneyInput } from '@/lib/money'
+import { PriceFields } from '@/components/price-fields'
+import { parseMoneyInput } from '@/lib/money'
 
 type Props = {
   url: string
@@ -90,40 +91,13 @@ export function ManualPriceForm({ url, reading, onCancel, onAdded }: Props) {
             </label>
             <Input id={`${id}-name`} value={name} onChange={(e) => setName(e.target.value)} className="h-11" />
           </div>
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <label htmlFor={`${id}-price`} className="mb-1.5 block text-sm font-medium">
-                Price
-              </label>
-              <Input
-                id={`${id}-price`}
-                inputMode="decimal"
-                autoComplete="off"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? `${id}-error` : undefined}
-                className="h-11 font-mono"
-              />
-            </div>
-            <div>
-              <label htmlFor={`${id}-currency`} className="mb-1.5 block text-sm font-medium">
-                Currency
-              </label>
-              <select
-                id={`${id}-currency`}
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="h-11 rounded-md border border-input bg-transparent px-3 text-sm"
-              >
-                {CURRENCIES.map((code) => (
-                  <option key={code} value={code} className="bg-card">
-                    {code}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+          <PriceFields
+            price={price}
+            currency={currency}
+            onPriceChange={setPrice}
+            onCurrencyChange={setCurrency}
+            errorId={error ? `${id}-error` : undefined}
+          />
           {error && (
             <p id={`${id}-error`} role="alert" className="text-sm text-destructive">
               {error}
