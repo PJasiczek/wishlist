@@ -1,0 +1,57 @@
+import { useId } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { FILTERS, SORTS, type Filter, type ListSearch, type Sort } from '@/lib/list-view'
+import { cn } from '@/lib/utils'
+
+const FILTER_LABELS: Record<Filter, string> = { all: 'All', dropped: 'Price dropped', lowest: 'At lowest price' }
+const SORT_LABELS: Record<Sort, string> = { added: 'Recently added', drop: 'Biggest drop', price: 'Price, low to high' }
+
+// Filter chips and the sort select above the gallery. Both write to the URL.
+// Chips are links (they change the view's address); the current one has aria-current.
+export function ListToolbar({ search, counts }: { search: ListSearch; counts: Record<Filter, number> }) {
+  const sortId = useId()
+  const navigate = useNavigate({ from: '/' })
+  const current = search.filter ?? 'all'
+
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <nav aria-label="Filter products" className="flex flex-wrap gap-2">
+        {FILTERS.map((filter) => (
+          <Link
+            key={filter}
+            to="/"
+            search={(prev) => ({ ...prev, filter: filter === 'all' ? undefined : filter })}
+            aria-current={filter === current ? 'true' : undefined}
+            className={cn(
+              'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium',
+              filter === current ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
+            )}
+          >
+            {FILTER_LABELS[filter]}
+            <span className={cn('font-mono text-xs', filter === current ? 'opacity-80' : 'text-muted-foreground')}>
+              {counts[filter]}
+            </span>
+          </Link>
+        ))}
+      </nav>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <label htmlFor={sortId}>Sort</label>
+        <select
+          id={sortId}
+          value={search.sort ?? 'added'}
+          onChange={(event) => {
+            const sort = SORTS.find((s) => s === event.target.value)
+            void navigate({ search: (prev) => ({ ...prev, sort: sort === 'added' ? undefined : sort }) })
+          }}
+          className="h-11 rounded-xl border bg-card px-3 font-medium text-foreground"
+        >
+          {SORTS.map((sort) => (
+            <option key={sort} value={sort}>
+              {SORT_LABELS[sort]}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  )
+}
