@@ -1,10 +1,11 @@
 import type { FunctionReturnType } from 'convex/server'
 import type { api } from '../../convex/_generated/api'
+import { RemoveProductButton } from '@/components/remove-product-button'
 import { formatMoney } from '@/lib/money'
 
 export type ListedProduct = FunctionReturnType<typeof api.products.list>[number]
 
-// One product in the gallery (variant A2): photo on a lit tile, name, shop and price.
+// One product in the gallery (variant A2): photo on a lit tile, name, shop, price and remove.
 export function ProductCard({ product }: { product: ListedProduct }) {
   const offer = product.offers[0]
 
@@ -43,9 +44,12 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             )}
           </p>
         )}
-        <p className="mt-2.5 font-mono text-xl font-medium tracking-tight">
-          {offer?.price ? formatMoney(offer.price) : 'No price yet'}
-        </p>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <p className="font-mono text-xl font-medium tracking-tight">
+            {offer?.price ? formatMoney(offer.price) : 'No price yet'}
+          </p>
+          <RemoveProductButton productId={product._id} name={product.name} />
+        </div>
       </div>
     </li>
   )

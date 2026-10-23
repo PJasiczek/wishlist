@@ -28,7 +28,7 @@ function Home() {
       </section>
 
       <section aria-labelledby="products-title" className="mt-12">
-        <h2 id="products-title" className="sr-only">
+        <h2 id="products-title" tabIndex={-1} className="sr-only">
           Products
         </h2>
         {products.length === 0 ? (

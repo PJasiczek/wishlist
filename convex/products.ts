@@ -53,3 +53,16 @@ export const add = mutation({
     return { status: 'added' as const, productId }
   },
 })
+
+// Deletes a product together with all of its offers.
+export const remove = mutation({
+  args: { productId: v.id('products') },
+  handler: async (ctx, { productId }) => {
+    const offers = await ctx.db
+      .query('offers')
+      .withIndex('by_product', (q) => q.eq('productId', productId))
+      .collect()
+    await Promise.all(offers.map((offer) => ctx.db.delete(offer._id)))
+    await ctx.db.delete(productId)
+  },
+})
