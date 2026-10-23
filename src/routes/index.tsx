@@ -1,16 +1,27 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { convexQuery } from '@convex-dev/react-query'
+import { api } from '../../convex/_generated/api'
 import { AddProductForm } from '@/components/add-product-form'
+import { ProductCard } from '@/components/product-card'
 
-export const Route = createFileRoute('/')({ component: Home })
+const productsQuery = convexQuery(api.products.list, {})
+
+export const Route = createFileRoute('/')({
+  loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
+  component: Home,
+})
 
 function Home() {
+  const { data: products } = useSuspenseQuery(productsQuery)
+
   return (
     <main className="mx-auto max-w-6xl px-6 pt-8 pb-16">
       <section
         aria-labelledby="page-title"
-        className="grid items-end gap-8 md:grid-cols-[auto_minmax(0,40rem)] md:justify-between"
+        className="grid items-start gap-8 md:grid-cols-[auto_minmax(0,40rem)] md:justify-between"
       >
-        <h1 id="page-title" className="text-3xl font-semibold tracking-tight md:mb-[4.25rem]">
+        <h1 id="page-title" className="text-3xl font-semibold tracking-tight md:mt-10">
           Wishlist
         </h1>
         <AddProductForm />
@@ -20,12 +31,18 @@ function Home() {
         <h2 id="products-title" className="sr-only">
           Products
         </h2>
-        <div className="rounded-2xl border border-dashed px-6 py-16 text-center">
-          <p className="font-medium">Your wishlist is empty</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Add a product above by its EAN, its name or a link to a shop page.
-          </p>
-        </div>
+        {products.length === 0 ? (
+          <div className="rounded-2xl border border-dashed px-6 py-16 text-center">
+            <p className="font-medium">Your wishlist is empty</p>
+            <p className="mt-1 text-sm text-muted-foreground">Paste a link to a product page above to add it.</p>
+          </div>
+        ) : (
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-8">
+            {products.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   )

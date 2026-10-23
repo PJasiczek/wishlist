@@ -11,6 +11,7 @@
 import type * as lib_pageReader from "../lib/pageReader.js";
 import type * as lib_robots from "../lib/robots.js";
 import type * as pages from "../pages.js";
+import type * as products from "../products.js";
 import type * as validators from "../validators.js";
 
 import type {
@@ -23,6 +24,7 @@ declare const fullApi: ApiFromModules<{
   "lib/pageReader": typeof lib_pageReader;
   "lib/robots": typeof lib_robots;
   pages: typeof pages;
+  products: typeof products;
   validators: typeof validators;
 }>;
 
