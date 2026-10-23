@@ -8,10 +8,12 @@
  * @module
  */
 
+import type * as lib_currency from "../lib/currency.js";
 import type * as lib_pageReader from "../lib/pageReader.js";
 import type * as lib_robots from "../lib/robots.js";
 import type * as pages from "../pages.js";
 import type * as products from "../products.js";
+import type * as rates from "../rates.js";
 import type * as validators from "../validators.js";
 
 import type {
@@ -21,10 +23,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "lib/currency": typeof lib_currency;
   "lib/pageReader": typeof lib_pageReader;
   "lib/robots": typeof lib_robots;
   pages: typeof pages;
   products: typeof products;
+  rates: typeof rates;
   validators: typeof validators;
 }>;
 

@@ -18,4 +18,11 @@ export default defineSchema({
   })
     .index('by_product', ['productId'])
     .index('by_url', ['url']),
+
+  // Average NBP rates (table A), refreshed before each daily price check.
+  rates: defineTable({
+    currency: v.string(), // ISO 4217, e.g. "EUR"
+    plnPerUnit: v.number(),
+    date: v.string(), // NBP table date, e.g. "2026-10-23"
+  }).index('by_currency', ['currency']),
 })
