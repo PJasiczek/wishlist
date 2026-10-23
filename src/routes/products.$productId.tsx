@@ -52,7 +52,7 @@ function ProductPage() {
       <div className="mt-3 grid items-start gap-10 md:grid-cols-2">
         <div className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-3xl border bg-[radial-gradient(circle_at_50%_42%,#2b2f38_0%,var(--muted)_62%)]">
           {product.imageUrl ? (
-            <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" className="h-4/5 w-auto max-w-[80%] rounded-2xl bg-white object-contain p-4" />
+            <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" className="absolute inset-[10%] size-4/5 rounded-2xl bg-white object-contain p-4" />
           ) : (
             <span aria-hidden="true" className="text-6xl font-semibold text-muted-foreground">
               {product.name.charAt(0)}

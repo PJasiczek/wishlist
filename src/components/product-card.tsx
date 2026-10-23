@@ -27,7 +27,7 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="size-3/4 rounded-xl bg-white object-contain p-3"
+            className="absolute inset-[12.5%] size-3/4 rounded-xl bg-white object-contain p-3"
           />
         ) : (
           <span aria-hidden="true" className="text-4xl font-semibold text-muted-foreground">
