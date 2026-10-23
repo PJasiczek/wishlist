@@ -1,0 +1,156 @@
+import { useState } from 'react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { convexQuery } from '@convex-dev/react-query'
+import { useAction } from 'convex/react'
+import { ConvexError } from 'convex/values'
+import type { FunctionReturnType } from 'convex/server'
+import { api } from '../../convex/_generated/api'
+import type { Id } from '../../convex/_generated/dataModel'
+import { OffersList } from '@/components/offers-list'
+import { PriceHistory } from '@/components/price-history'
+import { RemoveProductButton } from '@/components/remove-product-button'
+import { Button } from '@/components/ui/button'
+import { formatMoney } from '@/lib/money'
+import { isAtLowest } from '@/lib/price-change'
+
+// Convex validates the id; an unknown or malformed one renders "not found" below.
+const productQuery = (productId: string) => convexQuery(api.products.get, { productId: productId as Id<'products'> })
+
+export const Route = createFileRoute('/products/$productId')({
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(productQuery(params.productId)),
+  component: ProductPage,
+})
+
+function ProductPage() {
+  const { productId } = Route.useParams()
+  const { data: product } = useSuspenseQuery(productQuery(productId))
+  const navigate = useNavigate()
+
+  if (!product) {
+    return (
+      <main className="mx-auto max-w-6xl px-6 py-16">
+        <h1 className="text-2xl font-semibold">Product not found</h1>
+        <p className="mt-2 text-muted-foreground">It may have been removed.</p>
+        <Link to="/" className="mt-4 inline-flex min-h-11 items-center underline">
+          Back to your wishlist
+        </Link>
+      </main>
+    )
+  }
+
+  const lowest = product.offers[0]
+  const source = product.offers.find((offer) => offer.priceSource === 'page') ?? lowest
+  const added = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(product._creationTime)
+
+  return (
+    <main className="mx-auto max-w-6xl px-6 pt-4 pb-16">
+      <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm">
+        <span aria-hidden="true">←</span> Wishlist
+      </Link>
+
+      <div className="mt-3 grid items-start gap-10 md:grid-cols-2">
+        <div className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-3xl border bg-[radial-gradient(circle_at_50%_42%,#2b2f38_0%,var(--muted)_62%)]">
+          {product.imageUrl ? (
+            <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" className="absolute inset-[10%] size-4/5 rounded-2xl bg-white object-contain p-4" />
+          ) : (
+            <span aria-hidden="true" className="text-6xl font-semibold text-muted-foreground">
+              {product.name.charAt(0)}
+            </span>
+          )}
+          {isAtLowest(product) && (
+            <span className="absolute top-4 left-4 rounded-full border border-price-down/40 bg-background/85 px-3 py-1 text-xs font-medium text-price-down">
+              <span aria-hidden="true">↓ </span>Lowest since added
+            </span>
+          )}
+        </div>
+
+        <div>
+          {product.brand && <p className="text-sm text-muted-foreground">{product.brand}</p>}
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{product.name}</h1>
+          <p className="mt-2 tabular-nums text-xs text-muted-foreground">
+            {product.ean ? `EAN ${product.ean} · ` : ''}added {added}
+          </p>
+          {product.description && (
+            <>
+              <p lang={product.descriptionLang} className="mt-5 max-w-prose">
+                {product.description}
+              </p>
+              {source && <p className="mt-1 text-xs text-muted-foreground">Description from {source.shop}</p>}
+            </>
+          )}
+
+          {lowest && <PriceCard product={product} />}
+
+          <div className="mt-4">
+            <RemoveProductButton productId={product._id} name={product.name} onRemoved={() => void navigate({ to: '/' })} />
+          </div>
+        </div>
+      </div>
+
+      <PriceHistory history={product.history} />
+      <OffersList productId={product._id} offers={product.offers} />
+    </main>
+  )
+}
+
+type LoadedProduct = NonNullable<FunctionReturnType<typeof api.products.get>>
+
+// The lowest price now, where it is, and the two things you can do about it.
+function PriceCard({ product }: { product: LoadedProduct }) {
+  const checkNow = useAction(api.prices.checkNow)
+  const [status, setStatus] = useState('')
+  const [checking, setChecking] = useState(false)
+  const lowest = product.offers[0]
+  const hasPageOffers = product.offers.some((offer) => offer.priceSource === 'page')
+
+  return (
+    <div className="mt-6 rounded-2xl border bg-card p-5">
+      <p className="text-sm text-muted-foreground">
+        {product.offers.length > 1 ? `Lowest of ${product.offers.length} shops` : 'Price'}
+      </p>
+      <p className="mt-1 tabular-nums text-4xl font-medium tracking-tight">
+        {lowest.pln !== undefined ? formatMoney({ amount: lowest.pln, currency: 'PLN' }) : 'No price yet'}
+        {lowest.price && lowest.price.currency !== 'PLN' && (
+          <span className="ml-2 text-base text-muted-foreground">{formatMoney(lowest.price)}</span>
+        )}
+      </p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {lowest.shop}
+        {lowest.country ? ` · ${lowest.country}` : ''} · item price, shipping not included
+        {lowest.priceSource === 'manual' ? ' · entered by you' : ''}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button asChild>
+          <a href={lowest.url} target="_blank" rel="noopener noreferrer">
+            Buy at {lowest.shop} <span aria-hidden="true">↗</span>
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </Button>
+        {hasPageOffers && (
+          <Button
+            variant="outline"
+            disabled={checking}
+            onClick={async () => {
+              setChecking(true)
+              setStatus('Checking prices…')
+              try {
+                await checkNow({ productId: product._id })
+                setStatus('Prices checked.')
+              } catch (error) {
+                setStatus(error instanceof ConvexError ? String(error.data) : 'Checking failed. Try again later.')
+              } finally {
+                setChecking(false)
+              }
+            }}
+          >
+            Check prices now
+          </Button>
+        )}
+      </div>
+      <p role="status" className="mt-2 text-sm empty:hidden">
+        {status}
+      </p>
+    </div>
+  )
+}

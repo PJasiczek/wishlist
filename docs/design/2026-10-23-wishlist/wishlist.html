@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishlist mocks, 2026-10-23</title>
+<style>
+  :root {
+    --ink: #09090b;
+    --muted: #63636b;
+    --line: #e4e4e7;
+    --tile: #f4f4f5;
+    --paper: #ffffff;
+    --down: #0f7a3d;
+    --up: #b42318;
+    --focus: #2563eb;
+    --sans: "Inter", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Fragment Mono", "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: #000; color: #fff; font: 15px/1.5 var(--sans); }
+  .frame { max-width: 1240px; margin: 0 auto; padding: 32px 20px 80px; }
+  .frame > h1 { font-size: 22px; margin: 0 0 6px; }
+  .frame > p, .note { color: #c7c7cc; margin: 0 0 8px; max-width: 75ch; }
+  .frame > h2 { font-size: 18px; margin: 56px 0 8px; padding-top: 16px; border-top: 1px solid #333; }
+  .frame > h2 .tag { display: inline-block; min-width: 28px; margin-right: 8px; font-family: var(--mono); color: #fff; }
+
+  /* Product screen surface */
+  .screen { background: var(--paper); color: var(--ink); border-radius: 12px; padding: 24px; margin-top: 16px; overflow: hidden; }
+  .screen h1, .screen h2, .screen h3 { margin: 0; letter-spacing: -0.01em; }
+  .screen a:not(.btn):not(.r-btn) { color: inherit; }
+  .screen .btn.secondary, .screen .btn.ghost { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card .tile svg { transition: transform .25s ease; }
+    .card:hover .tile svg { transform: scale(1.04); }
+  }
+
+  .appbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .wordmark { font-weight: 600; font-size: 17px; }
+  .wordmark span { color: var(--muted); font-weight: 400; margin-left: 6px; font-size: 14px; }
+  .updated { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .addbar { margin: 28px 0 8px; max-width: 720px; }
+  .addbar h1 { font-size: 30px; line-height: 1.15; font-weight: 600; margin-bottom: 16px; max-width: 22ch; }
+  .addbar label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .addrow { display: flex; gap: 8px; }
+  .input { flex: 1; min-width: 0; height: 44px; border: 1px solid #a1a1aa; border-radius: 8px; padding: 0 14px; font: inherit; color: var(--ink); background: #fff; }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .btn { height: 44px; min-width: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font: 500 14px var(--sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+  .btn.secondary { background: #fff; color: var(--ink); border-color: #a1a1aa; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: transparent; }
+  .btn.sm { height: 36px; padding: 0 12px; font-size: 13px; }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 28px 0 16px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: 500 13px var(--sans); color: var(--ink); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .sort { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .sort select { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: 500 13px var(--sans); color: var(--ink); background: #fff; }
+
+  /* Variant A: gallery */
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px 20px; }
+  .card { position: relative; }
+  .card a.cover { text-decoration: none; }
+  .card a.cover::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 8px; }
+  .card:has(a.cover:focus-visible) { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
+  .card a.cover:focus-visible { outline: none; }
+  .tile { aspect-ratio: 1 / 1; background: var(--tile); border-radius: 8px; display: grid; place-items: center; overflow: hidden; position: relative; }
+  .tile svg { width: 56%; height: auto; }
+  .badge { position: absolute; top: 10px; left: 10px; font: 500 12px var(--sans); background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 10px; display: inline-flex; gap: 4px; align-items: center; }
+  .meta { padding-top: 12px; }
+  .meta h3 { font-size: 15px; font-weight: 500; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .pricerow { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: 8px; }
+  .price { font-family: var(--mono); font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .price small { font-family: var(--sans); font-weight: 400; font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .delta { font: 500 12px var(--sans); white-space: nowrap; }
+  .delta.down { color: var(--down); }
+  .delta.up { color: var(--up); }
+  .delta.flat { color: var(--muted); }
+  .spark { width: 96px; height: 28px; flex: none; }
+  .spark polyline { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+
+  /* Add flow states */
+  .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .state h3 { font-size: 12px; font-family: var(--mono); font-weight: 400; color: var(--muted); margin-bottom: 10px; }
+  .candidates { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
+  .candidates li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .candidates li:first-child { border-top: 0; }
+  .thumb { width: 48px; height: 48px; border-radius: 6px; background: var(--tile); flex: none; display: grid; place-items: center; }
+  .thumb svg { width: 70%; }
+  .candidates .grow { flex: 1; min-width: 0; }
+  .candidates .t { font-size: 14px; font-weight: 500; }
+  .skeleton .tile { background: var(--tile); }
+  .skeleton .bar { height: 12px; background: var(--tile); border-radius: 4px; margin-top: 10px; }
+  .alert { border: 1px solid var(--line); border-left: 4px solid var(--up); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+  .alert.info { border-left-color: var(--ink); }
+  .alert strong { display: flex; gap: 6px; align-items: center; margin-bottom: 2px; }
+
+  /* Variant B: list */
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .rowhead, .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 120px 110px 120px 24px; gap: 16px; align-items: center; }
+  .rowhead { font-size: 12px; color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .row { padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; min-height: 88px; }
+  .row:hover { background: #fafafa; }
+  .row .thumb { width: 64px; height: 64px; }
+  .row .spark { width: 120px; height: 32px; }
+  .row .price { text-align: right; }
+  .row .chev { color: var(--muted); }
+  @media (max-width: 720px) {
+    .rowhead { display: none; }
+    .row { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "img name price" "img spark delta"; row-gap: 4px; }
+    .row .thumb { grid-area: img; width: 56px; height: 56px; }
+    .row .n { grid-area: name; } .row .spark { grid-area: spark; } .row .delta { grid-area: delta; text-align: right; } .row .price { grid-area: price; } .row .chev { display: none; }
+  }
+
+  /* Variant C: gallery + panel */
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+  .split .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 16px; }
+  .split .card[aria-current="true"] .tile { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .panel { position: sticky; top: 16px; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .panel .tile { aspect-ratio: 4 / 3; }
+  .panel .tile svg { width: 40%; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } .panel { position: static; } }
+
+  /* Detail */
+  .back { font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 8px; }
+  .detail .tile svg { width: 50%; }
+  @media (max-width: 820px) { .detail { grid-template-columns: 1fr; gap: 24px; } }
+  .eyebrow { font-size: 13px; color: var(--muted); }
+  .detail h1 { font-size: 28px; font-weight: 600; line-height: 1.2; margin: 4px 0 6px; }
+  .ean { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .desc { font-size: 15px; color: #27272a; max-width: 60ch; margin: 16px 0 0; }
+  .lowest { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .lowest .label { font-size: 13px; color: var(--muted); }
+  .lowest .big { font-family: var(--mono); font-size: 36px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; margin: 4px 0; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .section { margin-top: 40px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .section-head h2 { font-size: 18px; font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+  .seg button { height: 36px; min-width: 56px; padding: 0 12px; border: 0; background: transparent; font: 500 13px var(--sans); border-radius: 6px; cursor: pointer; color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .stats { display: flex; gap: 32px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stats div { font-size: 13px; color: var(--muted); }
+  .stats b { display: block; font-family: var(--mono); font-weight: 500; color: var(--ink); font-size: 16px; }
+  .chartwrap { position: relative; }
+  .chart { width: 100%; max-width: 760px; height: auto; display: block; }
+  .chart .gridlines line { stroke: #ececef; }
+  .chart text { font: 11px var(--mono); fill: var(--muted); }
+  .chart .line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  .chart .xh { stroke: #a1a1aa; stroke-width: 1; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font: 12px var(--sans); padding: 6px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); display: none; }
+  .tip b { font-family: var(--mono); font-weight: 500; }
+  details { margin-top: 8px; font-size: 14px; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; font-weight: 500; color: var(--muted); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  td a { display: inline-flex; min-height: 36px; align-items: center; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+
+  /* ===== Round 2 ===== */
+  .frame > h2.round { margin-top: 96px; border-top-color: #555; }
+  .r2 { --r-bg: #fff; --r-fg: #09090b; --r-muted: #5f5f68; --r-line: #e7e7ea; --r-tile: #f2f3f5; --r-card: #fff; --r-down: #0f7a3d; --r-up: #b42318; --r-accent: #09090b; --r-on-accent: #fff; --r-radius: 20px;
+    padding: 0; background: var(--r-bg); color: var(--r-fg); position: relative; }
+  .r2 a:not(.r-btn) { color: inherit; }
+  .r2 :focus-visible { outline: 2px solid var(--r-focus, #2563eb); outline-offset: 2px; }
+  .r-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: color-mix(in srgb, var(--r-bg) 78%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--r-line); }
+  .r-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; min-height: 44px; color: var(--r-fg) !important; }
+  .r-updated { margin-left: auto; font: 12px var(--mono); color: var(--r-muted); }
+  .r-avatar { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--r-line); background: var(--r-tile); color: var(--r-fg); font: 600 13px var(--sans); cursor: pointer; }
+  .r-body { padding: 32px 24px 40px; }
+  .r-hero h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 24px; max-width: 16ch; }
+  .r-add label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .r-field { position: relative; display: flex; align-items: center; gap: 8px; max-width: 640px; height: 56px; padding: 6px 6px 6px 46px; border: 1px solid #a1a1aa; border-radius: 999px; background: var(--r-card); }
+  .r-field:focus-within { outline: 2px solid var(--r-focus, #2563eb); outline-offset: 2px; }
+  .r-search { position: absolute; left: 18px; color: var(--r-muted); }
+  .r-field input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; font: 15px var(--sans); color: var(--r-fg); outline: none; }
+  .r-field input::placeholder { color: var(--r-muted); }
+  .r-hint { font-size: 13px; color: var(--r-muted); margin: 8px 0 0 4px; }
+  .r-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; min-width: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font: 500 14px var(--sans); cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .r-btn.primary { background: var(--r-accent); color: var(--r-on-accent); }
+  .r-btn.secondary { background: var(--r-card); color: var(--r-fg); border-color: #a1a1aa; }
+  .r-btn.ghost { background: transparent; color: var(--r-fg); }
+  .r-btn.sm { height: 44px; padding: 0 14px; font-size: 13px; }
+  .r-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 40px 0 20px; }
+  .r-tools-title { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .r-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .r-chip { height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--r-line); background: var(--r-card); color: var(--r-fg); font: 500 13px var(--sans); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .r-chip span { font: 12px var(--mono); color: var(--r-muted); }
+  .r-chip[aria-pressed="true"] { background: var(--r-accent); color: var(--r-on-accent); border-color: var(--r-accent); }
+  .r-chip[aria-pressed="true"] span { color: inherit; opacity: .8; }
+  .r-sort { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--r-muted); }
+  .r-sort select { height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-card); color: var(--r-fg); font: 500 13px var(--sans); }
+  .r-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 32px 20px; }
+  .r-card { position: relative; }
+  .r-cover { text-decoration: none; }
+  .r-cover::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-radius); }
+  .r-card:has(.r-cover:focus-visible) { outline: 2px solid var(--r-focus, #2563eb); outline-offset: 6px; border-radius: var(--r-radius); }
+  .r-cover:focus-visible { outline: none; }
+  .r-tile { position: relative; aspect-ratio: 1 / 1; border-radius: var(--r-radius); background: var(--r-tile); display: grid; place-items: center; overflow: hidden; }
+  .r-prod { width: 52%; height: auto; }
+  .r-status { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; font: 500 12px var(--sans); background: var(--r-card); color: var(--r-down); box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+  .r-info { padding: 14px 4px 0; }
+  .r-name { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+  .r-meta { font-size: 13px; color: var(--r-muted); margin: 2px 0 0; }
+  .r-cc { display: inline-block; font: 500 10px var(--mono); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--r-line); vertical-align: 1px; }
+  .r-price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .r-price { font: 500 16px var(--mono); letter-spacing: -0.02em; white-space: nowrap; }
+  .r-orig { font: 12px var(--mono); color: var(--r-muted); margin-left: 6px; }
+  .r-delta { font: 500 12px var(--sans); white-space: nowrap; }
+  .r-delta.down { color: var(--r-down); } .r-delta.up { color: var(--r-up); } .r-delta.flat { color: var(--r-muted); }
+  .r-spark { display: block; width: 100%; height: 24px; margin-top: 8px; }
+  .r-spark polyline { fill: none; stroke: var(--r-fg); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .7; }
+  @media (prefers-reduced-motion: no-preference) {
+    .r-card .r-prod { transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+    .r-card:hover .r-prod { transform: scale(1.05) translateY(-2px); }
+  }
+
+  .r-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; text-decoration: none; }
+  .r-d-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; margin-top: 12px; align-items: start; }
+  .r-tile.big { aspect-ratio: 5 / 4; border-radius: calc(var(--r-radius) + 4px); }
+  .r-feature-note { display: none; }
+  .d3 .r-feature .r-feature-note { display: block; font-size: 14px; color: var(--r-muted); margin: 12px 0 16px; max-width: 30ch; }
+  .r-tile.big .r-prod { width: 46%; }
+  .r-eyebrow { font-size: 13px; color: var(--r-muted); margin: 0; }
+  .r2 .r-d-title { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; margin: 6px 0 8px; }
+  .r-mono { font: 12px var(--mono); color: var(--r-muted); margin: 0; }
+  .r-desc { font-size: 15px; margin: 18px 0 4px; max-width: 58ch; }
+  .r-source { font-size: 12px; color: var(--r-muted); margin: 0; }
+  .r-pricecard { margin-top: 24px; padding: 20px; border-radius: var(--r-radius); border: 1px solid var(--r-line); background: var(--r-card); }
+  .r-label { font-size: 13px; color: var(--r-muted); margin: 0; }
+  .r-big { font: 500 40px/1.1 var(--mono); letter-spacing: -0.04em; margin: 6px 0 4px; }
+  .r-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .r-section { margin-top: 48px; }
+  .r-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .r-section-head h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .r-count { font: 500 13px var(--mono); color: var(--r-muted); margin-left: 4px; }
+  .r-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--r-tile); }
+  .r-seg button { height: 38px; min-width: 64px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--r-fg); font: 500 13px var(--sans); cursor: pointer; }
+  .r-seg button[aria-pressed="true"] { background: var(--r-card); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+  .r-stats { display: flex; gap: 40px; flex-wrap: wrap; margin: 0 0 16px; }
+  .r-stats div { margin: 0; }
+  .r-stats dt { font-size: 13px; color: var(--r-muted); }
+  .r-stats dd { margin: 2px 0 0; font: 500 18px var(--mono); }
+  .r-stats dd .r-delta { font-size: 18px; }
+  .r-stats dd.s { font: 12px var(--sans); color: var(--r-muted); }
+  .r-chartwrap { position: relative; max-width: 820px; }
+  .r-chart { display: block; width: 100%; height: auto; }
+  .r-gridlines line { stroke: var(--r-line); }
+  .r-chart text { font: 11px var(--mono); fill: var(--r-muted); }
+  .r-area { fill: var(--r-fg); opacity: .05; }
+  .r-line { fill: none; stroke: var(--r-fg); stroke-width: 2; stroke-linejoin: round; }
+  .r-dot { fill: var(--r-fg); stroke: var(--r-bg); stroke-width: 2; }
+  .r-xh { stroke: var(--r-muted); stroke-dasharray: 3 3; }
+  .r-tip { position: absolute; display: none; transform: translate(-50%, -120%); pointer-events: none; padding: 6px 10px; border-radius: 10px; background: var(--r-fg); color: var(--r-bg); font: 12px var(--sans); white-space: nowrap; }
+  .r-tip b { font-family: var(--mono); font-weight: 500; }
+  .r-details { margin-top: 8px; font-size: 14px; }
+  .r-details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; }
+  .r-table { width: 100%; max-width: 820px; border-collapse: collapse; font-size: 14px; }
+  .r-table th, .r-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--r-line); }
+  .r-table th { font-size: 12px; font-weight: 500; color: var(--r-muted); }
+  .r-table .num { text-align: right; font-family: var(--mono); }
+  .r-offers { list-style: none; margin: 0; padding: 0; border-radius: var(--r-radius); border: 1px solid var(--r-line); background: var(--r-card); overflow: hidden; }
+  .r-offer { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 8px 8px 8px 20px; border-top: 1px solid var(--r-line); min-height: 60px; }
+  .r-offer:first-child { border-top: 0; }
+  .r-offer-shop { font-weight: 500; }
+  .r-offer-state { font-size: 13px; color: var(--r-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .r-offer-note { width: 100%; font-size: 12px; }
+  .r-offer-price { font: 500 15px var(--mono); text-align: right; }
+  .r-offer.muted .r-offer-state { color: var(--r-up); }
+  @media (max-width: 760px) {
+    .r-d-grid { grid-template-columns: 1fr; gap: 24px; }
+    .r-offer { grid-template-columns: 1fr auto; padding: 12px 8px 12px 16px; }
+    .r-offer-state { grid-column: 1; grid-row: 2; }
+    .r-offer-price { grid-column: 2; grid-row: 1; }
+    .r-offer .r-btn { grid-column: 2; grid-row: 2; }
+    .r-updated { display: none; }
+  }
+
+  /* A1 Shelf */
+  .d1 { --r-tile: #f1f2f4; }
+
+  /* A2 Night */
+  .d2 { --r-bg: #0c0d10; --r-fg: #f4f4f5; --r-muted: #a1a1aa; --r-line: #262931; --r-tile: #16181d; --r-card: #121419; --r-down: #4ade80; --r-up: #fca5a5; --r-accent: #f4f4f5; --r-on-accent: #0c0d10; --r-focus: #93c5fd; --r-radius: 16px; }
+  .d2 .r-field, .d2 .r-btn.secondary { border-color: #3a3d46; }
+  .d2 .r-tile { background: radial-gradient(circle at 50% 42%, #2b2f38 0%, #16181d 62%); border: 1px solid var(--r-line); }
+  .d2 .r-prod { filter: invert(.92); }
+  .d2 .r-status { background: rgb(12 13 16 / .8); box-shadow: none; border: 1px solid #2f5d3e; }
+  .d2 .r-hero h1 { font-size: 28px; margin-bottom: 20px; }
+  .d2 .r-hero { display: grid; grid-template-columns: auto minmax(0, 640px); gap: 32px; align-items: end; justify-content: space-between; }
+  .d2 .r-hero h1 { margin: 0 0 34px; }
+  .d2 .r-price { font-size: 20px; }
+  .d2 .r-spark polyline { stroke: var(--r-down); opacity: .9; }
+  .d2 .r-card:nth-child(2) .r-spark polyline, .d2 .r-card:nth-child(6) .r-spark polyline { stroke: var(--r-up); }
+  .d2 .r-card:nth-child(3) .r-spark polyline { stroke: var(--r-muted); }
+  .d2 .r-seg button[aria-pressed="true"] { background: #2b2f38; }
+  .d2 .r-area { opacity: .1; }
+  @media (max-width: 860px) { .d2 .r-hero { grid-template-columns: 1fr; } .d2 .r-hero h1 { margin-bottom: 0; } }
+
+  /* A3 Bento */
+  .d3 { --r-bg: #f3f4f7; --r-tile: #f3f4f7; --r-line: #e3e5ea; --r-accent: #4338ca; --r-focus: #4338ca; --r-radius: 24px; --r-muted: #5b5f6b; }
+  .d3 .r-card { background: var(--r-card); border-radius: var(--r-radius); padding: 10px 10px 16px; box-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 8px 24px rgb(16 24 40 / .05); }
+  .d3 .r-tile { border-radius: 16px; }
+  .d3 .r-info { padding: 14px 8px 0; }
+  .d3 .r-grid { gap: 20px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .d3 .r-feature { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .d3 .r-feature .r-info { display: flex; flex-direction: column; padding: 16px 12px 8px; }
+  .d3 .r-feature .r-name { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .d3 .r-feature .r-price { font-size: 28px; }
+  .d3 .r-feature .r-price-row { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: auto; }
+  .d3 .r-feature .r-spark { height: 72px; margin-top: 16px; }
+  .d3 .r-spark polyline { stroke: var(--r-accent); opacity: 1; }
+  @media (max-width: 620px) { .d3 .r-feature { grid-column: auto; grid-template-columns: 1fr; } }
+  .r-bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 40px; }
+  .r-bento-tile { text-align: left; display: grid; gap: 2px; padding: 18px 20px; min-height: 120px; border-radius: var(--r-radius); border: 1px solid var(--r-line); background: var(--r-card); color: var(--r-fg); font: inherit; cursor: pointer; }
+  .r-bento-tile .k { font-size: 13px; font-weight: 500; }
+  .r-bento-tile .v { font: 500 34px/1.1 var(--mono); letter-spacing: -0.04em; }
+  .r-bento-tile .s { font-size: 12px; color: var(--r-muted); }
+  .r-bento-tile[aria-pressed="true"] { background: var(--r-accent); color: #fff; border-color: var(--r-accent); }
+  .r-bento-tile[aria-pressed="true"] .s { color: #e0e7ff; }
+  .d3 .r-pricecard, .d3 .r-offers { border: 0; box-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 8px 24px rgb(16 24 40 / .05); }
+  .d3 .r-tile.big { background: var(--r-card); }
+  .d3 .r-line { stroke: var(--r-accent); } .d3 .r-area { fill: var(--r-accent); opacity: .08; } .d3 .r-dot { fill: var(--r-accent); }
+  .d3 .r-seg { background: #e6e8ee; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <h1>Wishlist: UI mocks</h1>
+  <p>Three ways to show the list, styled after curated.supply (white page, gray product tiles, Inter, small mono details). The add flow and the product page are shared by all three. App copy is Polish. Pick A, B or C, or a mix.</p>
+  <p><strong>Picked 2026-10-23: variant A.</strong> The interface ships in English; the Polish copy in round 1 predates that decision. <a href="#round-2">Round 2</a> restyles A in three modern directions.</p>
+  <p class="note">Product images are placeholder drawings; the real app shows photos from the price provider on the same gray tile.</p>
+
+  <!-- ===================== SHARED: ADD FLOW ===================== -->
+  <h2><span class="tag">0</span>Add flow (shared)</h2>
+  <p class="note">One field accepts both. 8 or 13 digits with a valid checksum is treated as an EAN; anything else is a name search that returns candidates to pick from.</p>
+  <div class="screen">
+    <div class="states">
+      <div class="state">
+        <h3>1. Name search: pick a match</h3>
+        <label for="q1" style="font-size:13px;font-weight:500">EAN lub nazwa produktu</label>
+        <div class="addrow" style="margin-top:6px"><input id="q1" class="input" value="sony wh-1000xm5"><button class="btn" type="button">Szukaj</button></div>
+        <p class="hint" id="c-count" aria-live="polite">Znaleziono 3 produkty. Wybierz właściwy.</p>
+        <ul class="candidates" aria-labelledby="c-count">
+          <li><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-head"/></svg></div><div class="grow"><div class="t">Sony WH-1000XM5 czarne</div><div class="sub">od <span class="price" style="font-size:13px">1&nbsp;199&nbsp;zł</span> · 14 ofert</div></div><button class="btn sm" type="button" aria-label="Dodaj: Sony WH-1000XM5 czarne">Dodaj</button></li>
+          <li><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-head"/></svg></div><div class="grow"><div class="t">Sony WH-1000XM5 srebrne</div><div class="sub">od <span class="price" style="font-size:13px">1&nbsp;249&nbsp;zł</span> · 9 ofert</div></div><button class="btn sm" type="button" aria-label="Dodaj: Sony WH-1000XM5 srebrne">Dodaj</button></li>
+          <li><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-head"/></svg></div><div class="grow"><div class="t">Sony WH-1000XM5 etui</div><div class="sub">od <span class="price" style="font-size:13px">89&nbsp;zł</span> · 4 oferty</div></div><button class="btn sm" type="button" aria-label="Dodaj: Sony WH-1000XM5 etui">Dodaj</button></li>
+        </ul>
+      </div>
+      <div class="state">
+        <h3>2. Added, prices loading</h3>
+        <div class="card skeleton" style="max-width:260px">
+          <div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100" style="opacity:.35"><use href="#i-head"/></svg></div>
+          <div class="meta"><h3>Sony WH-1000XM5 czarne</h3><p class="sub" role="status" style="margin:4px 0 0">Szukam najniższej ceny…</p><div class="bar" style="width:40%"></div></div>
+        </div>
+      </div>
+      <div class="state">
+        <h3>3. EAN not found</h3>
+        <div class="alert" role="alert"><strong><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Nie znaleziono produktu</strong>Brak wyników dla EAN <span class="ean">5901234123457</span>. Sprawdź cyfry albo wpisz nazwę produktu.</div>
+        <h3 style="margin-top:20px">4. Already on the list</h3>
+        <div class="alert info" role="status"><strong>Ten produkt jest już na liście</strong><a href="#detail">Pokaż Fellow Stagg EKG</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VARIANT A ===================== -->
+  <h2><span class="tag">A</span>Gallery</h2>
+  <p class="note">Closest to curated.supply. Square gray tiles, name and source under the image, lowest price with a 90-day sparkline. Clicking a card opens the product page (section D).</p>
+  <div class="screen">
+    <header class="appbar"><div class="wordmark">Lista życzeń<span>6 produktów</span></div><div class="updated">Ceny sprawdzone dziś, 06:00</div></header>
+    <section class="addbar" aria-labelledby="a-h">
+      <h1 id="a-h">Rzeczy, na które czekam, aż stanieją</h1>
+      <label for="qa">EAN lub nazwa produktu</label>
+      <div class="addrow"><input id="qa" class="input" placeholder="np. 4548736132610 albo Sony WH-1000XM5" aria-describedby="qa-hint"><button class="btn" type="button">Dodaj</button></div>
+      <p class="hint" id="qa-hint">Znajdziemy zdjęcie, opis i najniższą cenę w polskich sklepach.</p>
+    </section>
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Filtr"><button class="chip" aria-pressed="true">Wszystkie</button><button class="chip" aria-pressed="false">Potaniały</button><button class="chip" aria-pressed="false">Najniższa cena</button></div>
+      <label class="sort">Sortuj<select><option>Ostatnio dodane</option><option>Największy spadek</option><option>Cena rosnąco</option></select></label>
+    </div>
+    <h2 class="vh">Produkty</h2>
+    <ul class="grid">
+      <li class="card">
+        <div class="tile"><span class="badge">▼ Najniższa cena</span><svg aria-hidden="true" viewBox="0 0 100 100"><use href="#i-head"/></svg></div>
+        <div class="meta"><h3><a class="cover" href="#detail">Sony WH-1000XM5</a></h3><div class="sub">Sony · najtaniej w x-kom</div>
+          <div class="pricerow"><div><div class="price"><small>od</small>1&nbsp;199&nbsp;zł</div><div class="delta down">▼ 17% w 90 dni</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,3 16,3 16,8 47,8 47,12 62,12 62,17 75,17 75,10 85,10 85,22 94,22 94,26 100,26"/></svg></div></div>
+      </li>
+      <li class="card">
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-kettle"/></svg></div>
+        <div class="meta"><h3><a class="cover" href="#detail">Fellow Stagg EKG</a></h3><div class="sub">Fellow · najtaniej w Allegro</div>
+          <div class="pricerow"><div><div class="price"><small>od</small>849&nbsp;zł</div><div class="delta up">▲ 3% w 90 dni</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,18 30,18 30,20 55,20 55,14 80,14 80,12 100,12"/></svg></div></div>
+      </li>
+      <li class="card">
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-kindle"/></svg></div>
+        <div class="meta"><h3><a class="cover" href="#detail">Kindle Paperwhite 16 GB</a></h3><div class="sub">Amazon · najtaniej w Media Expert</div>
+          <div class="pricerow"><div><div class="price"><small>od</small>699&nbsp;zł</div><div class="delta flat">bez zmian</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,14 100,14"/></svg></div></div>
+      </li>
+      <li class="card">
+        <div class="tile"><span class="badge">▼ Najniższa cena</span><svg aria-hidden="true" viewBox="0 0 100 100"><use href="#i-plane"/></svg></div>
+        <div class="meta"><h3><a class="cover" href="#detail">LEGO Icons 10318 Concorde</a></h3><div class="sub">LEGO · najtaniej w Smyk</div>
+          <div class="pricerow"><div><div class="price"><small>od</small>749&nbsp;zł</div><div class="delta down">▼ 9% w 90 dni</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,6 40,6 40,10 70,10 70,24 100,24"/></svg></div></div>
+      </li>
+      <li class="card">
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-printer"/></svg></div>
+        <div class="meta"><h3><a class="cover" href="#detail">Bambu Lab A1 mini</a></h3><div class="sub">Bambu Lab · najtaniej w x-kom</div>
+          <div class="pricerow"><div><div class="price"><small>od</small>1&nbsp;049&nbsp;zł</div><div class="delta down">▼ 4% w 90 dni</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,12 20,12 20,6 50,6 50,16 100,16"/></svg></div></div>
+      </li>
+      <li class="card">
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-press"/></svg></div>
+        <div class="meta"><h3><a class="cover" href="#detail">AeroPress Clear</a></h3><div class="sub">AeroPress · najtaniej w Allegro</div>
+          <div class="pricerow"><div><div class="price"><small>od</small>189&nbsp;zł</div><div class="delta up">▲ 5% w 90 dni</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,20 60,20 60,10 100,10"/></svg></div></div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ===================== VARIANT B ===================== -->
+  <h2><span class="tag">B</span>Price list</h2>
+  <p class="note">Same content as rows. Puts the numbers first and shows twice as many products per screen; the photo shrinks to a thumbnail. Clicking a row opens the product page (section D).</p>
+  <div class="screen">
+    <header class="appbar"><div class="wordmark">Lista życzeń<span>6 produktów</span></div><div class="updated">Ceny sprawdzone dziś, 06:00</div></header>
+    <section class="addbar" aria-labelledby="b-h" style="max-width:none">
+      <h1 id="b-h" class="vh">Dodaj produkt</h1>
+      <label for="qb">EAN lub nazwa produktu</label>
+      <div class="addrow"><input id="qb" class="input" placeholder="np. 4548736132610 albo Sony WH-1000XM5"><button class="btn" type="button">Dodaj</button></div>
+    </section>
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Filtr"><button class="chip" aria-pressed="true">Wszystkie</button><button class="chip" aria-pressed="false">Potaniały</button><button class="chip" aria-pressed="false">Najniższa cena</button></div>
+      <label class="sort">Sortuj<select><option>Największy spadek</option><option>Ostatnio dodane</option><option>Cena rosnąco</option></select></label>
+    </div>
+    <h2 class="vh">Produkty</h2>
+    <div class="rowhead" aria-hidden="true"><span></span><span>Produkt</span><span>90 dni</span><span>Zmiana</span><span style="text-align:right">Najniższa cena</span><span></span></div>
+    <ul class="rows">
+      <li><a class="row" href="#detail"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-head"/></svg></div><div class="n"><h3 style="font-size:15px;font-weight:500">Sony WH-1000XM5</h3><div class="sub">x-kom · ▼ najniższa od dodania</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,3 16,3 16,8 47,8 47,12 62,12 62,17 75,17 75,10 85,10 85,22 94,22 94,26 100,26"/></svg><span class="delta down">▼ 17%</span><span class="price">1&nbsp;199&nbsp;zł</span><span class="chev" aria-hidden="true">›</span></a></li>
+      <li><a class="row" href="#detail"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-plane"/></svg></div><div class="n"><h3 style="font-size:15px;font-weight:500">LEGO Icons 10318 Concorde</h3><div class="sub">Smyk · ▼ najniższa od dodania</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,6 40,6 40,10 70,10 70,24 100,24"/></svg><span class="delta down">▼ 9%</span><span class="price">749&nbsp;zł</span><span class="chev" aria-hidden="true">›</span></a></li>
+      <li><a class="row" href="#detail"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-printer"/></svg></div><div class="n"><h3 style="font-size:15px;font-weight:500">Bambu Lab A1 mini</h3><div class="sub">x-kom</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,12 20,12 20,6 50,6 50,16 100,16"/></svg><span class="delta down">▼ 4%</span><span class="price">1&nbsp;049&nbsp;zł</span><span class="chev" aria-hidden="true">›</span></a></li>
+      <li><a class="row" href="#detail"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-kindle"/></svg></div><div class="n"><h3 style="font-size:15px;font-weight:500">Kindle Paperwhite 16 GB</h3><div class="sub">Media Expert</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,14 100,14"/></svg><span class="delta flat">bez zmian</span><span class="price">699&nbsp;zł</span><span class="chev" aria-hidden="true">›</span></a></li>
+      <li><a class="row" href="#detail"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-kettle"/></svg></div><div class="n"><h3 style="font-size:15px;font-weight:500">Fellow Stagg EKG</h3><div class="sub">Allegro</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,18 30,18 30,20 55,20 55,14 80,14 80,12 100,12"/></svg><span class="delta up">▲ 3%</span><span class="price">849&nbsp;zł</span><span class="chev" aria-hidden="true">›</span></a></li>
+      <li><a class="row" href="#detail"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-press"/></svg></div><div class="n"><h3 style="font-size:15px;font-weight:500">AeroPress Clear</h3><div class="sub">Allegro</div></div><svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="0,20 60,20 60,10 100,10"/></svg><span class="delta up">▲ 5%</span><span class="price">189&nbsp;zł</span><span class="chev" aria-hidden="true">›</span></a></li>
+    </ul>
+  </div>
+
+  <!-- ===================== VARIANT C ===================== -->
+  <h2><span class="tag">C</span>Gallery with side panel</h2>
+  <p class="note">Smaller gallery tiles with the selected product's details in a panel on the right, so you never leave the list. On phones the panel becomes a full-screen sheet (shadcn <code>Sheet</code>). The selection is kept in the URL (<code>?p=…</code>) so it can be shared.</p>
+  <div class="screen">
+    <header class="appbar"><div class="wordmark">Lista życzeń<span>6 produktów</span></div>
+      <div class="addrow" style="flex:1;max-width:520px"><label for="qc" class="vh">EAN lub nazwa produktu</label><input id="qc" class="input" placeholder="EAN lub nazwa produktu"><button class="btn" type="button">Dodaj</button></div></header>
+    <div class="split" style="margin-top:24px">
+      <div>
+        <h2 class="vh">Produkty</h2>
+        <ul class="grid">
+          <li class="card" aria-current="true"><div class="tile"><span class="badge">▼ Najniższa</span><svg aria-hidden="true" viewBox="0 0 100 100"><use href="#i-head"/></svg></div><div class="meta"><h3><a class="cover" href="#c">Sony WH-1000XM5</a></h3><div class="pricerow" style="margin-top:4px"><span class="price">1&nbsp;199&nbsp;zł</span><span class="delta down">▼ 17%</span></div></div></li>
+          <li class="card"><div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-kettle"/></svg></div><div class="meta"><h3><a class="cover" href="#c">Fellow Stagg EKG</a></h3><div class="pricerow" style="margin-top:4px"><span class="price">849&nbsp;zł</span><span class="delta up">▲ 3%</span></div></div></li>
+          <li class="card"><div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-kindle"/></svg></div><div class="meta"><h3><a class="cover" href="#c">Kindle Paperwhite 16 GB</a></h3><div class="pricerow" style="margin-top:4px"><span class="price">699&nbsp;zł</span><span class="delta flat">bez zmian</span></div></div></li>
+          <li class="card"><div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-plane"/></svg></div><div class="meta"><h3><a class="cover" href="#c">LEGO Icons 10318 Concorde</a></h3><div class="pricerow" style="margin-top:4px"><span class="price">749&nbsp;zł</span><span class="delta down">▼ 9%</span></div></div></li>
+          <li class="card"><div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-printer"/></svg></div><div class="meta"><h3><a class="cover" href="#c">Bambu Lab A1 mini</a></h3><div class="pricerow" style="margin-top:4px"><span class="price">1&nbsp;049&nbsp;zł</span><span class="delta down">▼ 4%</span></div></div></li>
+          <li class="card"><div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-press"/></svg></div><div class="meta"><h3><a class="cover" href="#c">AeroPress Clear</a></h3><div class="pricerow" style="margin-top:4px"><span class="price">189&nbsp;zł</span><span class="delta up">▲ 5%</span></div></div></li>
+        </ul>
+      </div>
+      <aside class="panel" aria-labelledby="c-name" id="c">
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-head"/></svg></div>
+        <p class="eyebrow" style="margin:14px 0 0">Sony</p>
+        <h2 id="c-name" style="font-size:20px;font-weight:600">Sony WH-1000XM5</h2>
+        <p class="ean">EAN 4548736132610</p>
+        <p class="desc" style="font-size:14px;margin-top:10px">Bezprzewodowe słuchawki nauszne z aktywną redukcją szumów, 30 godzin pracy na baterii i szybkim ładowaniem.</p>
+        <div class="lowest" style="margin-top:16px;padding-top:14px"><div class="label">Najniższa cena teraz · x-kom</div><div class="big" style="font-size:28px">1&nbsp;199&nbsp;zł</div><div class="delta down">▼ 250 zł od dodania (25 lip)</div></div>
+        <svg class="chart" viewBox="0 0 660 200" style="margin-top:12px" role="img" aria-label="Cena w ostatnich 90 dniach: od 1449 zł 25 lipca do 1199 zł dziś"><path class="line" d="M40 43.3H130.2V66.2H310.7V89H400.9V111.9H478.2V75.3H536.2V134.7H587.8V157.6H620"/></svg>
+        <div class="actions"><a class="btn" href="#">Kup w x-kom <span aria-hidden="true">↗</span></a><a class="btn secondary" href="#detail">Pełna historia</a></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================== SHARED: DETAIL ===================== -->
+  <h2 id="detail"><span class="tag">D</span>Product page (A and B)</h2>
+  <p class="note">Route <code>/products/$id</code>. Price history is a step line, because a price holds until a shop changes it. Hover shows the price on a day; the same data is in a table under the chart for keyboard and screen reader users.</p>
+  <div class="screen">
+    <a class="back" href="#"><span aria-hidden="true">←</span>&nbsp;Lista życzeń</a>
+    <div class="detail">
+      <div class="tile" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-head"/></svg></div>
+      <div>
+        <p class="eyebrow" style="margin:0">Sony · Słuchawki</p>
+        <h1>Sony WH-1000XM5</h1>
+        <p class="ean" style="margin:0">EAN 4548736132610 · dodano 25 lip 2026</p>
+        <p class="desc">Bezprzewodowe słuchawki nauszne z aktywną redukcją szumów. Osiem mikrofonów do rozmów, 30 godzin pracy na baterii, 3 minuty ładowania daje 3 godziny słuchania. Waga 250 g.</p>
+        <div class="lowest">
+          <div class="label">Najniższa cena teraz</div>
+          <div class="big">1&nbsp;199&nbsp;zł</div>
+          <div class="sub">w x-kom · sprawdzono dziś o 06:00 · 14 ofert</div>
+          <div class="actions">
+            <a class="btn" href="#">Kup w x-kom <span aria-hidden="true">↗</span><span class="vh">(otwiera się w nowej karcie)</span></a>
+            <button class="btn secondary" type="button">Sprawdź ceny teraz</button>
+            <button class="btn ghost" type="button">Usuń z listy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="h-hist">
+      <div class="section-head"><h2 id="h-hist">Historia ceny</h2>
+        <div class="seg" role="group" aria-label="Zakres"><button aria-pressed="false">30 dni</button><button aria-pressed="true">90 dni</button><button aria-pressed="false">Wszystko</button></div></div>
+      <div class="stats">
+        <div>Najniższa<b>1&nbsp;199&nbsp;zł</b>18 paź</div>
+        <div>Najwyższa<b>1&nbsp;449&nbsp;zł</b>25 lip</div>
+        <div>Zmiana<b class="delta down" style="font-size:16px">▼ 17%</b>od dodania</div>
+      </div>
+      <div class="chartwrap" id="cw">
+        <svg class="chart" id="chart" viewBox="0 0 660 200" role="img" aria-label="Wykres najniższej ceny z 90 dni. Dane w tabeli pod wykresem.">
+          <g class="gridlines"><line x1="40" x2="620" y1="157.1" y2="157.1"/><line x1="40" x2="620" y1="111.4" y2="111.4"/><line x1="40" x2="620" y1="65.7" y2="65.7"/><line x1="40" x2="620" y1="20" y2="20"/></g>
+          <text x="34" y="160" text-anchor="end">1200</text><text x="34" y="114" text-anchor="end">1300</text><text x="34" y="69" text-anchor="end">1400</text><text x="34" y="23" text-anchor="end">1500</text>
+          <text x="85" y="196" text-anchor="middle">sie</text><text x="285" y="196" text-anchor="middle">wrz</text><text x="478" y="196" text-anchor="middle">paź</text>
+          <path class="line" d="M40 43.3H130.2V66.2H310.7V89H400.9V111.9H478.2V75.3H536.2V134.7H587.8V157.6H620"/>
+          <line class="xh" id="xh" x1="0" x2="0" y1="20" y2="180" style="display:none"/>
+        </svg>
+        <div class="tip" id="tip"></div>
+      </div>
+      <details>
+        <summary>Pokaż dane w tabeli</summary>
+        <table>
+          <thead><tr><th scope="col">Od dnia</th><th scope="col">Sklep</th><th scope="col" class="num">Najniższa cena</th></tr></thead>
+          <tbody>
+            <tr><td>25 lip</td><td>Media Expert</td><td class="num">1&nbsp;449&nbsp;zł</td></tr>
+            <tr><td>8 sie</td><td>RTV Euro AGD</td><td class="num">1&nbsp;399&nbsp;zł</td></tr>
+            <tr><td>5 wrz</td><td>x-kom</td><td class="num">1&nbsp;349&nbsp;zł</td></tr>
+            <tr><td>19 wrz</td><td>x-kom</td><td class="num">1&nbsp;299&nbsp;zł</td></tr>
+            <tr><td>1 paź</td><td>Media Expert</td><td class="num">1&nbsp;379&nbsp;zł</td></tr>
+            <tr><td>10 paź</td><td>Allegro</td><td class="num">1&nbsp;249&nbsp;zł</td></tr>
+            <tr><td>18 paź</td><td>x-kom</td><td class="num">1&nbsp;199&nbsp;zł</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="section" aria-labelledby="h-off">
+      <div class="section-head"><h2 id="h-off">Oferty (5 z 14)</h2></div>
+      <table>
+        <thead><tr><th scope="col">Sklep</th><th scope="col" class="num">Cena</th><th scope="col"><span class="vh">Link</span></th></tr></thead>
+        <tbody>
+          <tr><td>x-kom</td><td class="num">1&nbsp;199&nbsp;zł</td><td><a href="#">Otwórz<span class="vh"> ofertę x-kom</span></a></td></tr>
+          <tr><td>Allegro</td><td class="num">1&nbsp;219&nbsp;zł</td><td><a href="#">Otwórz<span class="vh"> ofertę Allegro</span></a></td></tr>
+          <tr><td>Media Expert</td><td class="num">1&nbsp;249&nbsp;zł</td><td><a href="#">Otwórz<span class="vh"> ofertę Media Expert</span></a></td></tr>
+          <tr><td>RTV Euro AGD</td><td class="num">1&nbsp;299&nbsp;zł</td><td><a href="#">Otwórz<span class="vh"> ofertę RTV Euro AGD</span></a></td></tr>
+          <tr><td>Amazon.pl</td><td class="num">1&nbsp;329&nbsp;zł</td><td><a href="#">Otwórz<span class="vh"> ofertę Amazon.pl</span></a></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+
+  <!-- ===================== ROUND 2: MODERN STYLING OF A ===================== -->
+  <h2 id="round-2" class="round"><span class="tag">R2</span>Round 2: variant A, modern styling</h2>
+  <p class="note">Same layout as A, three visual directions. English copy, Polish and German shops, prices compared in PLN. Each direction shows the list and the product page. Pick A1, A2 or A3, or a mix.</p>
+
+  <h2><span class="tag">A1</span>Shelf</h2>
+  <p class="note">Light and airy, closest to curated.supply. Rounded tiles on a white page, a blurred sticky header and a pill-shaped add field as the main action. Black is the only accent; green and red appear only next to an arrow and text.</p>
+
+  <div class="screen r2 d1">
+    
+    <header class="r-head">
+      <a class="r-logo" href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M7 12.5 10.5 16 17 8.5" fill="none" stroke="var(--r-bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Wishlist</a>
+      <span class="r-updated">Prices checked today, 06:00</span>
+      <button class="r-avatar" type="button" aria-label="Account">PJ</button>
+    </header>
+    <div class="r-body">
+      <section class="r-hero" aria-labelledby="d1-h">
+        <h1 id="d1-h">Things I'm waiting to get cheaper</h1>
+        
+      <div class="r-add big">
+        <label for="add-d1">Add a product</label>
+        <div class="r-field">
+          <svg class="r-search" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="add-d1" placeholder="EAN, product name or shop link" aria-describedby="add-d1-hint">
+          <button class="r-btn primary" type="button">Add</button>
+        </div>
+        <p class="r-hint" id="add-d1-hint">We find the photo, the description and the lowest price in shops in Poland and Germany.</p>
+      </div>
+      </section>
+      
+      <div class="r-tools">
+      <div class="r-chips" role="group" aria-label="Filter"><button class="r-chip" aria-pressed="true">All <span>6</span></button><button class="r-chip" aria-pressed="false">Price dropped <span>3</span></button><button class="r-chip" aria-pressed="false">At lowest price <span>2</span></button></div><label class="r-sort" for="sort-d1">Sort<select id="sort-d1"><option>Recently added</option><option>Biggest drop</option><option>Price, low to high</option></select></label></div>
+      <h2 class="vh">Products</h2>
+      <ul class="r-grid">
+      <li class="r-card">
+        <div class="r-tile"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-head"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Sony WH-1000XM5</a></h3>
+          <p class="r-meta">Lowest of 6 shops · x-kom <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 1,199</span><span class="r-delta down"><span aria-hidden="true">▼ 17% · 90d</span><span class="vh">Down 17% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,3 16,3 16,8 47,8 47,12 62,12 62,17 75,17 75,10 85,10 85,22 94,22 94,26 100,26"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-kettle"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Fellow Stagg EKG</a></h3>
+          <p class="r-meta">Lowest of 4 shops · Amazon.de <span class="r-cc">DE</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 849<span class="r-orig">€198.90</span></span><span class="r-delta up"><span aria-hidden="true">▲ 3% · 90d</span><span class="vh">Up 3% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,18 30,18 30,20 55,20 55,14 80,14 80,12 100,12"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-kindle"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Kindle Paperwhite 16 GB</a></h3>
+          <p class="r-meta">Lowest of 5 shops · Media Expert <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 699</span><span class="r-delta flat">No change · 90d</span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,14 100,14"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-plane"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">LEGO Icons 10318 Concorde</a></h3>
+          <p class="r-meta">Lowest of 7 shops · Galaxus <span class="r-cc">DE</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 749<span class="r-orig">€175.40</span></span><span class="r-delta down"><span aria-hidden="true">▼ 9% · 90d</span><span class="vh">Down 9% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,6 40,6 40,10 70,10 70,24 100,24"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-printer"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Bambu Lab A1 mini</a></h3>
+          <p class="r-meta">Lowest of 3 shops · x-kom <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 1,049</span><span class="r-delta down"><span aria-hidden="true">▼ 4% · 90d</span><span class="vh">Down 4% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,12 20,12 20,6 50,6 50,16 100,16"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-press"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">AeroPress Clear</a></h3>
+          <p class="r-meta">Lowest of 5 shops · Allegro <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 189</span><span class="r-delta up"><span aria-hidden="true">▲ 5% · 90d</span><span class="vh">Up 5% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,20 60,20 60,10 100,10"/></svg>
+        </div>
+      </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="screen r2 d1">
+    
+    <header class="r-head">
+      <a class="r-logo" href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M7 12.5 10.5 16 17 8.5" fill="none" stroke="var(--r-bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Wishlist</a>
+      <span class="r-updated">Prices checked today, 06:00</span>
+      <button class="r-avatar" type="button" aria-label="Account">PJ</button>
+    </header>
+    <div class="r-body">
+      <a class="r-back" href="#"><span aria-hidden="true">←</span> Wishlist</a>
+      <div class="r-d-grid">
+        <div class="r-tile big"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-head"/></svg></div>
+        <div class="r-d-info">
+          <p class="r-eyebrow">Sony · Headphones</p>
+          <h1 class="r-d-title">Sony WH-1000XM5</h1>
+          <p class="r-mono">EAN 4548736132610 · added 25 Jul 2026</p>
+          <p class="r-desc" lang="pl">Bezprzewodowe słuchawki nauszne z aktywną redukcją szumów. Osiem mikrofonów do rozmów, 30 godzin pracy na baterii.</p>
+          <p class="r-source">Description from x-kom, in Polish</p>
+          <div class="r-pricecard">
+            <p class="r-label">Lowest of 6 shops</p>
+            <p class="r-big">PLN 1,199</p>
+            <p class="r-meta">x-kom · Poland · item price, shipping not included</p>
+            <div class="r-actions">
+              <a class="r-btn primary" href="#">Buy at x-kom <span aria-hidden="true">↗</span><span class="vh">(opens in a new tab)</span></a>
+              <button class="r-btn secondary" type="button">Check prices now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="r-section" aria-labelledby="d1-hist">
+        <div class="r-section-head"><h2 id="d1-hist">Price history</h2>
+          <div class="r-seg" role="group" aria-label="Range"><button aria-pressed="false">30 days</button><button aria-pressed="true">90 days</button><button aria-pressed="false">All</button></div></div>
+        <dl class="r-stats">
+          <div><dt>Lowest</dt><dd>PLN 1,199</dd><dd class="s">18 Oct, x-kom</dd></div>
+          <div><dt>Highest</dt><dd>PLN 1,449</dd><dd class="s">25 Jul, Media Expert</dd></div>
+          <div><dt>Since added</dt><dd><span class="r-delta down"><span aria-hidden="true">▼ 17%</span><span class="vh">Down 17% since added</span></span></dd><dd class="s">PLN 250 less</dd></div>
+        </dl>
+        <div class="r-chartwrap">
+          <svg class="r-chart" viewBox="0 0 660 200" role="img" aria-label="Lowest price over 90 days, from PLN 1,449 on 25 July to PLN 1,199 today. Data in the table below.">
+            <g class="r-gridlines"><line x1="40" x2="620" y1="157.1" y2="157.1"/><line x1="40" x2="620" y1="111.4" y2="111.4"/><line x1="40" x2="620" y1="65.7" y2="65.7"/><line x1="40" x2="620" y1="20" y2="20"/></g>
+            <text x="34" y="160" text-anchor="end">1.2k</text><text x="34" y="114" text-anchor="end">1.3k</text><text x="34" y="69" text-anchor="end">1.4k</text><text x="34" y="23" text-anchor="end">1.5k</text>
+            <text x="85" y="196" text-anchor="middle">Aug</text><text x="285" y="196" text-anchor="middle">Sep</text><text x="478" y="196" text-anchor="middle">Oct</text>
+            <path class="r-area" d="M40 43.3H130.2V66.2H310.7V89H400.9V111.9H478.2V75.3H536.2V134.7H587.8V157.6H620V180H40Z"/>
+            <path class="r-line" d="M40 43.3H130.2V66.2H310.7V89H400.9V111.9H478.2V75.3H536.2V134.7H587.8V157.6H620"/>
+            <circle class="r-dot" cx="620" cy="157.6" r="4.5"/>
+            <line class="r-xh" x1="0" x2="0" y1="20" y2="180" style="display:none"/>
+          </svg>
+          <div class="r-tip" aria-hidden="true"></div>
+        </div>
+        <details class="r-details">
+          <summary>Show data as a table</summary>
+          <table class="r-table">
+            <thead><tr><th scope="col">From</th><th scope="col">Shop</th><th scope="col" class="num">Lowest price</th></tr></thead>
+            <tbody><tr><td>25 Jul</td><td>Media Expert</td><td class="num">PLN 1,449</td></tr><tr><td>8 Aug</td><td>Allegro</td><td class="num">PLN 1,399</td></tr><tr><td>5 Sep</td><td>x-kom</td><td class="num">PLN 1,349</td></tr><tr><td>19 Sep</td><td>x-kom</td><td class="num">PLN 1,299</td></tr><tr><td>1 Oct</td><td>Amazon.de</td><td class="num">PLN 1,379</td></tr><tr><td>10 Oct</td><td>Allegro</td><td class="num">PLN 1,249</td></tr><tr><td>18 Oct</td><td>x-kom</td><td class="num">PLN 1,199</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="r-section" aria-labelledby="d1-off">
+        <div class="r-section-head"><h2 id="d1-off">Offers <span class="r-count">6</span></h2><button class="r-btn secondary sm" type="button">Add a shop link</button></div>
+        <ul class="r-offers">
+          <li class="r-offer">
+            <span class="r-offer-shop">x-kom <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,199</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> x-kom offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Allegro <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,219</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Allegro offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Amazon.de <span class="r-cc">DE</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,231<span class="r-orig">€288.30</span></span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Amazon.de offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Media Expert <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,249</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Media Expert offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">MediaMarkt.de <span class="r-cc">DE</span></span>
+            <span class="r-offer-state">Out of stock</span>
+            <span class="r-offer-price">PLN 1,277<span class="r-orig">€299.00</span></span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> MediaMarkt.de offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer muted">
+            <span class="r-offer-shop">Otto <span class="r-cc">DE</span></span>
+            <span class="r-offer-state"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Can't read price<span class="r-offer-note">The shop blocked the request</span></span>
+            <span class="r-offer-price">–</span>
+            <button class="r-btn ghost sm" type="button">Remove<span class="vh"> Otto offer</span></button>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <h2><span class="tag">A2</span>Night</h2>
+  <p class="note">Dark gallery. Products sit in a soft light spot on graphite tiles, so photos stand out. Prices in large mono. White primary buttons, no colour accent beyond the price change.</p>
+
+  <div class="screen r2 d2">
+    
+    <header class="r-head">
+      <a class="r-logo" href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M7 12.5 10.5 16 17 8.5" fill="none" stroke="var(--r-bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Wishlist</a>
+      <span class="r-updated">Prices checked today, 06:00</span>
+      <button class="r-avatar" type="button" aria-label="Account">PJ</button>
+    </header>
+    <div class="r-body">
+      <section class="r-hero" aria-labelledby="d2-h">
+        <h1 id="d2-h">Wishlist</h1>
+        
+      <div class="r-add">
+        <label for="add-d2">Add a product</label>
+        <div class="r-field">
+          <svg class="r-search" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="add-d2" placeholder="EAN, product name or shop link" aria-describedby="add-d2-hint">
+          <button class="r-btn primary" type="button">Add</button>
+        </div>
+        <p class="r-hint" id="add-d2-hint">We find the photo, the description and the lowest price in shops in Poland and Germany.</p>
+      </div>
+      </section>
+      
+      <div class="r-tools">
+      <div class="r-chips" role="group" aria-label="Filter"><button class="r-chip" aria-pressed="true">All <span>6</span></button><button class="r-chip" aria-pressed="false">Price dropped <span>3</span></button><button class="r-chip" aria-pressed="false">At lowest price <span>2</span></button></div><label class="r-sort" for="sort-d2">Sort<select id="sort-d2"><option>Recently added</option><option>Biggest drop</option><option>Price, low to high</option></select></label></div>
+      <h2 class="vh">Products</h2>
+      <ul class="r-grid">
+      <li class="r-card">
+        <div class="r-tile"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-head"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Sony WH-1000XM5</a></h3>
+          <p class="r-meta">Lowest of 6 shops · x-kom <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 1,199</span><span class="r-delta down"><span aria-hidden="true">▼ 17% · 90d</span><span class="vh">Down 17% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,3 16,3 16,8 47,8 47,12 62,12 62,17 75,17 75,10 85,10 85,22 94,22 94,26 100,26"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-kettle"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Fellow Stagg EKG</a></h3>
+          <p class="r-meta">Lowest of 4 shops · Amazon.de <span class="r-cc">DE</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 849<span class="r-orig">€198.90</span></span><span class="r-delta up"><span aria-hidden="true">▲ 3% · 90d</span><span class="vh">Up 3% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,18 30,18 30,20 55,20 55,14 80,14 80,12 100,12"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-kindle"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Kindle Paperwhite 16 GB</a></h3>
+          <p class="r-meta">Lowest of 5 shops · Media Expert <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 699</span><span class="r-delta flat">No change · 90d</span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,14 100,14"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-plane"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">LEGO Icons 10318 Concorde</a></h3>
+          <p class="r-meta">Lowest of 7 shops · Galaxus <span class="r-cc">DE</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 749<span class="r-orig">€175.40</span></span><span class="r-delta down"><span aria-hidden="true">▼ 9% · 90d</span><span class="vh">Down 9% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,6 40,6 40,10 70,10 70,24 100,24"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-printer"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Bambu Lab A1 mini</a></h3>
+          <p class="r-meta">Lowest of 3 shops · x-kom <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 1,049</span><span class="r-delta down"><span aria-hidden="true">▼ 4% · 90d</span><span class="vh">Down 4% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,12 20,12 20,6 50,6 50,16 100,16"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-press"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">AeroPress Clear</a></h3>
+          <p class="r-meta">Lowest of 5 shops · Allegro <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 189</span><span class="r-delta up"><span aria-hidden="true">▲ 5% · 90d</span><span class="vh">Up 5% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,20 60,20 60,10 100,10"/></svg>
+        </div>
+      </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="screen r2 d2">
+    
+    <header class="r-head">
+      <a class="r-logo" href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M7 12.5 10.5 16 17 8.5" fill="none" stroke="var(--r-bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Wishlist</a>
+      <span class="r-updated">Prices checked today, 06:00</span>
+      <button class="r-avatar" type="button" aria-label="Account">PJ</button>
+    </header>
+    <div class="r-body">
+      <a class="r-back" href="#"><span aria-hidden="true">←</span> Wishlist</a>
+      <div class="r-d-grid">
+        <div class="r-tile big"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-head"/></svg></div>
+        <div class="r-d-info">
+          <p class="r-eyebrow">Sony · Headphones</p>
+          <h1 class="r-d-title">Sony WH-1000XM5</h1>
+          <p class="r-mono">EAN 4548736132610 · added 25 Jul 2026</p>
+          <p class="r-desc" lang="pl">Bezprzewodowe słuchawki nauszne z aktywną redukcją szumów. Osiem mikrofonów do rozmów, 30 godzin pracy na baterii.</p>
+          <p class="r-source">Description from x-kom, in Polish</p>
+          <div class="r-pricecard">
+            <p class="r-label">Lowest of 6 shops</p>
+            <p class="r-big">PLN 1,199</p>
+            <p class="r-meta">x-kom · Poland · item price, shipping not included</p>
+            <div class="r-actions">
+              <a class="r-btn primary" href="#">Buy at x-kom <span aria-hidden="true">↗</span><span class="vh">(opens in a new tab)</span></a>
+              <button class="r-btn secondary" type="button">Check prices now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="r-section" aria-labelledby="d2-hist">
+        <div class="r-section-head"><h2 id="d2-hist">Price history</h2>
+          <div class="r-seg" role="group" aria-label="Range"><button aria-pressed="false">30 days</button><button aria-pressed="true">90 days</button><button aria-pressed="false">All</button></div></div>
+        <dl class="r-stats">
+          <div><dt>Lowest</dt><dd>PLN 1,199</dd><dd class="s">18 Oct, x-kom</dd></div>
+          <div><dt>Highest</dt><dd>PLN 1,449</dd><dd class="s">25 Jul, Media Expert</dd></div>
+          <div><dt>Since added</dt><dd><span class="r-delta down"><span aria-hidden="true">▼ 17%</span><span class="vh">Down 17% since added</span></span></dd><dd class="s">PLN 250 less</dd></div>
+        </dl>
+        <div class="r-chartwrap">
+          <svg class="r-chart" viewBox="0 0 660 200" role="img" aria-label="Lowest price over 90 days, from PLN 1,449 on 25 July to PLN 1,199 today. Data in the table below.">
+            <g class="r-gridlines"><line x1="40" x2="620" y1="157.1" y2="157.1"/><line x1="40" x2="620" y1="111.4" y2="111.4"/><line x1="40" x2="620" y1="65.7" y2="65.7"/><line x1="40" x2="620" y1="20" y2="20"/></g>
+            <text x="34" y="160" text-anchor="end">1.2k</text><text x="34" y="114" text-anchor="end">1.3k</text><text x="34" y="69" text-anchor="end">1.4k</text><text x="34" y="23" text-anchor="end">1.5k</text>
+            <text x="85" y="196" text-anchor="middle">Aug</text><text x="285" y="196" text-anchor="middle">Sep</text><text x="478" y="196" text-anchor="middle">Oct</text>
+            <path class="r-area" d="M40 43.3H130.2V66.2H310.7V89H400.9V111.9H478.2V75.3H536.2V134.7H587.8V157.6H620V180H40Z"/>
+            <path class="r-line" d="M40 43.3H130.2V66.2H310.7V89H400.9V111.9H478.2V75.3H536.2V134.7H587.8V157.6H620"/>
+            <circle class="r-dot" cx="620" cy="157.6" r="4.5"/>
+            <line class="r-xh" x1="0" x2="0" y1="20" y2="180" style="display:none"/>
+          </svg>
+          <div class="r-tip" aria-hidden="true"></div>
+        </div>
+        <details class="r-details">
+          <summary>Show data as a table</summary>
+          <table class="r-table">
+            <thead><tr><th scope="col">From</th><th scope="col">Shop</th><th scope="col" class="num">Lowest price</th></tr></thead>
+            <tbody><tr><td>25 Jul</td><td>Media Expert</td><td class="num">PLN 1,449</td></tr><tr><td>8 Aug</td><td>Allegro</td><td class="num">PLN 1,399</td></tr><tr><td>5 Sep</td><td>x-kom</td><td class="num">PLN 1,349</td></tr><tr><td>19 Sep</td><td>x-kom</td><td class="num">PLN 1,299</td></tr><tr><td>1 Oct</td><td>Amazon.de</td><td class="num">PLN 1,379</td></tr><tr><td>10 Oct</td><td>Allegro</td><td class="num">PLN 1,249</td></tr><tr><td>18 Oct</td><td>x-kom</td><td class="num">PLN 1,199</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="r-section" aria-labelledby="d2-off">
+        <div class="r-section-head"><h2 id="d2-off">Offers <span class="r-count">6</span></h2><button class="r-btn secondary sm" type="button">Add a shop link</button></div>
+        <ul class="r-offers">
+          <li class="r-offer">
+            <span class="r-offer-shop">x-kom <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,199</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> x-kom offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Allegro <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,219</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Allegro offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Amazon.de <span class="r-cc">DE</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,231<span class="r-orig">€288.30</span></span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Amazon.de offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Media Expert <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,249</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Media Expert offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">MediaMarkt.de <span class="r-cc">DE</span></span>
+            <span class="r-offer-state">Out of stock</span>
+            <span class="r-offer-price">PLN 1,277<span class="r-orig">€299.00</span></span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> MediaMarkt.de offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer muted">
+            <span class="r-offer-shop">Otto <span class="r-cc">DE</span></span>
+            <span class="r-offer-state"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Can't read price<span class="r-offer-note">The shop blocked the request</span></span>
+            <span class="r-offer-price">–</span>
+            <button class="r-btn ghost sm" type="button">Remove<span class="vh"> Otto offer</span></button>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <h2><span class="tag">A3</span>Bento</h2>
+  <p class="note">Same gallery on a cool gray page with white cards. The filters become count tiles at the top, and the product with the biggest drop gets a double-width card with a larger chart. Indigo is the single accent.</p>
+
+  <div class="screen r2 d3">
+    
+    <header class="r-head">
+      <a class="r-logo" href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M7 12.5 10.5 16 17 8.5" fill="none" stroke="var(--r-bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Wishlist</a>
+      <span class="r-updated">Prices checked today, 06:00</span>
+      <button class="r-avatar" type="button" aria-label="Account">PJ</button>
+    </header>
+    <div class="r-body">
+      <section class="r-hero" aria-labelledby="d3-h">
+        <h1 id="d3-h">Your wishlist</h1>
+        
+      <div class="r-add big">
+        <label for="add-d3">Add a product</label>
+        <div class="r-field">
+          <svg class="r-search" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="add-d3" placeholder="EAN, product name or shop link" aria-describedby="add-d3-hint">
+          <button class="r-btn primary" type="button">Add</button>
+        </div>
+        <p class="r-hint" id="add-d3-hint">We find the photo, the description and the lowest price in shops in Poland and Germany.</p>
+      </div>
+      </section>
+      
+      <div class="r-bento" role="group" aria-label="Filter">
+        <button class="r-bento-tile" aria-pressed="true"><span class="k">All products</span><span class="v">6</span><span class="s">30 offers in 11 shops</span></button>
+        <button class="r-bento-tile" aria-pressed="false"><span class="k">Price dropped</span><span class="v">3</span><span class="s">Biggest: Sony WH-1000XM5, 17%</span></button>
+        <button class="r-bento-tile" aria-pressed="false"><span class="k">At lowest price</span><span class="v">2</span><span class="s">Lowest since you added them</span></button>
+      </div>
+      <div class="r-tools"><h2 class="r-tools-title">6 products</h2><label class="r-sort" for="sort-d3">Sort<select id="sort-d3"><option>Recently added</option><option>Biggest drop</option><option>Price, low to high</option></select></label></div>
+      
+      <ul class="r-grid">
+      <li class="r-card r-feature">
+        <div class="r-tile"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-head"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Sony WH-1000XM5</a></h3>
+          <p class="r-meta">Lowest of 6 shops · x-kom <span class="r-cc">PL</span></p>
+          <p class="r-feature-note">Biggest drop on your list. PLN 250 less than when you added it.</p>
+          <div class="r-price-row"><span class="r-price">PLN 1,199</span><span class="r-delta down"><span aria-hidden="true">▼ 17% · 90d</span><span class="vh">Down 17% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,3 16,3 16,8 47,8 47,12 62,12 62,17 75,17 75,10 85,10 85,22 94,22 94,26 100,26"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-kettle"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Fellow Stagg EKG</a></h3>
+          <p class="r-meta">Lowest of 4 shops · Amazon.de <span class="r-cc">DE</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 849<span class="r-orig">€198.90</span></span><span class="r-delta up"><span aria-hidden="true">▲ 3% · 90d</span><span class="vh">Up 3% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,18 30,18 30,20 55,20 55,14 80,14 80,12 100,12"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-kindle"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Kindle Paperwhite 16 GB</a></h3>
+          <p class="r-meta">Lowest of 5 shops · Media Expert <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 699</span><span class="r-delta flat">No change · 90d</span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,14 100,14"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-plane"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">LEGO Icons 10318 Concorde</a></h3>
+          <p class="r-meta">Lowest of 7 shops · Galaxus <span class="r-cc">DE</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 749<span class="r-orig">€175.40</span></span><span class="r-delta down"><span aria-hidden="true">▼ 9% · 90d</span><span class="vh">Down 9% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,6 40,6 40,10 70,10 70,24 100,24"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-printer"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">Bambu Lab A1 mini</a></h3>
+          <p class="r-meta">Lowest of 3 shops · x-kom <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 1,049</span><span class="r-delta down"><span aria-hidden="true">▼ 4% · 90d</span><span class="vh">Down 4% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,12 20,12 20,6 50,6 50,16 100,16"/></svg>
+        </div>
+      </li>
+      <li class="r-card">
+        <div class="r-tile"><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-press"/></svg></div>
+        <div class="r-info">
+          <h3 class="r-name"><a class="r-cover" href="#">AeroPress Clear</a></h3>
+          <p class="r-meta">Lowest of 5 shops · Allegro <span class="r-cc">PL</span></p>
+          <div class="r-price-row"><span class="r-price">PLN 189</span><span class="r-delta up"><span aria-hidden="true">▲ 5% · 90d</span><span class="vh">Up 5% in 90 days</span></span></div>
+          <svg class="r-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,20 60,20 60,10 100,10"/></svg>
+        </div>
+      </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="screen r2 d3">
+    
+    <header class="r-head">
+      <a class="r-logo" href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M7 12.5 10.5 16 17 8.5" fill="none" stroke="var(--r-bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Wishlist</a>
+      <span class="r-updated">Prices checked today, 06:00</span>
+      <button class="r-avatar" type="button" aria-label="Account">PJ</button>
+    </header>
+    <div class="r-body">
+      <a class="r-back" href="#"><span aria-hidden="true">←</span> Wishlist</a>
+      <div class="r-d-grid">
+        <div class="r-tile big"><span class="r-status"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lowest since added</span><svg class="r-prod" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-head"/></svg></div>
+        <div class="r-d-info">
+          <p class="r-eyebrow">Sony · Headphones</p>
+          <h1 class="r-d-title">Sony WH-1000XM5</h1>
+          <p class="r-mono">EAN 4548736132610 · added 25 Jul 2026</p>
+          <p class="r-desc" lang="pl">Bezprzewodowe słuchawki nauszne z aktywną redukcją szumów. Osiem mikrofonów do rozmów, 30 godzin pracy na baterii.</p>
+          <p class="r-source">Description from x-kom, in Polish</p>
+          <div class="r-pricecard">
+            <p class="r-label">Lowest of 6 shops</p>
+            <p class="r-big">PLN 1,199</p>
+            <p class="r-meta">x-kom · Poland · item price, shipping not included</p>
+            <div class="r-actions">
+              <a class="r-btn primary" href="#">Buy at x-kom <span aria-hidden="true">↗</span><span class="vh">(opens in a new tab)</span></a>
+              <button class="r-btn secondary" type="button">Check prices now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="r-section" aria-labelledby="d3-hist">
+        <div class="r-section-head"><h2 id="d3-hist">Price history</h2>
+          <div class="r-seg" role="group" aria-label="Range"><button aria-pressed="false">30 days</button><button aria-pressed="true">90 days</button><button aria-pressed="false">All</button></div></div>
+        <dl class="r-stats">
+          <div><dt>Lowest</dt><dd>PLN 1,199</dd><dd class="s">18 Oct, x-kom</dd></div>
+          <div><dt>Highest</dt><dd>PLN 1,449</dd><dd class="s">25 Jul, Media Expert</dd></div>
+          <div><dt>Since added</dt><dd><span class="r-delta down"><span aria-hidden="true">▼ 17%</span><span class="vh">Down 17% since added</span></span></dd><dd class="s">PLN 250 less</dd></div>
+        </dl>
+        <div class="r-chartwrap">
+          <svg class="r-chart" viewBox="0 0 660 200" role="img" aria-label="Lowest price over 90 days, from PLN 1,449 on 25 July to PLN 1,199 today. Data in the table below.">
+            <g class="r-gridlines"><line x1="40" x2="620" y1="157.1" y2="157.1"/><line x1="40" x2="620" y1="111.4" y2="111.4"/><line x1="40" x2="620" y1="65.7" y2="65.7"/><line x1="40" x2="620" y1="20" y2="20"/></g>
+            <text x="34" y="160" text-anchor="end">1.2k</text><text x="34" y="114" text-anchor="end">1.3k</text><text x="34" y="69" text-anchor="end">1.4k</text><text x="34" y="23" text-anchor="end">1.5k</text>
+            <text x="85" y="196" text-anchor="middle">Aug</text><text x="285" y="196" text-anchor="middle">Sep</text><text x="478" y="196" text-anchor="middle">Oct</text>
+            <path class="r-area" d="M40 43.3H130.2V66.2H310.7V89H400.9V111.9H478.2V75.3H536.2V134.7H587.8V157.6H620V180H40Z"/>
+            <path class="r-line" d="M40 43.3H130.2V66.2H310.7V89H400.9V111.9H478.2V75.3H536.2V134.7H587.8V157.6H620"/>
+            <circle class="r-dot" cx="620" cy="157.6" r="4.5"/>
+            <line class="r-xh" x1="0" x2="0" y1="20" y2="180" style="display:none"/>
+          </svg>
+          <div class="r-tip" aria-hidden="true"></div>
+        </div>
+        <details class="r-details">
+          <summary>Show data as a table</summary>
+          <table class="r-table">
+            <thead><tr><th scope="col">From</th><th scope="col">Shop</th><th scope="col" class="num">Lowest price</th></tr></thead>
+            <tbody><tr><td>25 Jul</td><td>Media Expert</td><td class="num">PLN 1,449</td></tr><tr><td>8 Aug</td><td>Allegro</td><td class="num">PLN 1,399</td></tr><tr><td>5 Sep</td><td>x-kom</td><td class="num">PLN 1,349</td></tr><tr><td>19 Sep</td><td>x-kom</td><td class="num">PLN 1,299</td></tr><tr><td>1 Oct</td><td>Amazon.de</td><td class="num">PLN 1,379</td></tr><tr><td>10 Oct</td><td>Allegro</td><td class="num">PLN 1,249</td></tr><tr><td>18 Oct</td><td>x-kom</td><td class="num">PLN 1,199</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="r-section" aria-labelledby="d3-off">
+        <div class="r-section-head"><h2 id="d3-off">Offers <span class="r-count">6</span></h2><button class="r-btn secondary sm" type="button">Add a shop link</button></div>
+        <ul class="r-offers">
+          <li class="r-offer">
+            <span class="r-offer-shop">x-kom <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,199</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> x-kom offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Allegro <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,219</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Allegro offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Amazon.de <span class="r-cc">DE</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,231<span class="r-orig">€288.30</span></span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Amazon.de offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">Media Expert <span class="r-cc">PL</span></span>
+            <span class="r-offer-state">In stock</span>
+            <span class="r-offer-price">PLN 1,249</span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> Media Expert offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer">
+            <span class="r-offer-shop">MediaMarkt.de <span class="r-cc">DE</span></span>
+            <span class="r-offer-state">Out of stock</span>
+            <span class="r-offer-price">PLN 1,277<span class="r-orig">€299.00</span></span>
+            <a class="r-btn ghost sm" href="#">Open<span class="vh"> MediaMarkt.de offer</span> <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="r-offer muted">
+            <span class="r-offer-shop">Otto <span class="r-cc">DE</span></span>
+            <span class="r-offer-state"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Can't read price<span class="r-offer-note">The shop blocked the request</span></span>
+            <span class="r-offer-price">–</span>
+            <button class="r-btn ghost sm" type="button">Remove<span class="vh"> Otto offer</span></button>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Placeholder product drawings -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="i-head" fill="none" stroke="#3f3f46" stroke-width="3" stroke-linecap="round"><path d="M22 58V48a28 28 0 0 1 56 0v10"/><rect x="14" y="54" width="16" height="26" rx="7" fill="#27272a"/><rect x="70" y="54" width="16" height="26" rx="7" fill="#27272a"/></g>
+    <g id="i-kettle" fill="none" stroke="#3f3f46" stroke-width="3" stroke-linejoin="round"><path d="M30 40h40l4 40H26z" fill="#27272a"/><path d="M30 46 10 30" stroke-linecap="round"/><path d="M70 46c12 0 14 22 4 26"/><path d="M44 40v-8h12v8"/><rect x="22" y="80" width="56" height="6" rx="2" fill="#52525b" stroke="none"/></g>
+    <g id="i-kindle" fill="none" stroke="#3f3f46" stroke-width="3"><rect x="28" y="14" width="44" height="72" rx="6" fill="#27272a"/><rect x="33" y="20" width="34" height="56" rx="2" fill="#e4e4e7" stroke="none"/><path d="M38 30h24M38 38h24M38 46h18" stroke="#a1a1aa" stroke-width="2"/></g>
+    <g id="i-plane" fill="#27272a" stroke="none"><path d="M8 54 70 50l22 4-22 4-62-4z"/><path d="M40 52 62 52 70 72 62 72z"/><path d="M14 52l8-10h4l-2 10z"/></g>
+    <g id="i-printer" fill="none" stroke="#3f3f46" stroke-width="3"><rect x="20" y="70" width="60" height="12" rx="2" fill="#27272a"/><path d="M28 70V20h6v50M34 26h40"/><rect x="52" y="24" width="12" height="12" rx="2" fill="#27272a"/><path d="M58 36v12"/><rect x="40" y="58" width="30" height="8" rx="1" fill="#a1a1aa" stroke="none"/></g>
+    <g id="i-press" fill="none" stroke="#3f3f46" stroke-width="3"><rect x="36" y="22" width="28" height="56" rx="3" fill="#d4d4d8"/><rect x="40" y="12" width="20" height="12" rx="2" fill="#27272a"/><path d="M28 80h44" stroke-linecap="round"/><path d="M40 56h20M40 64h20" stroke="#71717a" stroke-width="2"/></g>
+  </defs>
+</svg>
+
+<script>
+  // Hover readout for the detail chart. The table below it carries the same data.
+  (function () {
+    var steps = [[0, 1449, "25 lip"], [14, 1399, "8 sie"], [42, 1349, "5 wrz"], [56, 1299, "19 wrz"], [68, 1379, "1 paź"], [77, 1249, "10 paź"], [85, 1199, "18 paź"]];
+    var svg = document.getElementById("chart"), tip = document.getElementById("tip"), xh = document.getElementById("xh");
+    var start = new Date(2026, 6, 25);
+    var fmt = new Intl.NumberFormat("pl-PL");
+    var dfmt = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short" });
+    function y(p) { return 180 - (p - 1150) / 350 * 160; }
+    svg.addEventListener("mousemove", function (e) {
+      var r = svg.getBoundingClientRect();
+      var vx = (e.clientX - r.left) / r.width * 660;
+      var day = Math.round((vx - 40) / 580 * 90);
+      if (day < 0 || day > 90) { svg.dispatchEvent(new Event("mouseleave")); return; }
+      var s = steps[0];
+      for (var i = 0; i < steps.length; i++) if (steps[i][0] <= day) s = steps[i];
+      var x = 40 + day * 580 / 90;
+      xh.setAttribute("x1", x); xh.setAttribute("x2", x); xh.style.display = "";
+      var d = new Date(start); d.setDate(d.getDate() + day);
+      tip.innerHTML = dfmt.format(d) + " · <b>" + fmt.format(s[1]) + " zł</b>";
+      tip.style.left = (x / 660 * r.width) + "px";
+      tip.style.top = (y(s[1]) / 200 * r.height) + "px";
+      tip.style.display = "block";
+    });
+    svg.addEventListener("mouseleave", function () { tip.style.display = "none"; xh.style.display = "none"; });
+  })();
+</script>
+
+
+<script>
+  // Hover readout for the Round 2 charts. Each chart's table carries the same data.
+  (function () {
+    var steps = [[0, 1449], [14, 1399], [42, 1349], [56, 1299], [68, 1379], [77, 1249], [85, 1199]];
+    var start = new Date(2026, 6, 25);
+    var fmt = new Intl.NumberFormat("en-GB");
+    var dfmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+    Array.prototype.forEach.call(document.querySelectorAll(".r-chartwrap"), function (wrap) {
+      var svg = wrap.querySelector("svg"), tip = wrap.querySelector(".r-tip"), xh = wrap.querySelector(".r-xh");
+      function hide() { tip.style.display = "none"; xh.style.display = "none"; }
+      svg.addEventListener("mousemove", function (e) {
+        var r = svg.getBoundingClientRect();
+        var day = Math.round(((e.clientX - r.left) / r.width * 660 - 40) / 580 * 90);
+        if (day < 0 || day > 90) return hide();
+        var s = steps[0];
+        steps.forEach(function (st) { if (st[0] <= day) s = st; });
+        var x = 40 + day * 580 / 90, y = 180 - (s[1] - 1150) / 350 * 160;
+        xh.setAttribute("x1", x); xh.setAttribute("x2", x); xh.style.display = "";
+        var d = new Date(start); d.setDate(d.getDate() + day);
+        tip.innerHTML = dfmt.format(d) + " · <b>PLN " + fmt.format(s[1]) + "</b>";
+        tip.style.left = (x / 660 * r.width) + "px";
+        tip.style.top = (y / 200 * r.height) + "px";
+        tip.style.display = "block";
+      });
+      svg.addEventListener("mouseleave", hide);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+/*
+ * Night theme (variant A2, docs/design/2026-10-23-wishlist/wishlist.html).
+ * shadcn/ui components read these through the @theme mapping below.
+ * Text pairs meet WCAG AA on --background and --card: --muted-foreground is 7:1+.
+ */
+:root {
+  color-scheme: dark;
+  --radius: 1rem;
+  --background: #0c0d10;
+  --foreground: #f4f4f5;
+  --card: #121419;
+  --card-foreground: #f4f4f5;
+  --popover: #121419;
+  --popover-foreground: #f4f4f5;
+  --primary: #f4f4f5;
+  --primary-foreground: #0c0d10;
+  --secondary: #16181d;
+  --secondary-foreground: #f4f4f5;
+  --muted: #16181d;
+  --muted-foreground: #a1a1aa;
+  --accent: #1d2026;
+  --accent-foreground: #f4f4f5;
+  --destructive: #fca5a5;
+  --border: #262931;
+  --input: #3a3d46;
+  --ring: #93c5fd;
+  /* Price change colours. Always shown next to an arrow and text, never alone. */
+  --price-down: #4ade80;
+  --price-up: #fca5a5;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-price-down: var(--price-down);
+  --color-price-up: var(--price-up);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}

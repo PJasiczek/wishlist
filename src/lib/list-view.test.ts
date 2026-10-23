@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { applyListView, countByFilter, parseListSearch } from './list-view'
+
+const bike = { name: 'bike', _creationTime: 1, firstPln: 600000, lowestPln: 540000, lowestEverPln: 540000 } // −10%, lowest
+const shoes = { name: 'shoes', _creationTime: 2, firstPln: 60000, lowestPln: 66000, lowestEverPln: 60000 } // +10%
+const kettle = { name: 'kettle', _creationTime: 3, firstPln: 85000, lowestPln: 68000, lowestEverPln: 60000 } // −20%, not lowest
+const names = (list: { name: string }[]) => list.map((p) => p.name)
+
+describe('applyListView', () => {
+  const all = [bike, shoes, kettle]
+
+  it('shows newest first by default', () => {
+    expect(names(applyListView(all, {}))).toEqual(['kettle', 'shoes', 'bike'])
+  })
+
+  it('filters to dropped and to lowest-since-added', () => {
+    expect(names(applyListView(all, { filter: 'dropped' }))).toEqual(['kettle', 'bike'])
+    expect(names(applyListView(all, { filter: 'lowest' }))).toEqual(['bike'])
+  })
+
+  it('sorts by biggest relative drop and by price', () => {
+    expect(names(applyListView(all, { sort: 'drop' }))).toEqual(['kettle', 'bike', 'shoes'])
+    expect(names(applyListView(all, { sort: 'price' }))).toEqual(['shoes', 'kettle', 'bike'])
+  })
+
+  it('counts each filter', () => {
+    expect(countByFilter(all)).toEqual({ all: 3, dropped: 2, lowest: 1 })
+  })
+})
+
+describe('parseListSearch', () => {
+  it('keeps known values and drops defaults and junk', () => {
+    expect(parseListSearch({ filter: 'lowest', sort: 'price' })).toEqual({ filter: 'lowest', sort: 'price' })
+    expect(parseListSearch({ filter: 'all', sort: 'nope' })).toEqual({ filter: undefined, sort: undefined })
+  })
+})

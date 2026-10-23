@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishlist: plan</title>
+<style>
+  body { margin: 0; background: #000; color: #fff; font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  h2 { font-size: 19px; margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid #333; }
+  h3 { font-size: 15px; margin: 24px 0 6px; }
+  p, li { color: #e4e4e7; }
+  a { color: #93c5fd; }
+  a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  code { background: #18181b; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #18181b; padding: 14px 16px; border-radius: 6px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #333; }
+  th { color: #b4b4bb; font-weight: 500; }
+  ol, ul { padding-left: 22px; }
+  .lang { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="lang"><a href="wishlist.pl.html" hreflang="pl" lang="pl">Polski</a></p>
+  <h1>Wishlist: plan</h1>
+  <p>A personal wishlist web app. You type an EAN, a product name or a shop link; the app adds the product with a photo, a description and the lowest price among Polish and EU shops, then keeps a price history. It runs at zero cost on free tiers. Interface in English. List layout: variant A from <a href="wishlist.html">wishlist.html</a>.</p>
+
+  <h2>Changes after the spike and the first build</h2>
+  <ul>
+    <li><b>No login.</b> The app is personal and runs without accounts; Clerk and <code>userId</code> are dropped from the plan below.</li>
+    <li><b>Visual direction:</b> variant A2 (Night) from round 2 of the mocks.</li>
+    <li><b>Spike result:</b> a plain server request read the price on 2 of 8 tested shop pages (x-kom, MediaMarkt.pl, later also Centrum Rowerowe). Komputronik passed only with a real browser; MediaMarkt AT/CH, Carrefour and eBay block even that (Cloudflare). Amazon loads but has no structured price.</li>
+    <li><b>Hybrid adding:</b> a readable page is added with its price; when the shop blocks us or shows no price, the product is still added (name, photo and description when the page loads, a name from the link when it doesn't) and the price is typed in by hand. Manual prices are marked "Price entered by you" and can be updated on the product page; the daily check skips them.</li>
+    <li><b>Search by EAN or name (SerpApi) is postponed.</b> Adding by link covers the need for now; no API key is used.</li>
+    <li><b>Smaller deviations:</b> the price change on cards is "since added" rather than "in 90 days"; the history chart is a small hand-written SVG instead of Recharts; filters use plain search params instead of ArkType.</li>
+  </ul>
+
+  <h2>Decisions</h2>
+  <table>
+    <thead><tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Effect on the plan</th></tr></thead>
+    <tbody>
+      <tr><td>Users</td><td>Only you</td><td>No login (decided later, see above). One shared list.</td></tr>
+      <tr><td>Budget</td><td>Zero cost</td><td>No paid price API. Prices come from shop pages directly; search uses a free quota only when adding. See "Where the data comes from".</td></tr>
+      <tr><td>Shops</td><td>Poland and EU</td><td>Prices are stored in their own currency and compared in PLN using daily NBP rates.</td></tr>
+      <tr><td>Layout</td><td>Variant A, gallery</td><td>B and C stay in the mock file for the record.</td></tr>
+      <tr><td>Language</td><td>English for now</td><td>Copy kept in one module so Polish can be added later without touching components.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Scope</h2>
+  <h3>MVP</h3>
+  <ul>
+    <li>Add a product by EAN, by name (pick from matches) or by pasting a shop link.</li>
+    <li>Each product tracks a few shop offers. You can add another shop link or remove an offer.</li>
+    <li>For each product: name, brand, photo, description, lowest price now (shop, country, original currency and PLN), price history.</li>
+    <li>Prices checked once a day, plus a "Check prices now" button.</li>
+    <li>Filters: all, price dropped, at lowest price. Sort: recently added, biggest drop, price.</li>
+  </ul>
+  <h3>Later, not now</h3>
+  <ul>
+    <li>Polish interface.</li>
+    <li>Price alerts, multiple lists, sharing.</li>
+    <li>Shipping costs in the comparison (MVP compares item prices only, and says so).</li>
+  </ul>
+
+  <h2>Stack and what it costs</h2>
+  <table>
+    <thead><tr><th scope="col">Layer</th><th scope="col">Choice</th><th scope="col">Cost</th></tr></thead>
+    <tbody>
+      <tr><td>App</td><td>TanStack Start (React, Vite), pnpm</td><td>Free</td></tr>
+      <tr><td>UI</td><td>Tailwind CSS v4, shadcn/ui: <code>Input</code>, <code>Button</code>, <code>Badge</code>, <code>Toggle Group</code>, <code>Select</code>, <code>Table</code>, <code>Skeleton</code>, <code>Chart</code>, <code>Sonner</code></td><td>Free</td></tr>
+      <tr><td>Backend, DB, cron</td><td>Convex, with <code>@convex-dev/react-query</code> for SSR prefetch</td><td>Free plan. One user with a few dozen products is far below its limits.</td></tr>
+      <tr><td>Hosting</td><td>Netlify or Cloudflare</td><td>Free plan</td></tr>
+      <tr><td>Product search</td><td>SerpApi, Google Shopping</td><td>Free plan: 250 searches a month, 50 an hour. Used only when adding.</td></tr>
+      <tr><td>Daily prices</td><td>Reading shop product pages</td><td>Free</td></tr>
+      <tr><td>Exchange rates</td><td>NBP Web API, table A</td><td>Free, public, no key</td></tr>
+      <tr><td>Tests</td><td>Vitest, <code>convex-test</code></td><td>Free</td></tr>
+    </tbody>
+  </table>
+  <p>No card on file anywhere. If a free plan runs out, the app degrades (search stops working, pasting a link still works) instead of billing.</p>
+
+  <h2>Where the data comes from</h2>
+  <p>Finding a product and tracking its price are two different jobs, and only the first one needs a search API.</p>
+  <h3>Finding a product (on add)</h3>
+  <ul>
+    <li><b>EAN or name:</b> one Google Shopping search per market through SerpApi. Default markets: Poland and Germany. That is 2 searches per added product, so about 125 products a month on the free plan. Results give the name, a photo and shops with links; we keep up to 4 offers per market.</li>
+    <li><b>Shop link:</b> no search at all. The app reads the page and creates the product from it. This path works even with the search quota gone.</li>
+  </ul>
+  <h3>Tracking the price (daily)</h3>
+  <ul>
+    <li>Most shops put a machine-readable <code>Product</code> block (schema.org JSON-LD) on product pages for Google. It contains the price, currency, availability, name, image and description. The checker fetches each offer URL and reads that block. Fallback: Open Graph price tags. No parser per shop.</li>
+    <li>One request per offer per day, with an honest User-Agent, and only where <code>robots.txt</code> allows it.</li>
+    <li>If a shop blocks the request or the page has no price, the offer is marked "can't read price" and shown as such. The product keeps the prices it can read.</li>
+  </ul>
+  <h3>What "lowest price" means</h3>
+  <p>The lowest price among the offers you track, not the whole internet. A free plan cannot search every shop every day. The UI says "lowest of 6 shops" so the claim stays true.</p>
+
+  <h3>Rejected</h3>
+  <table>
+    <thead><tr><th scope="col">Source</th><th scope="col">Why not</th></tr></thead>
+    <tbody>
+      <tr><td>SerpApi for daily checks</td><td>20 products × 2 markets × 30 days = 1,200 searches a month, five times the free quota.</td></tr>
+      <tr><td>Ceneo, Idealo</td><td>No open API; their terms forbid scraping.</td></tr>
+      <tr><td>Amazon Product Advertising API</td><td>Needs an affiliate account with regular sales.</td></tr>
+      <tr><td>LLM with web search</td><td>Costs per call.</td></tr>
+      <tr><td>Open Food Facts, UPCitemdb</td><td>Narrow coverage, no EU prices.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Search and page reading sit behind two small interfaces, so either can be swapped:</p>
+<pre><code>// convex/sources/types.ts
+export type Money = { amount: number; currency: string } // amount in minor units (grosze, cents)
+
+export type Candidate = {
+  name: string
+  brand?: string
+  imageUrl?: string
+  offers: { shop: string; country: string; url: string; price?: Money }[]
+}
+
+export interface ProductSearch {
+  search(query: { ean: string } | { name: string }, market: Market): Promise&lt;Candidate[]&gt;
+}
+
+export type PageReading =
+  | { ok: true; name: string; imageUrl?: string; description?: string; price: Money; inStock: boolean }
+  | { ok: false; reason: "blocked" | "no-price" | "gone" }
+
+export interface PageReader {
+  read(url: string): Promise&lt;PageReading&gt;
+}</code></pre>
+
+  <h2>Data model</h2>
+<pre><code>// convex/schema.ts
+const money = v.object({ amount: v.number(), currency: v.string() })
+
+export default defineSchema({
+  products: defineTable({
+    userId: v.string(),
+    ean: v.optional(v.string()),
+    name: v.string(),
+    brand: v.optional(v.string()),
+    description: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+    status: v.union(v.literal("checking"), v.literal("ready"), v.literal("error")),
+    // Denormalised from the latest check so the list needs one query.
+    lowestPln: v.optional(v.number()),
+    lowestOfferId: v.optional(v.id("offers")),
+    lowestEverPln: v.optional(v.number()),
+    firstPln: v.optional(v.number()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_ean", ["userId", "ean"]),
+
+  offers: defineTable({
+    productId: v.id("products"),
+    shop: v.string(),
+    country: v.string(),               // ISO 3166, e.g. "PL", "DE"
+    url: v.string(),
+    price: v.optional(money),          // last read, original currency
+    inStock: v.optional(v.boolean()),
+    state: v.union(v.literal("ok"), v.literal("blocked"), v.literal("no-price"), v.literal("gone")),
+    checkedAt: v.optional(v.number()),
+  }).index("by_product", ["productId"]),
+
+  // One row per product per check: the point on the history chart.
+  priceChecks: defineTable({
+    productId: v.id("products"),
+    checkedAt: v.number(),
+    lowestPln: v.number(),
+    offerId: v.id("offers"),
+  }).index("by_product_time", ["productId", "checkedAt"]),
+
+  rates: defineTable({
+    currency: v.string(),              // "EUR", "CZK"...
+    plnPerUnit: v.number(),
+    date: v.string(),                  // NBP table date
+  }).index("by_currency", ["currency"]),
+})</code></pre>
+  <ul>
+    <li>Money is an integer in minor units plus a currency code. PLN values used for comparison are computed with the newest NBP rate and stored on the check, so history does not shift when rates move.</li>
+    <li>The history chart shows the lowest PLN price per check. The offers table on the product page reads <code>offers</code>.</li>
+    <li><code>by_user_ean</code> catches duplicates when an EAN is known; for name and link adds, a matching offer URL does.</li>
+  </ul>
+
+  <h2>Adding a product</h2>
+  <ol>
+    <li>The client classifies the input: a URL, an EAN (8 or 13 digits with a valid GTIN checksum, spaces and dashes stripped) or a name.</li>
+    <li>URL: action <code>add.fromUrl</code> reads the page, creates the product with one offer and stops. Done.</li>
+    <li>EAN or name: action <code>add.search</code> runs one search per market and returns candidates. Nothing is saved yet. An EAN with exactly one match is added straight away; otherwise you pick.</li>
+    <li>Mutation <code>products.add</code> inserts the product and its offers with <code>status: "checking"</code> and schedules <code>prices.check</code>.</li>
+    <li>The card appears at once with a skeleton and "Checking prices…"; it fills in through the live query when the check finishes.</li>
+    <li>When the search quota is used up, the field says so and suggests pasting a shop link.</li>
+  </ol>
+
+  <h2>Price checks and history</h2>
+  <ul>
+    <li><code>crons.daily</code> at 04:00 UTC: first refresh NBP rates (skipped on weekends, when NBP publishes none; the last table stays in use), then schedule one <code>prices.check</code> per product, a few seconds apart.</li>
+    <li><code>prices.check</code> reads every offer of the product, updates each offer, converts to PLN, writes one <code>priceChecks</code> row and updates the product's lowest fields.</li>
+    <li>"Check prices now" runs the same action, at most once per 15 minutes per product.</li>
+    <li>"At lowest price" means <code>lowestPln &lt;= lowestEverPln</code>: the lowest since the product was added, and the UI says exactly that.</li>
+  </ul>
+
+  <h2>Routes and screens</h2>
+  <table>
+    <thead><tr><th scope="col">Route</th><th scope="col">Content</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>Variant A: add field, filter chips, sort, gallery of cards with photo, name, lowest price, change and sparkline. Filter and sort live in search params validated with ArkType.</td></tr>
+      <tr><td><code>/products/$id</code></td><td>Photo, description, lowest price with shop and country, actions, price history chart with a table, offers table with original currency and PLN, "Add a shop link".</td></tr>
+    </tbody>
+  </table>
+  <p>Prices show in PLN first; for a foreign offer the original amount follows, e.g. "PLN 1,231 (€289.00, Amazon.de)". Descriptions come from the shop page, so they may be in Polish or German while the interface is English.</p>
+
+  <h2>Accessibility</h2>
+  <p>Target is WCAG 2.2 AA plus 2.3.3 and 2.5.5 (AAA), per <code>docs/accessibility.md</code>.</p>
+  <ul>
+    <li>Price change is never colour alone: arrow plus text ("▼ 17% in 90 days"). The arrow is <code>aria-hidden</code>; screen readers hear "down 17 percent in 90 days".</li>
+    <li>The chart has a text summary and the same data in a table under it. Hover readout is extra.</li>
+    <li>Each card is one link (stretched link on the heading), so Tab stops once per product.</li>
+    <li>Visible label on the add field. Result counts and "Checking prices…" are announced via <code>aria-live</code>; errors use <code>role="alert"</code> and say what to do next.</li>
+    <li>Offer states like "can't read price" are text, not only a greyed-out row.</li>
+    <li>Filter chips are toggle buttons with <code>aria-pressed</code> (shadcn <code>Toggle Group</code>).</li>
+    <li>Targets at least 44×44 px; visible focus ring everywhere.</li>
+    <li>The only motion, a small image zoom on card hover, is off under <code>prefers-reduced-motion</code>. Skeletons do not shimmer.</li>
+    <li>Product photos get <code>alt</code> with the product name. Descriptions in another language get a <code>lang</code> attribute when the shop page declares one, so screen readers pronounce them correctly.</li>
+    <li>axe runs in CI on both routes; a manual keyboard and NVDA pass before release.</li>
+  </ul>
+
+  <h2>Build order</h2>
+  <p>Each step is one branch and one PR, and leaves the app working.</p>
+  <ol start="0">
+    <li><b>Spike (throwaway, no PR).</b> Check that SerpApi Google Shopping results for PL and DE include direct shop links, and that product pages of ~10 shops (x-kom, Media Expert, RTV Euro AGD, Allegro, Morele, Amazon.pl, Amazon.de, MediaMarkt.de, Otto, Galaxus) expose a readable price to a server request. The result decides whether search stays in the MVP or the MVP ships with links only.</li>
+    <li><b>Scaffold.</b> TanStack Start, Tailwind v4, shadcn init, Convex, Vitest, lint. Empty <code>/</code>.</li>
+    <li><s><b>Auth.</b> Clerk with Convex.</s> Dropped: no login.</li>
+    <li><b>Add by link.</b> Schema, <code>PageReader</code> with fixture tests (saved HTML of real pages), <code>add.fromUrl</code>, variant A gallery, remove.</li>
+    <li><b>Prices.</b> NBP rates, <code>prices.check</code>, daily cron, manual refresh, lowest price and change on cards, filters and sort.</li>
+    <li><b>Product page.</b> History chart and table, offers with states, add a shop link to an existing product.</li>
+    <li><b>Search.</b> EAN parsing with tests, SerpApi <code>ProductSearch</code>, candidates, duplicates, quota-exhausted state.</li>
+    <li><b>Deploy.</b> Free hosting, Convex production deployment, axe in CI. Needs your go-ahead before anything touches production.</li>
+  </ol>
+  <p>Add by link comes before search on purpose: it is the path that works with no quota and no keys, and the daily checker needs the same page reader anyway.</p>
+
+  <h2>Risks</h2>
+  <ul>
+    <li><b>Shops blocking server requests.</b> Amazon and shops behind bot protection may refuse requests from Convex servers. Those offers show "can't read price"; the spike tells us how many shops this affects before we build.</li>
+    <li><b>Shop terms.</b> Some shops forbid automated access in their terms. One request a day for personal use, respecting <code>robots.txt</code>, keeps this small, but it is your call per shop; an offer can be removed at any time.</li>
+    <li><b>Free plans change.</b> If SerpApi's free plan shrinks or disappears, adding by link still works.</li>
+    <li><b>Wrong match.</b> Google Shopping can merge variants (colours, bundles). You pick from candidates, and every offer shows its shop and links to the page.</li>
+    <li><b>Exchange rate and shipping.</b> A German price can look lower in PLN and cost more after shipping. The UI labels prices as item prices.</li>
+  </ul>
+
+  <h2>Open questions</h2>
+  <ol>
+    <li>Markets searched on add: Poland and Germany by default. Add more (e.g. Czechia, Netherlands)? Each extra market costs one search per added product.</li>
+  </ol>
+</main>
+</body>
+</html>

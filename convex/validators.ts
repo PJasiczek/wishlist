@@ -1,0 +1,17 @@
+import { v } from 'convex/values'
+
+// Money in minor units (grosze, cents) plus an ISO 4217 code, e.g. { amount: 599900, currency: 'PLN' }.
+export const money = v.object({ amount: v.number(), currency: v.string() })
+
+// Where an offer's price came from: read from the shop page, or typed in by the user
+// because the shop blocks reading or shows no machine-readable price.
+export const priceSource = v.union(v.literal('page'), v.literal('manual'))
+
+export const productInfo = v.object({
+  name: v.string(),
+  brand: v.optional(v.string()),
+  description: v.optional(v.string()),
+  descriptionLang: v.optional(v.string()),
+  imageUrl: v.optional(v.string()),
+  ean: v.optional(v.string()),
+})

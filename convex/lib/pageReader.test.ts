@@ -1,0 +1,92 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import {
+  countryFromUrl,
+  normalizeUrl,
+  parseDecimal,
+  readProductPage,
+  suggestNameFromUrl,
+} from './pageReader'
+
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')
+
+const BIKE_URL = 'https://www.centrumrowerowe.pl/rower-gravel-orbea-terra-h45-1x-pd48587/?v_Id=261903'
+
+describe('readProductPage', () => {
+  it('reads name, price, EAN and image from JSON-LD (centrumrowerowe.pl)', () => {
+    const reading = readProductPage(fixture('centrumrowerowe.html'), BIKE_URL)
+    expect(reading).toMatchObject({
+      kind: 'full',
+      price: { amount: 599900, currency: 'PLN' },
+      inStock: true,
+      product: { name: 'Rower gravel ORBEA Terra H45 1X', ean: '8434446820083', descriptionLang: 'pl' },
+    })
+    expect(reading.kind === 'full' && reading.product.imageUrl).toMatch(/^https:\/\/www\.centrumrowerowe\.pl\/photo\//)
+  })
+
+  it('reads a numeric price (x-kom.pl)', () => {
+    const reading = readProductPage(fixture('x-kom.html'), 'https://www.x-kom.pl/p/747460-sony.html')
+    expect(reading).toMatchObject({
+      kind: 'full',
+      price: { amount: 94900, currency: 'PLN' },
+      product: { name: 'Sony WH-1000XM5 Czarne', brand: 'Sony' },
+    })
+  })
+
+  it('keeps the product but asks for a price when the page has none', () => {
+    const html = `<html lang="de"><head>
+      <meta property="og:title" content="Fellow Stagg EKG &amp; Wasserkocher">
+      <meta property="og:image" content="/img/stagg.jpg">
+    </head></html>`
+    expect(readProductPage(html, 'https://shop.example.de/p/stagg')).toEqual({
+      kind: 'no-price',
+      product: {
+        name: 'Fellow Stagg EKG & Wasserkocher',
+        descriptionLang: 'de',
+        imageUrl: 'https://shop.example.de/img/stagg.jpg',
+      },
+    })
+  })
+
+  it('falls back to a name from the link when the page says nothing', () => {
+    expect(readProductPage('<html></html>', BIKE_URL)).toEqual({
+      kind: 'blocked',
+      suggestedName: 'Rower gravel orbea terra h45 1x',
+    })
+  })
+})
+
+describe('suggestNameFromUrl', () => {
+  it.each([
+    [BIKE_URL, 'Rower gravel orbea terra h45 1x'],
+    ['https://www.x-kom.pl/p/747460-sluchawki-sony-wh-1000xm5.html', 'Sluchawki sony wh 1000xm5'],
+    ['https://www.komputronik.pl/product/762007/sony-wh-1000xm5-czarny.html', 'Sony wh 1000xm5 czarny'],
+  ])('%s', (url, name) => expect(suggestNameFromUrl(url)).toBe(name))
+})
+
+describe('parseDecimal', () => {
+  it.each([
+    ['5999', 5999],
+    ['5999.00', 5999],
+    ['5 999,00 zł', 5999],
+    ['5,999.00', 5999],
+    ['1.299,99', 1299.99],
+    ['1.299', 1299],
+    [949, 949],
+  ])('%s → %s', (input, expected) => expect(parseDecimal(input)).toBe(expected))
+
+  it.each(['', 'abc', '0', '-5'])('rejects %j', (input) => expect(parseDecimal(input)).toBeUndefined())
+})
+
+describe('urls', () => {
+  it('drops tracking parameters and the fragment but keeps the variant', () => {
+    expect(normalizeUrl(`${BIKE_URL}&utm_source=x&gclid=1#opinie`)).toBe(BIKE_URL)
+  })
+
+  it.each([
+    ['https://www.x-kom.pl/p/1', 'PL'],
+    ['https://www.amazon.de/dp/1', 'DE'],
+    ['https://www.amazon.co.uk/dp/1', 'GB'],
+    ['https://www.galaxus.com/p/1', undefined],
+  ])('country of %s is %s', (url, country) => expect(countryFromUrl(url)).toBe(country))
+})
