@@ -29,7 +29,7 @@ export function PriceFields({ price, currency, onPriceChange, onCurrencyChange, 
           onChange={(e) => onPriceChange(e.target.value)}
           aria-invalid={errorId ? true : undefined}
           aria-describedby={errorId}
-          className="h-11 font-mono"
+          className="h-11 tabular-nums"
         />
       </div>
       <div>

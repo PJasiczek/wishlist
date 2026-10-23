@@ -108,7 +108,7 @@ export function PriceHistory({ history }: { history: HistoryPoint[] }) {
               <tr key={p.checkedAt}>
                 <td className="border-b py-2 pr-2">{longDate.format(p.checkedAt)}</td>
                 <td className="border-b py-2 pr-2">{p.shop ?? 'Removed shop'}</td>
-                <td className="border-b py-2 text-right font-mono">{pln(p.pln)}</td>
+                <td className="border-b py-2 text-right tabular-nums">{pln(p.pln)}</td>
               </tr>
             ))}
           </tbody>
@@ -122,7 +122,7 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
   return (
     <div>
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 font-mono text-lg font-medium">{value}</dd>
+      <dd className="mt-0.5 tabular-nums text-lg font-medium">{value}</dd>
       <dd className="text-xs text-muted-foreground">{note}</dd>
     </div>
   )
@@ -156,13 +156,13 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-border" />
-            <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" className="fill-muted-foreground font-mono text-[11px]">
+            <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" className="fill-muted-foreground tabular-nums text-[11px]">
               {Math.round(t / 100).toLocaleString('en-GB')}
             </text>
           </g>
         ))}
         {months.map((m) => (
-          <text key={m} x={x(m)} y={H - 8} textAnchor="middle" className="fill-muted-foreground font-mono text-[11px]">
+          <text key={m} x={x(m)} y={H - 8} textAnchor="middle" className="fill-muted-foreground tabular-nums text-[11px]">
             {new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(m)}
           </text>
         ))}
@@ -186,7 +186,7 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-[120%] rounded-lg bg-foreground px-2.5 py-1.5 text-xs whitespace-nowrap text-background"
           style={{ left: `${(x(hover.checkedAt) / W) * 100}%`, top: `${(y(hover.pln) / H) * 100}%` }}
         >
-          {shortDate.format(hover.checkedAt)} · <b className="font-mono font-medium">{pln(hover.pln)}</b>
+          {shortDate.format(hover.checkedAt)} · <b className="tabular-nums font-medium">{pln(hover.pln)}</b>
         </div>
       )}
     </div>

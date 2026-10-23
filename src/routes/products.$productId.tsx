@@ -68,7 +68,7 @@ function ProductPage() {
         <div>
           {product.brand && <p className="text-sm text-muted-foreground">{product.brand}</p>}
           <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{product.name}</h1>
-          <p className="mt-2 font-mono text-xs text-muted-foreground">
+          <p className="mt-2 tabular-nums text-xs text-muted-foreground">
             {product.ean ? `EAN ${product.ean} · ` : ''}added {added}
           </p>
           {product.description && (
@@ -109,7 +109,7 @@ function PriceCard({ product }: { product: LoadedProduct }) {
       <p className="text-sm text-muted-foreground">
         {product.offers.length > 1 ? `Lowest of ${product.offers.length} shops` : 'Price'}
       </p>
-      <p className="mt-1 font-mono text-4xl font-medium tracking-tight">
+      <p className="mt-1 tabular-nums text-4xl font-medium tracking-tight">
         {lowest.pln !== undefined ? formatMoney({ amount: lowest.pln, currency: 'PLN' }) : 'No price yet'}
         {lowest.price && lowest.price.currency !== 'PLN' && (
           <span className="ml-2 text-base text-muted-foreground">{formatMoney(lowest.price)}</span>

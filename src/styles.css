@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
 
 /*
  * Night theme (variant A2, docs/design/2026-10-23-wishlist/wishlist.html).
@@ -35,7 +34,6 @@
 
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --color-price-down: var(--price-down);
   --color-price-up: var(--price-up);
   --radius-sm: calc(var(--radius) - 4px);

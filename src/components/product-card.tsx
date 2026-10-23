@@ -63,14 +63,14 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             {product.shopCount > 1 ? `Lowest of ${product.shopCount} shops · ` : ''}
             {offer.shop}
             {offer.country && (
-              <span className="ml-1.5 rounded border px-1 py-px align-[1px] font-mono text-[0.625rem]">
+              <span className="ml-1.5 rounded border px-1 py-px align-[1px] font-semibold tracking-wide text-[0.625rem]">
                 {offer.country}
               </span>
             )}
           </p>
         )}
         <div className="mt-2.5 flex items-baseline justify-between gap-2">
-          <p className="font-mono text-xl font-medium tracking-tight">
+          <p className="tabular-nums text-xl font-medium tracking-tight">
             {product.lowestPln !== undefined
               ? formatMoney({ amount: product.lowestPln, currency: 'PLN' })
               : offer?.price

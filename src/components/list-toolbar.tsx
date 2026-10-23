@@ -28,7 +28,7 @@ export function ListToolbar({ search, counts }: { search: ListSearch; counts: Re
             )}
           >
             {FILTER_LABELS[filter]}
-            <span className={cn('font-mono text-xs', filter === current ? 'opacity-80' : 'text-muted-foreground')}>
+            <span className={cn('tabular-nums text-xs', filter === current ? 'opacity-80' : 'text-muted-foreground')}>
               {counts[filter]}
             </span>
           </Link>

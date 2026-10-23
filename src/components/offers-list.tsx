@@ -19,7 +19,7 @@ export function OffersList({ productId, offers }: { productId: Id<'products'>; o
     <section aria-labelledby={titleId} className="mt-12">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 id={titleId} className="text-xl font-semibold tracking-tight">
-          Offers <span className="ml-1 font-mono text-sm font-medium text-muted-foreground">{offers.length}</span>
+          Offers <span className="ml-1 tabular-nums text-sm font-medium text-muted-foreground">{offers.length}</span>
         </h2>
       </div>
       <ul className="overflow-hidden rounded-2xl border bg-card">
@@ -50,11 +50,11 @@ function OfferRow({ offer, canRemove }: { offer: Offer; canRemove: boolean }) {
         <span className="min-w-40 font-medium">
           {offer.shop}
           {offer.country && (
-            <span className="ml-1.5 rounded border px-1 py-px align-[1px] font-mono text-[0.625rem]">{offer.country}</span>
+            <span className="ml-1.5 rounded border px-1 py-px align-[1px] font-semibold tracking-wide text-[0.625rem]">{offer.country}</span>
           )}
         </span>
         <span className="flex-1 text-sm text-muted-foreground">{stateText(offer)}</span>
-        <span className="font-mono font-medium">
+        <span className="tabular-nums font-medium">
           {offer.pln !== undefined ? formatMoney({ amount: offer.pln, currency: 'PLN' }) : '–'}
           {offer.price && offer.price.currency !== 'PLN' && (
             <span className="ml-1.5 text-xs text-muted-foreground">{formatMoney(offer.price)}</span>
