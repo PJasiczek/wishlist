@@ -30,11 +30,21 @@
   <h1>Lista życzeń: plan</h1>
   <p>Prywatna lista życzeń w przeglądarce. Wpisujesz EAN, nazwę produktu albo link do sklepu, a aplikacja dodaje produkt ze zdjęciem, opisem i najniższą ceną spośród sklepów z Polski i UE. Potem zapisuje historię ceny. Działa bez żadnych kosztów, na darmowych planach. Interfejs po angielsku. Układ listy: wariant A z <a href="wishlist.html">wishlist.html</a>.</p>
 
+  <h2>Zmiany po spike'u i pierwszej budowie</h2>
+  <ul>
+    <li><b>Bez logowania.</b> Aplikacja jest prywatna i działa bez kont; Clerk i <code>userId</code> wypadają z planu poniżej.</li>
+    <li><b>Kierunek wizualny:</b> wariant A2 (Night) z drugiej rundy mockupów.</li>
+    <li><b>Wynik spike'u:</b> zwykłe zapytanie z serwera odczytało cenę na 2 z 8 sprawdzonych stron (x-kom, MediaMarkt.pl, później także Centrum Rowerowe). Komputronik przepuścił dopiero prawdziwą przeglądarkę; MediaMarkt AT/CH, Carrefour i eBay blokują nawet ją (Cloudflare). Amazon się ładuje, ale nie ma ceny w danych strukturalnych.</li>
+    <li><b>Hybrydowe dodawanie:</b> stronę, którą da się odczytać, dodajemy razem z ceną. Gdy sklep blokuje zapytanie albo nie pokazuje ceny, produkt i tak trafia na listę (nazwa, zdjęcie i opis, jeśli strona się ładuje, a nazwa z linku, jeśli nie), a cenę wpisuje się ręcznie. Ręczne ceny mają znaczek „Price entered by you”, można je zmienić na stronie produktu, a codzienne sprawdzanie je pomija.</li>
+    <li><b>Wyszukiwanie po EAN lub nazwie (SerpApi) jest odłożone.</b> Na razie wystarcza dodawanie po linku; nie używamy żadnego klucza API.</li>
+    <li><b>Drobniejsze odstępstwa:</b> zmiana ceny na kartach liczy się „od dodania” zamiast „w 90 dni”; wykres historii to mały, własny SVG zamiast Recharts; filtry używają zwykłych parametrów URL zamiast ArkType.</li>
+  </ul>
+
   <h2>Decyzje</h2>
   <table>
     <thead><tr><th scope="col">Pytanie</th><th scope="col">Odpowiedź</th><th scope="col">Co to zmienia w planie</th></tr></thead>
     <tbody>
-      <tr><td>Użytkownicy</td><td>Na razie tylko Ty</td><td>Jedno konto za Clerkiem. <code>userId</code> zostaje w każdym wierszu, więc kolejni użytkownicy nie wymagają migracji.</td></tr>
+      <tr><td>Użytkownicy</td><td>Tylko Ty</td><td>Bez logowania (decyzja późniejsza, patrz wyżej). Jedna wspólna lista.</td></tr>
       <tr><td>Budżet</td><td>Zero kosztów</td><td>Bez płatnego API cen. Ceny czytamy prosto ze stron sklepów, a wyszukiwarka zużywa darmowy limit tylko przy dodawaniu. Szczegóły w „Skąd biorą się dane”.</td></tr>
       <tr><td>Sklepy</td><td>Polska i UE</td><td>Ceny zapisujemy w ich walucie i porównujemy w złotówkach według codziennych kursów NBP.</td></tr>
       <tr><td>Układ</td><td>Wariant A, galeria</td><td>B i C zostają w pliku z mockupami jako historia.</td></tr>
@@ -65,7 +75,6 @@
       <tr><td>Aplikacja</td><td>TanStack Start (React, Vite), pnpm</td><td>Darmowe</td></tr>
       <tr><td>UI</td><td>Tailwind CSS v4, shadcn/ui: <code>Input</code>, <code>Button</code>, <code>Badge</code>, <code>Toggle Group</code>, <code>Select</code>, <code>Table</code>, <code>Skeleton</code>, <code>Chart</code>, <code>Sonner</code></td><td>Darmowe</td></tr>
       <tr><td>Backend, baza, cron</td><td>Convex, z <code>@convex-dev/react-query</code> do pobierania danych pod SSR</td><td>Darmowy plan. Jeden użytkownik i kilkadziesiąt produktów to daleko od limitów.</td></tr>
-      <tr><td>Logowanie</td><td>Clerk</td><td>Darmowy plan</td></tr>
       <tr><td>Hosting</td><td>Netlify albo Cloudflare</td><td>Darmowy plan</td></tr>
       <tr><td>Wyszukiwanie produktów</td><td>SerpApi, Google Shopping</td><td>Darmowy plan: 250 wyszukiwań miesięcznie, 50 na godzinę. Tylko przy dodawaniu.</td></tr>
       <tr><td>Codzienne ceny</td><td>Czytanie stron produktów w sklepach</td><td>Darmowe</td></tr>
@@ -227,7 +236,7 @@ export default defineSchema({
   <ol start="0">
     <li><b>Spike (do wyrzucenia, bez PR).</b> Sprawdzić, czy wyniki Google Shopping z SerpApi dla PL i DE zawierają bezpośrednie linki do sklepów, i czy strony produktów w ~10 sklepach (x-kom, Media Expert, RTV Euro AGD, Allegro, Morele, Amazon.pl, Amazon.de, MediaMarkt.de, Otto, Galaxus) oddają cenę zapytaniu z serwera. Wynik decyduje, czy wyszukiwarka zostaje w MVP, czy MVP wychodzi tylko z linkami.</li>
     <li><b>Szkielet.</b> TanStack Start, Tailwind v4, shadcn init, Convex, Vitest, lint. Pusta ścieżka <code>/</code>.</li>
-    <li><b>Logowanie.</b> Clerk z Convex; każda funkcja sprawdza użytkownika.</li>
+    <li><s><b>Logowanie.</b> Clerk z Convex.</s> Wypada: bez logowania.</li>
     <li><b>Dodawanie po linku.</b> Schemat, <code>PageReader</code> z testami na zapisanym HTML prawdziwych stron, <code>add.fromUrl</code>, galeria z wariantu A, usuwanie.</li>
     <li><b>Ceny.</b> Kursy NBP, <code>prices.check</code>, codzienny cron, ręczne odświeżanie, najniższa cena i zmiana na kartach, filtry i sortowanie.</li>
     <li><b>Strona produktu.</b> Wykres historii z tabelą, oferty ze stanami, dodawanie linku do sklepu przy istniejącym produkcie.</li>

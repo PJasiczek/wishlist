@@ -30,11 +30,21 @@
   <h1>Wishlist: plan</h1>
   <p>A personal wishlist web app. You type an EAN, a product name or a shop link; the app adds the product with a photo, a description and the lowest price among Polish and EU shops, then keeps a price history. It runs at zero cost on free tiers. Interface in English. List layout: variant A from <a href="wishlist.html">wishlist.html</a>.</p>
 
+  <h2>Changes after the spike and the first build</h2>
+  <ul>
+    <li><b>No login.</b> The app is personal and runs without accounts; Clerk and <code>userId</code> are dropped from the plan below.</li>
+    <li><b>Visual direction:</b> variant A2 (Night) from round 2 of the mocks.</li>
+    <li><b>Spike result:</b> a plain server request read the price on 2 of 8 tested shop pages (x-kom, MediaMarkt.pl, later also Centrum Rowerowe). Komputronik passed only with a real browser; MediaMarkt AT/CH, Carrefour and eBay block even that (Cloudflare). Amazon loads but has no structured price.</li>
+    <li><b>Hybrid adding:</b> a readable page is added with its price; when the shop blocks us or shows no price, the product is still added (name, photo and description when the page loads, a name from the link when it doesn't) and the price is typed in by hand. Manual prices are marked "Price entered by you" and can be updated on the product page; the daily check skips them.</li>
+    <li><b>Search by EAN or name (SerpApi) is postponed.</b> Adding by link covers the need for now; no API key is used.</li>
+    <li><b>Smaller deviations:</b> the price change on cards is "since added" rather than "in 90 days"; the history chart is a small hand-written SVG instead of Recharts; filters use plain search params instead of ArkType.</li>
+  </ul>
+
   <h2>Decisions</h2>
   <table>
     <thead><tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Effect on the plan</th></tr></thead>
     <tbody>
-      <tr><td>Users</td><td>Only you for now</td><td>One account behind Clerk. <code>userId</code> stays on every row so more users need no migration.</td></tr>
+      <tr><td>Users</td><td>Only you</td><td>No login (decided later, see above). One shared list.</td></tr>
       <tr><td>Budget</td><td>Zero cost</td><td>No paid price API. Prices come from shop pages directly; search uses a free quota only when adding. See "Where the data comes from".</td></tr>
       <tr><td>Shops</td><td>Poland and EU</td><td>Prices are stored in their own currency and compared in PLN using daily NBP rates.</td></tr>
       <tr><td>Layout</td><td>Variant A, gallery</td><td>B and C stay in the mock file for the record.</td></tr>
@@ -65,7 +75,6 @@
       <tr><td>App</td><td>TanStack Start (React, Vite), pnpm</td><td>Free</td></tr>
       <tr><td>UI</td><td>Tailwind CSS v4, shadcn/ui: <code>Input</code>, <code>Button</code>, <code>Badge</code>, <code>Toggle Group</code>, <code>Select</code>, <code>Table</code>, <code>Skeleton</code>, <code>Chart</code>, <code>Sonner</code></td><td>Free</td></tr>
       <tr><td>Backend, DB, cron</td><td>Convex, with <code>@convex-dev/react-query</code> for SSR prefetch</td><td>Free plan. One user with a few dozen products is far below its limits.</td></tr>
-      <tr><td>Auth</td><td>Clerk</td><td>Free plan</td></tr>
       <tr><td>Hosting</td><td>Netlify or Cloudflare</td><td>Free plan</td></tr>
       <tr><td>Product search</td><td>SerpApi, Google Shopping</td><td>Free plan: 250 searches a month, 50 an hour. Used only when adding.</td></tr>
       <tr><td>Daily prices</td><td>Reading shop product pages</td><td>Free</td></tr>
@@ -227,7 +236,7 @@ export default defineSchema({
   <ol start="0">
     <li><b>Spike (throwaway, no PR).</b> Check that SerpApi Google Shopping results for PL and DE include direct shop links, and that product pages of ~10 shops (x-kom, Media Expert, RTV Euro AGD, Allegro, Morele, Amazon.pl, Amazon.de, MediaMarkt.de, Otto, Galaxus) expose a readable price to a server request. The result decides whether search stays in the MVP or the MVP ships with links only.</li>
     <li><b>Scaffold.</b> TanStack Start, Tailwind v4, shadcn init, Convex, Vitest, lint. Empty <code>/</code>.</li>
-    <li><b>Auth.</b> Clerk with Convex; every function checks the user.</li>
+    <li><s><b>Auth.</b> Clerk with Convex.</s> Dropped: no login.</li>
     <li><b>Add by link.</b> Schema, <code>PageReader</code> with fixture tests (saved HTML of real pages), <code>add.fromUrl</code>, variant A gallery, remove.</li>
     <li><b>Prices.</b> NBP rates, <code>prices.check</code>, daily cron, manual refresh, lowest price and change on cards, filters and sort.</li>
     <li><b>Product page.</b> History chart and table, offers with states, add a shop link to an existing product.</li>
