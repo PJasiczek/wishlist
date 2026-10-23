@@ -1,5 +1,7 @@
 import { v } from 'convex/values'
 import { mutation, query } from './_generated/server'
+import { internal } from './_generated/api'
+import { recordCheck } from './prices'
 import { countryFromUrl, normalizeUrl, shopFromUrl } from './lib/pageReader'
 import { money, priceSource, productInfo } from './validators'
 
@@ -50,11 +52,16 @@ export const add = mutation({
       inStock: args.inStock,
       checkedAt: Date.now(),
     })
+    // The first point of the price history. Without a rate for the currency yet, fetch
+    // rates first and record right after.
+    if (!(await recordCheck(ctx, productId))) {
+      await ctx.scheduler.runAfter(0, internal.prices.refreshRatesAndRecord, { productId })
+    }
     return { status: 'added' as const, productId }
   },
 })
 
-// Deletes a product together with all of its offers.
+// Deletes a product together with its offers and price history.
 export const remove = mutation({
   args: { productId: v.id('products') },
   handler: async (ctx, { productId }) => {
@@ -62,7 +69,11 @@ export const remove = mutation({
       .query('offers')
       .withIndex('by_product', (q) => q.eq('productId', productId))
       .collect()
-    await Promise.all(offers.map((offer) => ctx.db.delete(offer._id)))
+    const checks = await ctx.db
+      .query('priceChecks')
+      .withIndex('by_product_time', (q) => q.eq('productId', productId))
+      .collect()
+    await Promise.all([...offers, ...checks].map((row) => ctx.db.delete(row._id)))
     await ctx.db.delete(productId)
   },
 })

@@ -3,7 +3,14 @@ import { v } from 'convex/values'
 import { money, priceSource, productInfo } from './validators'
 
 export default defineSchema({
-  products: defineTable(productInfo),
+  products: defineTable({
+    ...productInfo.fields,
+    // Denormalised from price checks (PLN grosze) so the list needs no history scan.
+    lowestPln: v.optional(v.number()),
+    lowestOfferId: v.optional(v.id('offers')),
+    lowestEverPln: v.optional(v.number()),
+    firstPln: v.optional(v.number()),
+  }),
 
   // One row per shop page tracked for a product.
   offers: defineTable({
@@ -11,13 +18,23 @@ export default defineSchema({
     shop: v.string(), // hostname without "www.", e.g. "centrumrowerowe.pl"
     country: v.optional(v.string()), // from the domain, e.g. "PL", "DE"
     url: v.string(),
-    price: v.optional(money),
+    price: v.optional(money), // last known price, in the shop's currency
     priceSource,
     inStock: v.optional(v.boolean()),
+    // "unreadable": the last daily check couldn't read the page; price is the last known one.
+    state: v.optional(v.union(v.literal('ok'), v.literal('unreadable'))),
     checkedAt: v.number(),
   })
     .index('by_product', ['productId'])
     .index('by_url', ['url']),
+
+  // One row per product per check: a point on the price history chart.
+  priceChecks: defineTable({
+    productId: v.id('products'),
+    checkedAt: v.number(),
+    lowestPln: v.number(),
+    offerId: v.id('offers'),
+  }).index('by_product_time', ['productId', 'checkedAt']),
 
   // Average NBP rates (table A), refreshed before each daily price check.
   rates: defineTable({
