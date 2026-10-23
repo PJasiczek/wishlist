@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista życzeń: plan</title>
+<style>
+  body { margin: 0; background: #000; color: #fff; font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  h2 { font-size: 19px; margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid #333; }
+  h3 { font-size: 15px; margin: 24px 0 6px; }
+  p, li { color: #e4e4e7; }
+  a { color: #93c5fd; }
+  a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  code { background: #18181b; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #18181b; padding: 14px 16px; border-radius: 6px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #333; }
+  th { color: #b4b4bb; font-weight: 500; }
+  ol, ul { padding-left: 22px; }
+  .lang { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="lang"><a href="wishlist.en.html" hreflang="en" lang="en">English</a></p>
+  <h1>Lista życzeń: plan</h1>
+  <p>Prywatna lista życzeń w przeglądarce. Wpisujesz EAN, nazwę produktu albo link do sklepu, a aplikacja dodaje produkt ze zdjęciem, opisem i najniższą ceną spośród sklepów z Polski i UE. Potem zapisuje historię ceny. Działa bez żadnych kosztów, na darmowych planach. Interfejs po angielsku. Układ listy: wariant A z <a href="wishlist.html">wishlist.html</a>.</p>
+
+  <h2>Decyzje</h2>
+  <table>
+    <thead><tr><th scope="col">Pytanie</th><th scope="col">Odpowiedź</th><th scope="col">Co to zmienia w planie</th></tr></thead>
+    <tbody>
+      <tr><td>Użytkownicy</td><td>Na razie tylko Ty</td><td>Jedno konto za Clerkiem. <code>userId</code> zostaje w każdym wierszu, więc kolejni użytkownicy nie wymagają migracji.</td></tr>
+      <tr><td>Budżet</td><td>Zero kosztów</td><td>Bez płatnego API cen. Ceny czytamy prosto ze stron sklepów, a wyszukiwarka zużywa darmowy limit tylko przy dodawaniu. Szczegóły w „Skąd biorą się dane”.</td></tr>
+      <tr><td>Sklepy</td><td>Polska i UE</td><td>Ceny zapisujemy w ich walucie i porównujemy w złotówkach według codziennych kursów NBP.</td></tr>
+      <tr><td>Układ</td><td>Wariant A, galeria</td><td>B i C zostają w pliku z mockupami jako historia.</td></tr>
+      <tr><td>Język</td><td>Na razie angielski</td><td>Teksty w jednym module, więc polski da się dodać później bez ruszania komponentów.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Zakres</h2>
+  <h3>MVP</h3>
+  <ul>
+    <li>Dodawanie produktu po EAN, po nazwie (wybór z wyników) albo przez wklejenie linku do sklepu.</li>
+    <li>Każdy produkt śledzi kilka ofert ze sklepów. Można dołożyć link do kolejnego sklepu albo usunąć ofertę.</li>
+    <li>Przy każdym produkcie: nazwa, marka, zdjęcie, opis, aktualna najniższa cena (sklep, kraj, waluta oryginalna i PLN), historia ceny.</li>
+    <li>Sprawdzanie cen raz dziennie i przycisk „Check prices now”.</li>
+    <li>Filtry: wszystkie, potaniały, najniższa cena. Sortowanie: ostatnio dodane, największy spadek, cena.</li>
+  </ul>
+  <h3>Później, nie teraz</h3>
+  <ul>
+    <li>Polski interfejs.</li>
+    <li>Powiadomienia o cenie, kilka list, udostępnianie.</li>
+    <li>Koszty wysyłki w porównaniu (MVP porównuje same ceny produktów i mówi to wprost).</li>
+  </ul>
+
+  <h2>Stack i koszty</h2>
+  <table>
+    <thead><tr><th scope="col">Warstwa</th><th scope="col">Wybór</th><th scope="col">Koszt</th></tr></thead>
+    <tbody>
+      <tr><td>Aplikacja</td><td>TanStack Start (React, Vite), pnpm</td><td>Darmowe</td></tr>
+      <tr><td>UI</td><td>Tailwind CSS v4, shadcn/ui: <code>Input</code>, <code>Button</code>, <code>Badge</code>, <code>Toggle Group</code>, <code>Select</code>, <code>Table</code>, <code>Skeleton</code>, <code>Chart</code>, <code>Sonner</code></td><td>Darmowe</td></tr>
+      <tr><td>Backend, baza, cron</td><td>Convex, z <code>@convex-dev/react-query</code> do pobierania danych pod SSR</td><td>Darmowy plan. Jeden użytkownik i kilkadziesiąt produktów to daleko od limitów.</td></tr>
+      <tr><td>Logowanie</td><td>Clerk</td><td>Darmowy plan</td></tr>
+      <tr><td>Hosting</td><td>Netlify albo Cloudflare</td><td>Darmowy plan</td></tr>
+      <tr><td>Wyszukiwanie produktów</td><td>SerpApi, Google Shopping</td><td>Darmowy plan: 250 wyszukiwań miesięcznie, 50 na godzinę. Tylko przy dodawaniu.</td></tr>
+      <tr><td>Codzienne ceny</td><td>Czytanie stron produktów w sklepach</td><td>Darmowe</td></tr>
+      <tr><td>Kursy walut</td><td>NBP Web API, tabela A</td><td>Darmowe, publiczne, bez klucza</td></tr>
+      <tr><td>Testy</td><td>Vitest, <code>convex-test</code></td><td>Darmowe</td></tr>
+    </tbody>
+  </table>
+  <p>Nigdzie nie podpinamy karty. Gdy darmowy limit się skończy, aplikacja traci część funkcji (wyszukiwarka przestaje działać, wklejanie linku dalej działa), ale nic nie nalicza opłat.</p>
+
+  <h2>Skąd biorą się dane</h2>
+  <p>Znalezienie produktu i śledzenie jego ceny to dwa osobne zadania. API wyszukiwarki potrzebne jest tylko do pierwszego.</p>
+  <h3>Znalezienie produktu (przy dodawaniu)</h3>
+  <ul>
+    <li><b>EAN albo nazwa:</b> jedno wyszukiwanie w Google Shopping przez SerpApi na każdy rynek. Domyślne rynki: Polska i Niemcy. To 2 wyszukiwania na produkt, czyli około 125 produktów miesięcznie w darmowym planie. Wyniki dają nazwę, zdjęcie i sklepy z linkami; zostawiamy do 4 ofert z każdego rynku.</li>
+    <li><b>Link do sklepu:</b> bez wyszukiwania. Aplikacja czyta stronę i na jej podstawie tworzy produkt. Ta droga działa nawet po wyczerpaniu limitu.</li>
+  </ul>
+  <h3>Śledzenie ceny (codziennie)</h3>
+  <ul>
+    <li>Większość sklepów umieszcza na stronach produktów blok <code>Product</code> w formacie schema.org JSON-LD, przeznaczony dla Google. Jest w nim cena, waluta, dostępność, nazwa, zdjęcie i opis. Skrypt pobiera stronę każdej oferty i czyta ten blok, a gdy go brak, tagi cenowe Open Graph. Nie piszemy osobnego parsera dla każdego sklepu.</li>
+    <li>Jedno zapytanie na ofertę dziennie, z uczciwym User-Agentem i tylko tam, gdzie pozwala <code>robots.txt</code>.</li>
+    <li>Jeśli sklep blokuje zapytanie albo na stronie nie ma ceny, oferta dostaje stan „can't read price” i tak jest pokazana. Produkt korzysta z cen, które da się odczytać.</li>
+  </ul>
+  <h3>Co znaczy „najniższa cena”</h3>
+  <p>Najniższa cena wśród śledzonych ofert, a nie w całym internecie. Darmowy plan nie pozwala codziennie przeszukiwać wszystkich sklepów. Interfejs pisze „lowest of 6 shops”, żeby to było prawdą.</p>
+
+  <h3>Odrzucone</h3>
+  <table>
+    <thead><tr><th scope="col">Źródło</th><th scope="col">Dlaczego nie</th></tr></thead>
+    <tbody>
+      <tr><td>SerpApi do codziennego sprawdzania</td><td>20 produktów × 2 rynki × 30 dni = 1200 wyszukiwań miesięcznie, pięć razy więcej niż darmowy limit.</td></tr>
+      <tr><td>Ceneo, Idealo</td><td>Brak otwartego API, regulaminy zabraniają scrapingu.</td></tr>
+      <tr><td>Amazon Product Advertising API</td><td>Wymaga konta partnerskiego z regularną sprzedażą.</td></tr>
+      <tr><td>LLM z wyszukiwaniem w sieci</td><td>Płatne za wywołanie.</td></tr>
+      <tr><td>Open Food Facts, UPCitemdb</td><td>Wąskie pokrycie, brak cen z UE.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Wyszukiwanie i czytanie stron siedzą za dwoma małymi interfejsami, więc każde z nich można wymienić:</p>
+<pre><code>// convex/sources/types.ts
+export type Money = { amount: number; currency: string } // amount in minor units (grosze, cents)
+
+export type Candidate = {
+  name: string
+  brand?: string
+  imageUrl?: string
+  offers: { shop: string; country: string; url: string; price?: Money }[]
+}
+
+export interface ProductSearch {
+  search(query: { ean: string } | { name: string }, market: Market): Promise&lt;Candidate[]&gt;
+}
+
+export type PageReading =
+  | { ok: true; name: string; imageUrl?: string; description?: string; price: Money; inStock: boolean }
+  | { ok: false; reason: "blocked" | "no-price" | "gone" }
+
+export interface PageReader {
+  read(url: string): Promise&lt;PageReading&gt;
+}</code></pre>
+
+  <h2>Model danych</h2>
+<pre><code>// convex/schema.ts
+const money = v.object({ amount: v.number(), currency: v.string() })
+
+export default defineSchema({
+  products: defineTable({
+    userId: v.string(),
+    ean: v.optional(v.string()),
+    name: v.string(),
+    brand: v.optional(v.string()),
+    description: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+    status: v.union(v.literal("checking"), v.literal("ready"), v.literal("error")),
+    // Denormalised from the latest check so the list needs one query.
+    lowestPln: v.optional(v.number()),
+    lowestOfferId: v.optional(v.id("offers")),
+    lowestEverPln: v.optional(v.number()),
+    firstPln: v.optional(v.number()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_ean", ["userId", "ean"]),
+
+  offers: defineTable({
+    productId: v.id("products"),
+    shop: v.string(),
+    country: v.string(),               // ISO 3166, e.g. "PL", "DE"
+    url: v.string(),
+    price: v.optional(money),          // last read, original currency
+    inStock: v.optional(v.boolean()),
+    state: v.union(v.literal("ok"), v.literal("blocked"), v.literal("no-price"), v.literal("gone")),
+    checkedAt: v.optional(v.number()),
+  }).index("by_product", ["productId"]),
+
+  // One row per product per check: the point on the history chart.
+  priceChecks: defineTable({
+    productId: v.id("products"),
+    checkedAt: v.number(),
+    lowestPln: v.number(),
+    offerId: v.id("offers"),
+  }).index("by_product_time", ["productId", "checkedAt"]),
+
+  rates: defineTable({
+    currency: v.string(),              // "EUR", "CZK"...
+    plnPerUnit: v.number(),
+    date: v.string(),                  // NBP table date
+  }).index("by_currency", ["currency"]),
+})</code></pre>
+  <ul>
+    <li>Kwota to liczba całkowita w najmniejszych jednostkach plus kod waluty. Wartość w PLN do porównań liczymy według najnowszego kursu NBP i zapisujemy przy sprawdzeniu, więc historia nie zmienia się razem z kursem.</li>
+    <li>Wykres historii pokazuje najniższą cenę w PLN z każdego sprawdzenia. Tabela ofert na stronie produktu czyta <code>offers</code>.</li>
+    <li>Indeks <code>by_user_ean</code> wyłapuje duplikaty, gdy znamy EAN; przy dodawaniu po nazwie lub linku robi to zgodny URL oferty.</li>
+  </ul>
+
+  <h2>Dodawanie produktu</h2>
+  <ol>
+    <li>Klient rozpoznaje wpis: URL, EAN (8 albo 13 cyfr z poprawną sumą kontrolną GTIN, bez spacji i myślników) albo nazwa.</li>
+    <li>URL: akcja <code>add.fromUrl</code> czyta stronę, tworzy produkt z jedną ofertą i na tym koniec.</li>
+    <li>EAN albo nazwa: akcja <code>add.search</code> wykonuje jedno wyszukiwanie na rynek i zwraca kandydatów. Nic jeszcze nie jest zapisywane. EAN z dokładnie jednym wynikiem dodaje się od razu, w pozostałych przypadkach wybierasz.</li>
+    <li>Mutacja <code>products.add</code> zapisuje produkt i jego oferty ze <code>status: "checking"</code> i planuje <code>prices.check</code>.</li>
+    <li>Karta pojawia się od razu ze szkieletem i tekstem „Checking prices…”. Wypełnia się przez zapytanie na żywo, gdy sprawdzanie się skończy.</li>
+    <li>Po wyczerpaniu limitu wyszukiwań pole mówi to wprost i podpowiada wklejenie linku do sklepu.</li>
+  </ol>
+
+  <h2>Sprawdzanie cen i historia</h2>
+  <ul>
+    <li><code>crons.daily</code> o 04:00 UTC: najpierw odświeża kursy NBP (w weekendy NBP ich nie publikuje, więc zostaje ostatnia tabela), potem planuje po jednym <code>prices.check</code> na produkt, w odstępach kilku sekund.</li>
+    <li><code>prices.check</code> czyta wszystkie oferty produktu, aktualizuje każdą z nich, przelicza na PLN, zapisuje jeden wiersz <code>priceChecks</code> i aktualizuje pola najniższej ceny w produkcie.</li>
+    <li>„Check prices now” uruchamia tę samą akcję, najwyżej raz na 15 minut dla jednego produktu.</li>
+    <li>„Najniższa cena” oznacza <code>lowestPln &lt;= lowestEverPln</code>, czyli najniższą od dodania produktu, i interfejs mówi dokładnie to.</li>
+  </ul>
+
+  <h2>Routing i ekrany</h2>
+  <table>
+    <thead><tr><th scope="col">Ścieżka</th><th scope="col">Zawartość</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>Wariant A: pole dodawania, filtry, sortowanie, galeria kart ze zdjęciem, nazwą, najniższą ceną, zmianą i sparkline. Filtr i sortowanie w parametrach URL walidowanych ArkType.</td></tr>
+      <tr><td><code>/products/$id</code></td><td>Zdjęcie, opis, najniższa cena ze sklepem i krajem, akcje, wykres historii z tabelą, tabela ofert z walutą oryginalną i PLN, „Add a shop link”.</td></tr>
+    </tbody>
+  </table>
+  <p>Ceny pokazujemy najpierw w PLN; przy ofercie zagranicznej dochodzi kwota oryginalna, np. „PLN 1,231 (€289.00, Amazon.de)”. Opisy pochodzą ze strony sklepu, więc mogą być po polsku albo po niemiecku, mimo że interfejs jest po angielsku.</p>
+
+  <h2>Dostępność</h2>
+  <p>Cel to WCAG 2.2 AA oraz 2.3.3 i 2.5.5 (AAA), zgodnie z <code>docs/accessibility.md</code>.</p>
+  <ul>
+    <li>Zmiana ceny nigdy nie jest pokazana samym kolorem: strzałka i tekst („▼ 17% in 90 days”). Strzałka ma <code>aria-hidden</code>, czytnik ekranu słyszy „down 17 percent in 90 days”.</li>
+    <li>Wykres ma tekstowe podsumowanie i te same dane w tabeli pod spodem. Podgląd po najechaniu myszą to dodatek.</li>
+    <li>Każda karta to jeden link (rozciągnięty link na nagłówku), więc Tab zatrzymuje się raz na produkt.</li>
+    <li>Widoczna etykieta pola dodawania. Liczba wyników i „Checking prices…” są ogłaszane przez <code>aria-live</code>; błędy mają <code>role="alert"</code> i mówią, co zrobić dalej.</li>
+    <li>Stany ofert, takie jak „can't read price”, są tekstem, a nie tylko wyszarzonym wierszem.</li>
+    <li>Filtry to przyciski przełączające z <code>aria-pressed</code> (<code>Toggle Group</code> z shadcn).</li>
+    <li>Cele kliknięcia co najmniej 44×44 px; widoczny obrys fokusu wszędzie.</li>
+    <li>Jedyny ruch, lekkie powiększenie zdjęcia po najechaniu na kartę, wyłącza się przy <code>prefers-reduced-motion</code>. Szkielety nie migoczą.</li>
+    <li>Zdjęcia produktów mają <code>alt</code> z nazwą produktu. Opisy w innym języku dostają atrybut <code>lang</code>, jeśli strona sklepu go deklaruje, żeby czytnik ekranu wymawiał je poprawnie.</li>
+    <li>axe w CI na obu ścieżkach; przed wydaniem ręczny test klawiaturą i NVDA.</li>
+  </ul>
+
+  <h2>Kolejność budowy</h2>
+  <p>Każdy krok to jedna gałąź i jeden PR, a aplikacja po nim działa.</p>
+  <ol start="0">
+    <li><b>Spike (do wyrzucenia, bez PR).</b> Sprawdzić, czy wyniki Google Shopping z SerpApi dla PL i DE zawierają bezpośrednie linki do sklepów, i czy strony produktów w ~10 sklepach (x-kom, Media Expert, RTV Euro AGD, Allegro, Morele, Amazon.pl, Amazon.de, MediaMarkt.de, Otto, Galaxus) oddają cenę zapytaniu z serwera. Wynik decyduje, czy wyszukiwarka zostaje w MVP, czy MVP wychodzi tylko z linkami.</li>
+    <li><b>Szkielet.</b> TanStack Start, Tailwind v4, shadcn init, Convex, Vitest, lint. Pusta ścieżka <code>/</code>.</li>
+    <li><b>Logowanie.</b> Clerk z Convex; każda funkcja sprawdza użytkownika.</li>
+    <li><b>Dodawanie po linku.</b> Schemat, <code>PageReader</code> z testami na zapisanym HTML prawdziwych stron, <code>add.fromUrl</code>, galeria z wariantu A, usuwanie.</li>
+    <li><b>Ceny.</b> Kursy NBP, <code>prices.check</code>, codzienny cron, ręczne odświeżanie, najniższa cena i zmiana na kartach, filtry i sortowanie.</li>
+    <li><b>Strona produktu.</b> Wykres historii z tabelą, oferty ze stanami, dodawanie linku do sklepu przy istniejącym produkcie.</li>
+    <li><b>Wyszukiwanie.</b> Parsowanie EAN z testami, <code>ProductSearch</code> na SerpApi, kandydaci, duplikaty, stan wyczerpanego limitu.</li>
+    <li><b>Wdrożenie.</b> Darmowy hosting, produkcyjne wdrożenie Convex, axe w CI. Zanim cokolwiek dotknie produkcji, potrzebuję Twojej zgody.</li>
+  </ol>
+  <p>Dodawanie po linku jest celowo przed wyszukiwaniem: działa bez limitów i kluczy, a codzienne sprawdzanie i tak potrzebuje tego samego czytnika stron.</p>
+
+  <h2>Ryzyka</h2>
+  <ul>
+    <li><b>Sklepy blokujące zapytania z serwera.</b> Amazon i sklepy za ochroną przed botami mogą odrzucać zapytania z serwerów Convex. Takie oferty pokazują „can't read price”; spike powie, ilu sklepów to dotyczy, zanim zaczniemy budować.</li>
+    <li><b>Regulaminy sklepów.</b> Niektóre sklepy zabraniają w regulaminie automatycznego dostępu. Jedno zapytanie dziennie na własny użytek, z poszanowaniem <code>robots.txt</code>, to niewiele, ale decyzja dla każdego sklepu należy do Ciebie; ofertę można w każdej chwili usunąć.</li>
+    <li><b>Darmowe plany się zmieniają.</b> Jeśli darmowy plan SerpApi się skurczy albo zniknie, dodawanie po linku dalej działa.</li>
+    <li><b>Zły produkt.</b> Google Shopping potrafi łączyć warianty (kolory, zestawy). Wybierasz z listy kandydatów, a każda oferta pokazuje sklep i link do strony.</li>
+    <li><b>Kurs i wysyłka.</b> Niemiecka cena może wyglądać niżej w PLN, a z wysyłką wyjść drożej. Interfejs opisuje ceny jako ceny produktu.</li>
+  </ul>
+
+  <h2>Otwarte pytania</h2>
+  <ol>
+    <li>Rynki przeszukiwane przy dodawaniu: domyślnie Polska i Niemcy. Dodać kolejne (np. Czechy, Holandię)? Każdy dodatkowy rynek to jedno wyszukiwanie więcej na produkt.</li>
+  </ol>
+</main>
+</body>
+</html>
