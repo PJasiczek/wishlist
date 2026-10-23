@@ -6,8 +6,11 @@ import { Button } from '@/components/ui/button'
 
 // Two-step remove: the first press asks to confirm in place, so nothing is lost to a
 // stray click and keyboard focus stays on the same spot. After removal the card is gone,
-// so focus moves to the list heading (#products-title on the home route).
-export function RemoveProductButton({ productId, name }: { productId: Id<'products'>; name: string }) {
+// so focus moves to the list heading (#products-title on the home route) unless the
+// caller handles it with onRemoved (the product page navigates home instead).
+type Props = { productId: Id<'products'>; name: string; onRemoved?: () => void }
+
+export function RemoveProductButton({ productId, name, onRemoved }: Props) {
   const remove = useMutation(api.products.remove)
   const [confirming, setConfirming] = useState(false)
   const confirmRef = useRef<HTMLButtonElement>(null)
@@ -28,7 +31,8 @@ export function RemoveProductButton({ productId, name }: { productId: Id<'produc
     <div role="group" aria-label={`Remove ${name}?`} className="flex gap-1">
       <Button ref={confirmRef} variant="destructive" onClick={async () => {
           await remove({ productId })
-          document.getElementById('products-title')?.focus()
+          if (onRemoved) onRemoved()
+          else document.getElementById('products-title')?.focus()
         }}>
         Remove
       </Button>

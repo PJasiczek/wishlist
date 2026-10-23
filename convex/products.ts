@@ -2,6 +2,8 @@ import { v } from 'convex/values'
 import { mutation, query } from './_generated/server'
 import { internal } from './_generated/api'
 import { recordCheck } from './prices'
+import { loadRates } from './rates'
+import { toPln } from './lib/currency'
 import { countryFromUrl, normalizeUrl, shopFromUrl } from './lib/pageReader'
 import { money, priceSource, productInfo } from './validators'
 
@@ -32,6 +34,39 @@ export const list = query({
         }
       }),
     )
+  },
+})
+
+// One product for its page: offers priced in PLN (cheapest first, unpriced last) and the
+// full price history, oldest first, with the shop that had the lowest price each time.
+export const get = query({
+  args: { productId: v.id('products') },
+  handler: async (ctx, { productId }) => {
+    const product = await ctx.db.get(productId)
+    if (!product) return null
+    const rates = await loadRates(ctx)
+    const offers = (
+      await ctx.db
+        .query('offers')
+        .withIndex('by_product', (q) => q.eq('productId', productId))
+        .collect()
+    )
+      .map((offer) => ({ ...offer, pln: offer.price && toPln(offer.price, rates) }))
+      .sort((a, b) => (a.pln ?? Infinity) - (b.pln ?? Infinity))
+    const checks = await ctx.db
+      .query('priceChecks')
+      .withIndex('by_product_time', (q) => q.eq('productId', productId))
+      .collect()
+    const shopOf = new Map(offers.map((offer) => [offer._id, offer.shop]))
+    return {
+      ...product,
+      offers,
+      history: checks.map((check) => ({
+        checkedAt: check.checkedAt,
+        pln: check.lowestPln,
+        shop: shopOf.get(check.offerId),
+      })),
+    }
   },
 })
 

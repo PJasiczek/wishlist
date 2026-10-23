@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import type { FunctionReturnType } from 'convex/server'
 import type { api } from '../../convex/_generated/api'
 import { PriceDelta } from '@/components/price-delta'
@@ -47,7 +48,16 @@ export function ProductCard({ product }: { product: ListedProduct }) {
         </div>
       </div>
       <div className="px-1 pt-3.5">
-        <h3 className="font-medium tracking-tight">{product.name}</h3>
+        <h3 className="font-medium tracking-tight">
+          {/* Stretched link: the whole card opens the product page; Remove sits above it. */}
+          <Link
+            to="/products/$productId"
+            params={{ productId: product._id }}
+            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring"
+          >
+            {product.name}
+          </Link>
+        </h3>
         {offer && (
           <p className="mt-0.5 text-sm text-muted-foreground">
             {product.shopCount > 1 ? `Lowest of ${product.shopCount} shops · ` : ''}
@@ -77,7 +87,7 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             change?.direction === 'down' ? 'text-price-down' : change?.direction === 'up' ? 'text-price-up' : 'text-muted-foreground',
           )}
         />
-        <div className="mt-1 flex justify-end">
+        <div className="relative z-10 mt-1 flex justify-end">
           <RemoveProductButton productId={product._id} name={product.name} />
         </div>
       </div>

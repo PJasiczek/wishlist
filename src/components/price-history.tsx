@@ -1,0 +1,204 @@
+import { useId, useMemo, useState } from 'react'
+import { PriceDelta } from '@/components/price-delta'
+import { niceTicks, scale, stepPath } from '@/lib/chart'
+import { formatMoney } from '@/lib/money'
+import { priceChange } from '@/lib/price-change'
+import { cn } from '@/lib/utils'
+
+export type HistoryPoint = { checkedAt: number; pln: number; shop?: string }
+
+const RANGES = [
+  { key: '30d', label: '30 days', days: 30 },
+  { key: '90d', label: '90 days', days: 90 },
+  { key: 'all', label: 'All', days: Infinity },
+] as const
+type RangeKey = (typeof RANGES)[number]['key']
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const W = 660
+const H = 220
+const PAD = { top: 16, right: 16, bottom: 28, left: 56 }
+
+const pln = (amount: number) => formatMoney({ amount, currency: 'PLN' })
+const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
+const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+// "Price history" on the product page: range toggle, lowest/highest/change, a step chart
+// of the lowest price per check, and the same data as a table for keyboard and screen
+// reader users. The hover readout is extra, never the only way to get a value.
+export function PriceHistory({ history }: { history: HistoryPoint[] }) {
+  const titleId = useId()
+  const [range, setRange] = useState<RangeKey>('90d')
+  const days = RANGES.find((r) => r.key === range)?.days ?? Infinity
+  const now = history.at(-1)?.checkedAt ?? 0
+  const points = useMemo(() => {
+    const from = now - days * DAY_MS
+    // Keep the price that was in force when the range starts, so the line doesn't begin mid-air.
+    const before = history.filter((p) => p.checkedAt < from).at(-1)
+    const inside = history.filter((p) => p.checkedAt >= from)
+    return before ? [{ ...before, checkedAt: from }, ...inside] : inside
+  }, [history, days, now])
+
+  const lowest = points.reduce<HistoryPoint | undefined>((m, p) => (!m || p.pln < m.pln ? p : m), undefined)
+  const highest = points.reduce<HistoryPoint | undefined>((m, p) => (!m || p.pln > m.pln ? p : m), undefined)
+  const change = history.length > 1 ? priceChange({ firstPln: history[0].pln, lowestPln: history.at(-1)?.pln }) : undefined
+
+  return (
+    <section aria-labelledby={titleId} className="mt-12">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id={titleId} className="text-xl font-semibold tracking-tight">
+          Price history
+        </h2>
+        <div role="group" aria-label="Range" className="inline-flex rounded-full bg-muted p-1">
+          {RANGES.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              aria-pressed={range === r.key}
+              onClick={() => setRange(r.key)}
+              className={cn(
+                'h-11 min-w-16 rounded-full px-4 text-sm font-medium',
+                range === r.key ? 'bg-accent shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {lowest && highest && (
+        <dl className="mb-4 flex flex-wrap gap-10">
+          <Stat label="Lowest" value={pln(lowest.pln)} note={`${shortDate.format(lowest.checkedAt)}${lowest.shop ? `, ${lowest.shop}` : ''}`} />
+          <Stat label="Highest" value={pln(highest.pln)} note={`${shortDate.format(highest.checkedAt)}${highest.shop ? `, ${highest.shop}` : ''}`} />
+          {change && (
+            <div>
+              <dt className="text-sm text-muted-foreground">Since added</dt>
+              <dd className="mt-0.5">
+                <PriceDelta change={change} className="text-lg" />
+              </dd>
+              <dd className="text-xs text-muted-foreground">
+                {change.direction === 'flat' ? 'Same price' : `${pln(Math.abs(change.difference))} ${change.direction === 'down' ? 'less' : 'more'}`}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {points.length < 2 ? (
+        <p className="rounded-2xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
+          The chart appears after the next daily price check.
+        </p>
+      ) : (
+        <Chart points={points} end={now} />
+      )}
+
+      <details className="mt-3 text-sm">
+        <summary className="flex min-h-11 cursor-pointer items-center font-medium">Show data as a table</summary>
+        <table className="w-full max-w-3xl border-collapse">
+          <thead>
+            <tr className="text-left text-xs text-muted-foreground">
+              <th scope="col" className="border-b py-2 pr-2 font-medium">Checked</th>
+              <th scope="col" className="border-b py-2 pr-2 font-medium">Shop</th>
+              <th scope="col" className="border-b py-2 text-right font-medium">Lowest price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...history].reverse().map((p) => (
+              <tr key={p.checkedAt}>
+                <td className="border-b py-2 pr-2">{longDate.format(p.checkedAt)}</td>
+                <td className="border-b py-2 pr-2">{p.shop ?? 'Removed shop'}</td>
+                <td className="border-b py-2 text-right font-mono">{pln(p.pln)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+  )
+}
+
+function Stat({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 font-mono text-lg font-medium">{value}</dd>
+      <dd className="text-xs text-muted-foreground">{note}</dd>
+    </div>
+  )
+}
+
+function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
+  const [hover, setHover] = useState<HistoryPoint>()
+  const values = points.map((p) => p.pln)
+  const ticks = niceTicks(Math.min(...values), Math.max(...values))
+  const x = scale(points[0].checkedAt, end, PAD.left, W - PAD.right)
+  const y = scale(ticks[0], ticks.at(-1) ?? ticks[0], H - PAD.bottom, PAD.top)
+  const line = stepPath(points.map((p) => ({ x: x(p.checkedAt), y: y(p.pln) })), x(end))
+  const months = monthStarts(points[0].checkedAt, end)
+  const first = points[0]
+  const last = points.at(-1) ?? first
+
+  return (
+    <div className="relative max-w-3xl">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Lowest price from ${pln(first.pln)} on ${longDate.format(first.checkedAt)} to ${pln(last.pln)} on ${longDate.format(last.checkedAt)}. Data in the table below.`}
+        className="block h-auto w-full"
+        onPointerMove={(event) => {
+          const box = event.currentTarget.getBoundingClientRect()
+          const time = scale(PAD.left, W - PAD.right, first.checkedAt, end)(((event.clientX - box.left) / box.width) * W)
+          setHover(points.filter((p) => p.checkedAt <= time).at(-1))
+        }}
+        onPointerLeave={() => setHover(undefined)}
+      >
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-border" />
+            <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" className="fill-muted-foreground font-mono text-[11px]">
+              {Math.round(t / 100).toLocaleString('en-GB')}
+            </text>
+          </g>
+        ))}
+        {months.map((m) => (
+          <text key={m} x={x(m)} y={H - 8} textAnchor="middle" className="fill-muted-foreground font-mono text-[11px]">
+            {new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(m)}
+          </text>
+        ))}
+        <path d={`${line}V${H - PAD.bottom}H${PAD.left}Z`} className="fill-foreground/10" />
+        <path d={line} fill="none" strokeWidth="2" strokeLinejoin="round" className="stroke-foreground" />
+        <circle cx={x(end)} cy={y(last.pln)} r="4.5" strokeWidth="2" className="fill-foreground stroke-background" />
+        {hover && (
+          <line
+            x1={x(hover.checkedAt)}
+            x2={x(hover.checkedAt)}
+            y1={PAD.top}
+            y2={H - PAD.bottom}
+            strokeDasharray="3 3"
+            className="stroke-muted-foreground"
+          />
+        )}
+      </svg>
+      {hover && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-[120%] rounded-lg bg-foreground px-2.5 py-1.5 text-xs whitespace-nowrap text-background"
+          style={{ left: `${(x(hover.checkedAt) / W) * 100}%`, top: `${(y(hover.pln) / H) * 100}%` }}
+        >
+          {shortDate.format(hover.checkedAt)} · <b className="font-mono font-medium">{pln(hover.pln)}</b>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// First day of each month inside (from, to], for x-axis labels.
+function monthStarts(from: number, to: number): number[] {
+  const starts: number[] = []
+  const d = new Date(from)
+  d.setDate(1)
+  d.setHours(0, 0, 0, 0)
+  for (d.setMonth(d.getMonth() + 1); d.getTime() <= to; d.setMonth(d.getMonth() + 1)) starts.push(d.getTime())
+  return starts
+}
