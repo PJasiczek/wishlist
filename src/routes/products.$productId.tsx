@@ -7,6 +7,7 @@ import { ConvexError } from 'convex/values'
 import type { FunctionReturnType } from 'convex/server'
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
+import { OffersList } from '@/components/offers-list'
 import { PriceHistory } from '@/components/price-history'
 import { RemoveProductButton } from '@/components/remove-product-button'
 import { Button } from '@/components/ui/button'
@@ -88,6 +89,7 @@ function ProductPage() {
       </div>
 
       <PriceHistory history={product.history} />
+      <OffersList offers={product.offers} />
     </main>
   )
 }
