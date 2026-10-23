@@ -8,6 +8,9 @@
  * @module
  */
 
+import type * as lib_pageReader from "../lib/pageReader.js";
+import type * as lib_robots from "../lib/robots.js";
+import type * as pages from "../pages.js";
 import type * as validators from "../validators.js";
 
 import type {
@@ -17,6 +20,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "lib/pageReader": typeof lib_pageReader;
+  "lib/robots": typeof lib_robots;
+  pages: typeof pages;
   validators: typeof validators;
 }>;
 
