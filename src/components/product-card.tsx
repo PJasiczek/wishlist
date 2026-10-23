@@ -1,13 +1,20 @@
 import type { FunctionReturnType } from 'convex/server'
 import type { api } from '../../convex/_generated/api'
+import { PriceDelta } from '@/components/price-delta'
 import { RemoveProductButton } from '@/components/remove-product-button'
+import { Sparkline } from '@/components/sparkline'
 import { formatMoney } from '@/lib/money'
+import { isAtLowest, priceChange } from '@/lib/price-change'
+import { cn } from '@/lib/utils'
 
 export type ListedProduct = FunctionReturnType<typeof api.products.list>[number]
 
-// One product in the gallery (variant A2): photo on a lit tile, name, shop, price and remove.
+// One product in the gallery (variant A2): photo on a lit tile, name, the shop with the
+// lowest price, that price in PLN (plus the original if foreign), its change and a sparkline.
 export function ProductCard({ product }: { product: ListedProduct }) {
-  const offer = product.offers[0]
+  const offer = product.lowestOffer
+  const change = priceChange(product)
+  const foreign = offer?.price && offer.price.currency !== 'PLN' ? offer.price : undefined
 
   return (
     <li className="relative">
@@ -26,16 +33,24 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             {initials(product.name)}
           </span>
         )}
-        {offer?.priceSource === 'manual' && (
-          <span className="absolute top-3 left-3 rounded-full border bg-background/85 px-2.5 py-1 text-xs font-medium">
-            Price entered by you
-          </span>
-        )}
+        <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+          {isAtLowest(product) && (
+            <span className="rounded-full border border-price-down/40 bg-background/85 px-2.5 py-1 text-xs font-medium text-price-down">
+              <span aria-hidden="true">↓ </span>Lowest since added
+            </span>
+          )}
+          {offer?.priceSource === 'manual' && (
+            <span className="rounded-full border bg-background/85 px-2.5 py-1 text-xs font-medium">
+              Price entered by you
+            </span>
+          )}
+        </div>
       </div>
       <div className="px-1 pt-3.5">
         <h3 className="font-medium tracking-tight">{product.name}</h3>
         {offer && (
           <p className="mt-0.5 text-sm text-muted-foreground">
+            {product.shopCount > 1 ? `Lowest of ${product.shopCount} shops · ` : ''}
             {offer.shop}
             {offer.country && (
               <span className="ml-1.5 rounded border px-1 py-px align-[1px] font-mono text-[0.625rem]">
@@ -44,10 +59,25 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             )}
           </p>
         )}
-        <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="mt-2.5 flex items-baseline justify-between gap-2">
           <p className="font-mono text-xl font-medium tracking-tight">
-            {offer?.price ? formatMoney(offer.price) : 'No price yet'}
+            {product.lowestPln !== undefined
+              ? formatMoney({ amount: product.lowestPln, currency: 'PLN' })
+              : offer?.price
+                ? formatMoney(offer.price)
+                : 'No price yet'}
+            {foreign && <span className="ml-1.5 text-xs text-muted-foreground">{formatMoney(foreign)}</span>}
           </p>
+          {change && product.history.length > 1 && <PriceDelta change={change} />}
+        </div>
+        <Sparkline
+          values={product.history}
+          className={cn(
+            'mt-2 h-6 w-full',
+            change?.direction === 'down' ? 'text-price-down' : change?.direction === 'up' ? 'text-price-up' : 'text-muted-foreground',
+          )}
+        />
+        <div className="mt-1 flex justify-end">
           <RemoveProductButton productId={product._id} name={product.name} />
         </div>
       </div>

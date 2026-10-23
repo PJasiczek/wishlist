@@ -5,20 +5,32 @@ import { recordCheck } from './prices'
 import { countryFromUrl, normalizeUrl, shopFromUrl } from './lib/pageReader'
 import { money, priceSource, productInfo } from './validators'
 
-// Every product with its offers, newest first. The list shows the first offer's price
-// until daily checks add more shops and a PLN comparison.
+const SPARKLINE_POINTS = 30
+
+// Every product, newest first, with the offer that currently has the lowest price (in
+// PLN), the number of shops tracked and the last few price checks for a sparkline.
 export const list = query({
   args: {},
   handler: async (ctx) => {
     const products = await ctx.db.query('products').order('desc').collect()
     return Promise.all(
-      products.map(async (product) => ({
-        ...product,
-        offers: await ctx.db
+      products.map(async (product) => {
+        const offers = await ctx.db
           .query('offers')
           .withIndex('by_product', (q) => q.eq('productId', product._id))
-          .collect(),
-      })),
+          .collect()
+        const recent = await ctx.db
+          .query('priceChecks')
+          .withIndex('by_product_time', (q) => q.eq('productId', product._id))
+          .order('desc')
+          .take(SPARKLINE_POINTS)
+        return {
+          ...product,
+          shopCount: offers.length,
+          lowestOffer: offers.find((o) => o._id === product.lowestOfferId) ?? offers[0],
+          history: recent.map((check) => check.lowestPln).reverse(),
+        }
+      }),
     )
   },
 })
