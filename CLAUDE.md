@@ -9,6 +9,7 @@ I wanted to share some of my preferences here so we can be more aligned as we wo
 ## Editing this file
 
 - Don't edit CLAUDE.md unless I explicitly ask for a change to it directly in my message. Don't infer or propose edits to this file on your own.
+- CLAUDE.md is the source of truth. Whenever you change it, run `pnpm sync:agents` and include the identical AGENTS.md copy in the same commit. Do not edit AGENTS.md independently.
 
 ## When to stop and ask
 
