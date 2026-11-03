@@ -1,4 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { PerfumeList } from '@/components/perfume-list'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { api } from '../../convex/_generated/api'
@@ -22,6 +23,11 @@ function Home() {
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 pt-10 pb-16 sm:px-8 lg:pt-14">
+      <nav aria-label="Wishlist sections" className="mb-10 flex flex-wrap gap-3">
+        <Link to="/" search={{}} aria-current={!search.view ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-5 ${!search.view ? 'bg-primary text-primary-foreground' : 'bg-card'}`}>All</Link>
+        <Link to="/" search={{ view: 'perfumes' }} aria-current={search.view === 'perfumes' ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-5 ${search.view === 'perfumes' ? 'bg-primary text-primary-foreground' : 'bg-card'}`}>Fragrances</Link>
+      </nav>
+      {search.view === 'perfumes' ? <PerfumeList /> : <>
       <section
         aria-labelledby="page-title"
         className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16"
@@ -62,6 +68,7 @@ function Home() {
           </>
         )}
       </section>
+      </>}
     </main>
   )
 }
