@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ikona perfum — trzy warianty</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;color:#f3f5f7;background:transparent}
+.variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+article{background:#0b0e11;border:1px solid #454d58;border-radius:16px;padding:20px}
+h2{font-size:18px;margin:0 0 20px}p{font-size:14px;line-height:1.5;color:#b3bac5;margin:20px 0 0}
+.states{display:flex;gap:16px;align-items:center}.state{display:grid;justify-items:center;gap:12px;font-size:12px;color:#b3bac5}
+.tile{display:grid;place-items:center;width:54px;height:54px;border:1px solid transparent;border-radius:16px;color:#f3f5f7}
+.active{border-color:#9cbe56;color:#d2ff80;background:radial-gradient(ellipse at 50% 0%,#607e2c80,transparent 85%),#171e12;box-shadow:inset 0 1px 1px #e1ff9b33}
+.icon{display:block;position:relative;width:24px;height:24px;box-sizing:border-box}
+.bottle:before{content:'';position:absolute;left:4px;top:8px;width:16px;height:14px;border:2px solid currentColor;border-radius:4px;box-sizing:border-box}
+.bottle:after{content:'';position:absolute;left:8px;top:1px;width:8px;height:9px;border:2px solid currentColor;border-radius:2px;box-sizing:border-box}
+.bottle i{position:absolute;left:8px;top:13px;width:8px;height:4px;border:1.5px solid currentColor;border-radius:1px}
+.drop:before{content:'';position:absolute;width:17px;height:17px;left:3px;top:5px;border:2px solid currentColor;border-radius:2px 70% 70% 70%;transform:rotate(45deg);box-sizing:border-box}
+.spray:before{content:'';position:absolute;left:3px;top:9px;width:13px;height:14px;border:2px solid currentColor;border-radius:3px;box-sizing:border-box}
+.spray:after{content:'';position:absolute;left:7px;top:3px;width:6px;height:7px;border:2px solid currentColor;border-radius:1px;box-sizing:border-box}
+.spray i{position:absolute;left:17px;top:4px;width:3px;height:3px;border-radius:50%;background:currentColor;box-shadow:4px -3px 0 currentColor,4px 3px 0 currentColor}
+</style>
+<main class="variants" aria-label="Trzy warianty ikony kategorii perfum">
+<article><h2>A · Atomizer</h2><div class="states"><div class="state"><span class="tile"><span class="icon spray" aria-hidden="true"><i></i></span></span>Nieaktywna</div><div class="state"><span class="tile active"><span class="icon spray" aria-hidden="true"><i></i></span></span>Aktywna</div></div><p>Rozpylacz z mgiełką. Bezpośrednie skojarzenie z aplikowaniem zapachu.</p></article>
+<article><h2>B · Flakon</h2><div class="states"><div class="state"><span class="tile"><span class="icon bottle" aria-hidden="true"><i></i></span></span>Nieaktywna</div><div class="state"><span class="tile active"><span class="icon bottle" aria-hidden="true"><i></i></span></span>Aktywna</div></div><p>Klasyczny flakon z korkiem i etykietą. Najbardziej charakterystyczny dla perfum.</p></article>
+<article><h2>C · Kropla</h2><div class="states"><div class="state"><span class="tile"><span class="icon drop" aria-hidden="true"></span></span>Nieaktywna</div><div class="state"><span class="tile active"><span class="icon drop" aria-hidden="true"></span></span>Aktywna</div></div><p>Esencja zapachu. Najprostszy znak, ale mniej jednoznaczny.</p></article>
+</main>
+</html>
