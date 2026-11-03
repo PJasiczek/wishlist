@@ -7,10 +7,11 @@ export const SORTS = ['added', 'drop', 'price'] as const
 export type Filter = (typeof FILTERS)[number]
 export type Sort = (typeof SORTS)[number]
 
-export type ListSearch = { filter?: Filter; sort?: Sort }
+export type ListSearch = { filter?: Filter; sort?: Sort; view?: 'perfumes' }
 
 export function parseListSearch(search: Record<string, unknown>): ListSearch {
   return {
+    ...(search.view === 'perfumes' ? { view: 'perfumes' as const } : {}),
     filter: FILTERS.find((f) => f !== 'all' && f === search.filter),
     sort: SORTS.find((s) => s !== 'added' && s === search.sort),
   }

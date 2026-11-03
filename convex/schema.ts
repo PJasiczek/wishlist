@@ -3,6 +3,19 @@ import { v } from 'convex/values'
 import { money, priceSource, productInfo } from './validators'
 
 export default defineSchema({
+  perfumes: defineTable({
+    url: v.string(),
+    name: v.string(),
+    brand: v.optional(v.string()),
+    volume: v.string(),
+    imageUrl: v.optional(v.string()),
+    pricePln: v.optional(v.number()),
+    priceSource: v.union(v.literal('page'), v.literal('manual')),
+    checkedAt: v.number(),
+    rank: v.number(),
+    removed: v.boolean(),
+  }).index('by_url', ['url']).index('by_removed_rank', ['removed', 'rank']),
+
   products: defineTable({
     ...productInfo.fields,
     // Denormalised from price checks (PLN grosze) so the list needs no history scan.

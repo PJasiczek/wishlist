@@ -1,4 +1,5 @@
-import { v } from 'convex/values'
+import { ConvexError, v } from 'convex/values'
+import { perfumeUrl, sameMembers } from './lib/perfumes'
 import { mutation, query } from './_generated/server'
 import { internal } from './_generated/api'
 import { recordCheck } from './prices'
@@ -9,6 +10,69 @@ import { insertOffer } from './offers'
 import { money, priceSource, productInfo } from './validators'
 
 const SPARKLINE_POINTS = 30
+
+// Perfumes are a separate purchase queue, deliberately excluded from daily price jobs.
+export const listPerfumes = query({
+  args: {},
+  handler: (ctx) => ctx.db.query('perfumes').withIndex('by_removed_rank', (q) => q.eq('removed', false)).collect(),
+})
+
+export const savePerfume = mutation({
+  args: {
+    url: v.string(), name: v.string(), volume: v.string(), brand: v.optional(v.string()),
+    imageUrl: v.optional(v.string()), pricePln: v.optional(v.number()),
+    priceSource: v.union(v.literal('page'), v.literal('manual')),
+  },
+  handler: async (ctx, args) => {
+    let url: string
+    try { url = perfumeUrl(args.url) } catch { throw new ConvexError('Invalid PerfumeHub link.') }
+    if (!args.name.trim() || !args.volume.trim() || args.name.length > 500 || args.volume.length > 50) throw new ConvexError('Enter a name and size.')
+    if (args.pricePln !== undefined && (!Number.isSafeInteger(args.pricePln) || args.pricePln <= 0)) throw new ConvexError('Enter a valid price in PLN.')
+    if (args.imageUrl && !/^https:\/\//i.test(args.imageUrl)) throw new ConvexError('The image must use an HTTPS URL.')
+    const existing = await ctx.db.query('perfumes').withIndex('by_url', (q) => q.eq('url', url)).first()
+    if (existing && !existing.removed) return { status: 'duplicate' as const }
+    const items = await ctx.db.query('perfumes').withIndex('by_removed_rank', (q) => q.eq('removed', false)).collect()
+    const value = { ...args, url, name: args.name.trim(), volume: args.volume.trim(), checkedAt: Date.now(), rank: (items.at(-1)?.rank ?? 0) + 1, removed: false }
+    if (existing) await ctx.db.patch(existing._id, value)
+    else await ctx.db.insert('perfumes', value)
+    return { status: 'added' as const }
+  },
+})
+
+export const reorderPerfumes = mutation({
+  args: { ids: v.array(v.id('perfumes')), previous: v.array(v.id('perfumes')) },
+  handler: async (ctx, { ids, previous }) => {
+    const items = await ctx.db.query('perfumes').withIndex('by_removed_rank', (q) => q.eq('removed', false)).collect()
+    const current = items.map((item) => item._id)
+    if (!sameMembers(current, ids) || current.some((id, i) => id !== previous[i]) || current.length !== previous.length) throw new ConvexError('The list has changed. Try again.')
+    await Promise.all(ids.map((id, rank) => ctx.db.patch(id, { rank: rank + 1 })))
+  },
+})
+
+export const updatePerfumePrice = mutation({
+  args: { id: v.id('perfumes'), pricePln: v.number() },
+  handler: async (ctx, { id, pricePln }) => {
+    if (!Number.isSafeInteger(pricePln) || pricePln <= 0) throw new ConvexError('Invalid price.')
+    const item = await ctx.db.get(id)
+    if (!item || item.removed) throw new ConvexError('Fragrance not found.')
+    await ctx.db.patch(id, { pricePln, priceSource: 'page', checkedAt: Date.now() })
+  },
+})
+
+// Soft removal allows undo without losing the product's price/source metadata.
+export const setPerfumeRemoved = mutation({
+  args: { id: v.id('perfumes'), removed: v.boolean() },
+  handler: async (ctx, { id, removed }) => {
+    const item = await ctx.db.get(id)
+    if (!item) throw new ConvexError('Fragrance not found.')
+    if (item.removed === removed) return
+    const items = await ctx.db.query('perfumes').withIndex('by_removed_rank', (q) => q.eq('removed', false)).collect()
+    const remaining = items.filter((row) => row._id !== id)
+    if (!removed) remaining.splice(Math.min(Math.max(item.rank - 1, 0), remaining.length), 0, item)
+    await ctx.db.patch(id, { removed })
+    await Promise.all(remaining.map((row, rank) => ctx.db.patch(row._id, { rank: rank + 1 })))
+  },
+})
 
 // Every product, newest first, with the offer that currently has the lowest price (in
 // PLN), the number of shops tracked and the last few price checks for a sparkline.
