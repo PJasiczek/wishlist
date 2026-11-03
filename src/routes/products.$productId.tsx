@@ -29,7 +29,7 @@ function ProductPage() {
 
   if (!product) {
     return (
-      <main className="mx-auto max-w-6xl px-6 py-16">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 py-16 sm:px-8">
         <h1 className="text-2xl font-semibold">Product not found</h1>
         <p className="mt-2 text-muted-foreground">It may have been removed.</p>
         <Link to="/" className="mt-4 inline-flex min-h-11 items-center underline">
@@ -44,15 +44,15 @@ function ProductPage() {
   const added = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(product._creationTime)
 
   return (
-    <main className="mx-auto max-w-6xl px-6 pt-4 pb-16">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 pt-6 pb-16 sm:px-8">
       <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm">
         <span aria-hidden="true">←</span> Wishlist
       </Link>
 
       <div className="mt-3 grid items-start gap-10 md:grid-cols-2">
-        <div className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-3xl border bg-[radial-gradient(circle_at_50%_42%,#2b2f38_0%,var(--muted)_62%)]">
+        <div className="wishlist-card relative grid aspect-[5/4] place-items-center overflow-hidden rounded-3xl border bg-card p-3">
           {product.imageUrl ? (
-            <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" className="absolute inset-[10%] size-4/5 rounded-2xl bg-white object-contain p-4" />
+            <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" className="absolute inset-3 h-[calc(100%_-_1.5rem)] w-[calc(100%_-_1.5rem)] rounded-2xl bg-[#e6e5df] object-contain p-5" />
           ) : (
             <span aria-hidden="true" className="text-6xl font-semibold text-muted-foreground">
               {product.name.charAt(0)}
@@ -65,9 +65,9 @@ function ProductPage() {
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           {product.brand && <p className="text-sm text-muted-foreground">{product.brand}</p>}
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{product.name}</h1>
+          <h1 className="mt-1 text-3xl leading-tight font-semibold tracking-tight lg:text-5xl">{product.name}</h1>
           <p className="mt-2 tabular-nums text-xs text-muted-foreground">
             {product.ean ? `EAN ${product.ean} · ` : ''}added {added}
           </p>
@@ -105,11 +105,11 @@ function PriceCard({ product }: { product: LoadedProduct }) {
   const hasPageOffers = product.offers.some((offer) => offer.priceSource === 'page')
 
   return (
-    <div className="mt-6 rounded-2xl border bg-card p-5">
+    <div className="mt-6 wishlist-card rounded-3xl border p-5 sm:p-6">
       <p className="text-sm text-muted-foreground">
         {product.offers.length > 1 ? `Lowest of ${product.offers.length} shops` : 'Price'}
       </p>
-      <p className="mt-1 tabular-nums text-4xl font-medium tracking-tight">
+      <p className="mt-1 tabular-nums break-words text-4xl font-medium tracking-tight">
         {lowest.pln !== undefined ? formatMoney({ amount: lowest.pln, currency: 'PLN' }) : 'No price yet'}
         {lowest.price && lowest.price.currency !== 'PLN' && (
           <span className="ml-2 text-base text-muted-foreground">{formatMoney(lowest.price)}</span>

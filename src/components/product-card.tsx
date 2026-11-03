@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 
 export type ListedProduct = FunctionReturnType<typeof api.products.list>[number]
 
-// One product in the gallery (variant A2): photo on a lit tile, name, the shop with the
+// Variant A: a framed photo, name, the shop with the
 // lowest price, that price in PLN (plus the original if foreign), its change and a sparkline.
 export function ProductCard({ product }: { product: ListedProduct }) {
   const offer = product.lowestOffer
@@ -18,8 +18,8 @@ export function ProductCard({ product }: { product: ListedProduct }) {
   const foreign = offer?.price && offer.price.currency !== 'PLN' ? offer.price : undefined
 
   return (
-    <li className="relative">
-      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl border bg-[radial-gradient(circle_at_50%_42%,#2b2f38_0%,var(--muted)_62%)]">
+    <li className="wishlist-card relative flex min-w-0 flex-col rounded-[20px] border p-[11px]">
+      <div className="wishlist-photo relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-muted">
         {product.imageUrl ? (
           // The name is right below, so the photo is decorative for screen readers.
           <img
@@ -27,7 +27,7 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="absolute inset-[12.5%] size-3/4 rounded-xl bg-white object-contain p-3"
+            className="wishlist-product-image size-full object-contain"
           />
         ) : (
           <span aria-hidden="true" className="text-4xl font-semibold text-muted-foreground">
@@ -36,24 +36,25 @@ export function ProductCard({ product }: { product: ListedProduct }) {
         )}
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
           {isAtLowest(product) && (
-            <span className="rounded-full border border-price-down/40 bg-background/85 px-2.5 py-1 text-xs font-medium text-price-down">
+            <span className="wishlist-badge rounded-full border border-price-down/40 bg-background/85 px-2.5 py-1 text-xs font-medium text-price-down">
               <span aria-hidden="true">↓ </span>Lowest since added
             </span>
           )}
           {offer?.priceSource === 'manual' && (
-            <span className="rounded-full border bg-background/85 px-2.5 py-1 text-xs font-medium">
+            <span className="wishlist-badge rounded-full border bg-background/85 px-2.5 py-1 text-xs font-medium">
               Price entered by you
             </span>
           )}
         </div>
       </div>
-      <div className="px-1 pt-3.5">
-        <h3 className="font-medium tracking-tight">
+      <div className="flex flex-1 flex-col px-1 pt-4">
+        {product.brand && <p className="mb-2 text-xs tracking-widest text-muted-foreground uppercase">{product.brand}</p>}
+        <h3 className="text-lg leading-snug font-medium tracking-tight">
           {/* Stretched link: the whole card opens the product page; Remove sits above it. */}
           <Link
             to="/products/$productId"
             params={{ productId: product._id }}
-            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring"
+            className="after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring"
           >
             {product.name}
           </Link>
@@ -69,8 +70,8 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             )}
           </p>
         )}
-        <div className="mt-2.5 flex items-baseline justify-between gap-2">
-          <p className="tabular-nums text-xl font-medium tracking-tight">
+        <div className="mt-auto flex flex-col items-start gap-1 pt-5">
+          <p className="tabular-nums text-2xl font-medium tracking-tight">
             {product.lowestPln !== undefined
               ? formatMoney({ amount: product.lowestPln, currency: 'PLN' })
               : offer?.price
@@ -83,11 +84,11 @@ export function ProductCard({ product }: { product: ListedProduct }) {
         <Sparkline
           values={product.history}
           className={cn(
-            'mt-2 h-6 w-full',
+            'mt-3 h-7 w-full',
             change?.direction === 'down' ? 'text-price-down' : change?.direction === 'up' ? 'text-price-up' : 'text-muted-foreground',
           )}
         />
-        <div className="relative z-10 mt-1 flex justify-end">
+        <div className="relative z-10 mt-3 flex flex-wrap justify-end">
           <RemoveProductButton productId={product._id} name={product.name} />
         </div>
       </div>

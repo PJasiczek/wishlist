@@ -2,33 +2,33 @@
 @import "@fontsource-variable/geist";
 
 /*
- * Night theme (variant A2, docs/design/2026-10-23-wishlist/wishlist.html).
+ * Variant A (docs/design/2026-11-03-wishlist-redesign/wishlist-redesign.html).
  * shadcn/ui components read these through the @theme mapping below.
- * Text pairs meet WCAG AA on --background and --card: --muted-foreground is 7:1+.
+ * Text pairs meet WCAG AA on --background and --card.
  */
 :root {
   color-scheme: dark;
   --radius: 1rem;
-  --background: #0c0d10;
-  --foreground: #f4f4f5;
-  --card: #121419;
-  --card-foreground: #f4f4f5;
-  --popover: #121419;
-  --popover-foreground: #f4f4f5;
-  --primary: #f4f4f5;
-  --primary-foreground: #0c0d10;
+  --background: #0b0e11;
+  --foreground: #f3f5f7;
+  --card: #191d23;
+  --card-foreground: #f3f5f7;
+  --popover: #191d23;
+  --popover-foreground: #f3f5f7;
+  --primary: #c5ff63;
+  --primary-foreground: #0b0e11;
   --secondary: #16181d;
-  --secondary-foreground: #f4f4f5;
+  --secondary-foreground: #f3f5f7;
   --muted: #16181d;
-  --muted-foreground: #a1a1aa;
+  --muted-foreground: #b3bac5;
   --accent: #1d2026;
-  --accent-foreground: #f4f4f5;
+  --accent-foreground: #f3f5f7;
   --destructive: #fca5a5;
-  --border: #262931;
-  --input: #3a3d46;
-  --ring: #93c5fd;
+  --border: #454d58;
+  --input: #68727f;
+  --ring: #c5ff63;
   /* Price change colours. Always shown next to an arrow and text, never alone. */
-  --price-down: #4ade80;
+  --price-down: #91ed9a;
   --price-up: #fca5a5;
 }
 
@@ -69,5 +69,112 @@
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+  button:enabled,
+  [role="button"]:not([aria-disabled="true"]):not(:disabled),
+  [data-slot="button"]:not(:disabled):not([aria-disabled="true"]),
+  select:enabled,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: default;
+  }
+}
+
+@layer base {
+  html { scroll-padding-top: 7rem; }
+  body {
+    min-width: 320px;
+    background:
+      radial-gradient(ellipse at 48% 0%, #1a202329, transparent 55%),
+      radial-gradient(ellipse at 100% 65%, #0006, transparent 65%),
+      #090c0e;
+  }
+  h1, h2, h3, p, a { overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Reference lighting: broad, restrained reflections rather than a neon halo.
+ * Focus outlines remain independent of these decorative shadows.
+ */
+@layer components {
+  .wishlist-header {
+    border-color: #2c323a;
+    background: linear-gradient(115deg, #14181bf5, #090c0ef5 75%);
+    box-shadow: inset 0 -1px 0 #ffffff03, 0 8px 28px #0003;
+  }
+
+  .wishlist-card {
+    border-color: #303740;
+    background:
+      radial-gradient(ellipse at 18% 0%, #ffffff08, transparent 55%),
+      linear-gradient(155deg, #20262c 0%, #11161b 36%, #0d1115 100%);
+    box-shadow:
+      inset 0 1px 0 #ffffff0c,
+      inset 1px 0 0 #ffffff03,
+      0 12px 30px -16px #000b,
+      0 2px 6px #0003;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .wishlist-photo {
+    background: radial-gradient(ellipse at 40% 30%, #34383a, #1a1e21 85%);
+    box-shadow: inset 0 1px 1px #ffffff16, 0 5px 14px #0003;
+  }
+
+  .wishlist-photo:has(.wishlist-product-image) {
+    background: radial-gradient(ellipse at 45% 35%, #e6e4df, #d3d1cc);
+  }
+
+  /* Leave breathing room inside the photo, independently of the dark card frame.
+   * Multiply blends white shop-photo backgrounds into the neutral photo surface.
+   */
+  .wishlist-product-image {
+    padding: 5%;
+    mix-blend-mode: multiply;
+  }
+
+  .wishlist-badge {
+    background: #090d11f5;
+    box-shadow: inset 0 1px 0 #ffffff0b, 0 2px 6px #0004;
+  }
+
+  .wishlist-link-field {
+    background: linear-gradient(115deg, #1c2128, #11161b 80%);
+    box-shadow: inset 0 1px 0 #ffffff09, inset 0 -2px 5px #0003, 0 6px 18px #0002;
+  }
+
+  .wishlist-filter:not([aria-current]),
+  .wishlist-sort,
+  [data-slot="button"][data-variant="secondary"],
+  [data-slot="button"][data-variant="outline"] {
+    background-image: linear-gradient(160deg, #ffffff06, #00000026);
+    box-shadow: inset 0 1px 0 #ffffff08, 0 3px 8px #0003;
+  }
+
+  .wishlist-filter[aria-current],
+  [data-slot="button"][data-variant="default"] {
+    background-image: linear-gradient(135deg, #e1ff9b99, transparent 70%);
+    box-shadow: inset 0 1px 1px #f2ffd7b3, inset 0 -1px 1px #70a92933, 0 3px 12px #0004;
+  }
+
+  @media (hover: hover) {
+    .wishlist-card:hover {
+      border-color: #525e6a;
+      box-shadow: inset 0 1px 0 #ffffff14, 0 16px 36px -16px #000d;
+    }
+
+    [data-slot="button"][data-variant="default"]:hover:not(:disabled),
+    .wishlist-filter[aria-current]:hover {
+      box-shadow: inset 0 1px 1px #f2ffd7b3, 0 0 16px #c5ff6314, 0 4px 12px #0005;
+    }
   }
 }

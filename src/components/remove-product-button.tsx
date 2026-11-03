@@ -21,7 +21,7 @@ export function RemoveProductButton({ productId, name, onRemoved }: Props) {
 
   if (!confirming) {
     return (
-      <Button variant="ghost" onClick={() => setConfirming(true)} aria-label={`Remove ${name}`}>
+      <Button variant="secondary" className="border" onClick={() => setConfirming(true)} aria-label={`Remove ${name}`}>
         Remove
       </Button>
     )
