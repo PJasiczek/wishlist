@@ -21,14 +21,18 @@ function Home() {
   const visible = applyListView(products, search)
 
   return (
-    <main className="mx-auto max-w-6xl px-6 pt-8 pb-16">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 pt-10 pb-16 sm:px-8 lg:pt-14">
       <section
         aria-labelledby="page-title"
-        className="grid items-start gap-8 md:grid-cols-[auto_minmax(0,40rem)] md:justify-between"
+        className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16"
       >
-        <h1 id="page-title" className="text-3xl font-semibold tracking-tight md:mt-10">
-          Wishlist
-        </h1>
+        <div>
+          <p className="mb-3 text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">Your wishlist</p>
+          <h1 id="page-title" className="text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            Save what<br /><span className="text-muted-foreground">you love.</span>
+          </h1>
+          <p className="mt-4 text-muted-foreground">Products, styles, ideas. All in one place.</p>
+        </div>
         <AddProductForm />
       </section>
 
@@ -49,7 +53,7 @@ function Home() {
                 No products match this filter.
               </p>
             ) : (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-8">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
                 {visible.map((product) => (
                   <ProductCard key={product._id} product={product} />
                 ))}

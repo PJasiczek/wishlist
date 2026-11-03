@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { useAction, useMutation } from 'convex/react'
 import { ConvexError } from 'convex/values'
-import { Search } from 'lucide-react'
+import { Search, Sparkles } from 'lucide-react'
 import { api } from '../../convex/_generated/api'
 import type { PageReading } from '../../convex/lib/pageReader'
 import { Button } from '@/components/ui/button'
@@ -56,7 +56,7 @@ export function AddProductForm() {
   }
 
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full min-w-0 max-w-2xl">
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -66,7 +66,7 @@ export function AddProductForm() {
         <label htmlFor={id} className="mb-2 block text-sm font-medium">
           Add a product
         </label>
-        <div className="relative flex h-14 items-center gap-2 rounded-full border border-input bg-card py-1.5 pr-1.5 pl-12 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+        <div className="wishlist-link-field relative flex h-16 items-center gap-2 rounded-full border border-input bg-card py-1.5 pr-1.5 pl-12 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
           <Search className="absolute left-4 size-5 text-muted-foreground" aria-hidden="true" />
           <Input
             id={id}
@@ -75,19 +75,20 @@ export function AddProductForm() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Paste a shop link"
-            aria-describedby={`${id}-hint`}
-            className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 focus-visible:outline-none dark:bg-transparent"
+            aria-describedby={`${id}-hint ${id}-status`}
+            className="h-11 min-w-0 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 focus-visible:outline-none dark:bg-transparent"
           />
           <Button type="submit" disabled={busy}>
             {busy ? 'Adding…' : 'Add'}
           </Button>
         </div>
-        <p id={`${id}-hint`} className="mt-2 ml-1 text-sm text-muted-foreground">
-          We read the photo, the description and the price from the shop page.
+        <p id={`${id}-hint`} className="mt-3 ml-1 flex items-start gap-2 text-sm text-muted-foreground">
+          <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>We read the photo, the description and the price from the shop page.</span>
         </p>
       </form>
 
-      <p role="status" className="mt-2 ml-1 text-sm empty:hidden">
+      <p id={`${id}-status`} role="status" className="mt-2 ml-1 text-sm empty:hidden">
         {status}
       </p>
 

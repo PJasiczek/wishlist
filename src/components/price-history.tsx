@@ -44,7 +44,7 @@ export function PriceHistory({ history }: { history: HistoryPoint[] }) {
   const change = history.length > 1 ? priceChange({ firstPln: history[0].pln, lowestPln: history.at(-1)?.pln }) : undefined
 
   return (
-    <section aria-labelledby={titleId} className="mt-12">
+    <section aria-labelledby={titleId} className="mt-12 rounded-3xl border bg-card p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 id={titleId} className="text-xl font-semibold tracking-tight">
           Price history
@@ -58,7 +58,7 @@ export function PriceHistory({ history }: { history: HistoryPoint[] }) {
               onClick={() => setRange(r.key)}
               className={cn(
                 'h-11 min-w-16 rounded-full px-4 text-sm font-medium',
-                range === r.key ? 'bg-accent shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                range === r.key ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {r.label}
@@ -166,9 +166,9 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
             {new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(m)}
           </text>
         ))}
-        <path d={`${line}V${H - PAD.bottom}H${PAD.left}Z`} className="fill-foreground/10" />
-        <path d={line} fill="none" strokeWidth="2" strokeLinejoin="round" className="stroke-foreground" />
-        <circle cx={x(end)} cy={y(last.pln)} r="4.5" strokeWidth="2" className="fill-foreground stroke-background" />
+        <path d={`${line}V${H - PAD.bottom}H${PAD.left}Z`} className="fill-primary/10" />
+        <path d={line} fill="none" strokeWidth="2" strokeLinejoin="round" className="stroke-primary" />
+        <circle cx={x(end)} cy={y(last.pln)} r="4.5" strokeWidth="2" className="fill-primary stroke-background" />
         {hover && (
           <line
             x1={x(hover.checkedAt)}

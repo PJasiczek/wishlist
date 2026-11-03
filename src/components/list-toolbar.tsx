@@ -23,7 +23,7 @@ export function ListToolbar({ search, counts }: { search: ListSearch; counts: Re
             search={(prev) => ({ ...prev, filter: filter === 'all' ? undefined : filter })}
             aria-current={filter === current ? 'true' : undefined}
             className={cn(
-              'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium',
+              'wishlist-filter inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium',
               filter === current ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
             )}
           >
@@ -34,7 +34,7 @@ export function ListToolbar({ search, counts }: { search: ListSearch; counts: Re
           </Link>
         ))}
       </nav>
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex max-w-full items-center gap-2 text-sm text-muted-foreground">
         <label htmlFor={sortId}>Sort</label>
         <select
           id={sortId}
@@ -43,7 +43,7 @@ export function ListToolbar({ search, counts }: { search: ListSearch; counts: Re
             const sort = SORTS.find((s) => s === event.target.value)
             void navigate({ search: (prev) => ({ ...prev, sort: sort === 'added' ? undefined : sort }) })
           }}
-          className="h-11 rounded-xl border bg-card px-3 font-medium text-foreground"
+          className="wishlist-sort h-11 min-w-0 max-w-full rounded-full border bg-card px-3 font-medium text-foreground"
         >
           {SORTS.map((sort) => (
             <option key={sort} value={sort}>
