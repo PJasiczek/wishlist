@@ -106,6 +106,70 @@
  * Focus outlines remain independent of these decorative shadows.
  */
 @layer components {
+  .wishlist-sidebar {
+    position: sticky;
+    top: 84px;
+    z-index: 10;
+    display: flex;
+    flex: 0 0 64px;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: calc(100dvh - 84px);
+    padding-top: 32px;
+    border-right: 1px solid #2c323a;
+    background: linear-gradient(100deg, #090c0e, #080b0d);
+  }
+
+  .wishlist-sidebar-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    min-height: 48px;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    color: var(--foreground);
+  }
+
+  .wishlist-sidebar-link:hover {
+    background-color: #1d2026;
+  }
+
+  .wishlist-sidebar-link[aria-current="page"] {
+    border-color: #9cbe56;
+    color: #d2ff80;
+    background: radial-gradient(ellipse at 50% 0%, #607e2c80, transparent 85%), #171e12;
+    box-shadow: inset 0 1px 1px #e1ff9b33;
+  }
+
+  .wishlist-sidebar-label {
+    visibility: hidden;
+    position: absolute;
+    left: calc(100% + 12px);
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--popover);
+    color: var(--foreground);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .wishlist-sidebar {
+      flex-basis: 102px;
+      padding-top: 46px;
+    }
+
+    .wishlist-sidebar-link {
+      width: 54px;
+      min-height: 54px;
+    }
+  }
+
   .wishlist-header {
     border-color: #2c323a;
     background: linear-gradient(115deg, #14181bf5, #090c0ef5 75%);

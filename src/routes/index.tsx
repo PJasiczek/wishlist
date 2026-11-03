@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+import { AppSidebar } from '@/components/app-sidebar'
 import { PerfumeList } from '@/components/perfume-list'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
@@ -22,11 +23,9 @@ function Home() {
   const visible = applyListView(products, search)
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 pt-10 pb-16 sm:px-8 lg:pt-14">
-      <nav aria-label="Wishlist sections" className="mb-10 flex flex-wrap gap-3">
-        <Link to="/" search={{}} aria-current={!search.view ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-5 ${!search.view ? 'bg-primary text-primary-foreground' : 'bg-card'}`}>All</Link>
-        <Link to="/" search={{ view: 'perfumes' }} aria-current={search.view === 'perfumes' ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-5 ${search.view === 'perfumes' ? 'bg-primary text-primary-foreground' : 'bg-card'}`}>Fragrances</Link>
-      </nav>
+    <div className="flex">
+      <AppSidebar view={search.view} />
+    <main id="main-content" tabIndex={-1} className="mx-auto min-w-0 max-w-[1440px] flex-1 px-4 pt-10 pb-16 sm:px-8 lg:px-12 lg:pt-14">
       {search.view === 'perfumes' ? <PerfumeList /> : <>
       <section
         aria-labelledby="page-title"
@@ -70,5 +69,6 @@ function Home() {
       </section>
       </>}
     </main>
+    </div>
   )
 }
