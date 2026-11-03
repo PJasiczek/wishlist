@@ -6,6 +6,10 @@
     "#/*": "./src/*"
   },
   "scripts": {
+    "sync:agents": "node scripts/sync-agent-instructions.mjs",
+    "prelint": "pnpm sync:agents",
+    "prebuild": "pnpm sync:agents",
+    "pretest": "pnpm sync:agents",
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
