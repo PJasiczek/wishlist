@@ -1,6 +1,6 @@
 import { ConvexError, v } from 'convex/values'
 import { perfumeUrl, sameMembers } from './lib/perfumes'
-import { mutation, query } from './_generated/server'
+import { action, internalMutation, mutation, query } from './_generated/server'
 import { internal } from './_generated/api'
 import { recordCheck } from './prices'
 import { loadRates } from './rates'
@@ -9,8 +9,34 @@ import { normalizeUrl } from './lib/pageReader'
 import { insertOffer } from './offers'
 import { money, priceSource, productInfo } from './validators'
 import { saveCategory as saveCategoryHandler, deleteCategory as deleteCategoryHandler, setCategory as setCategoryHandler } from './lib/categories'
+import { cleanPhotoUpload as cleanPhotoUploadHandler, effectivePhoto, photoUrl, replacePhoto, uploadPhoto as uploadPhotoHandler } from './lib/productImages'
 
 const SPARKLINE_POINTS = 30
+
+export const setPhotoUrl = mutation({
+  args: { productId: v.id('products'), url: v.string() },
+  handler: (ctx, { productId, url }) => replacePhoto(ctx, productId, { kind: 'url', url: photoUrl(url) }),
+})
+
+export const resetPhoto = mutation({
+  args: { productId: v.id('products') },
+  handler: (ctx, { productId }) => replacePhoto(ctx, productId, undefined),
+})
+
+export const finishPhotoUpload = internalMutation({
+  args: { productId: v.id('products'), storageId: v.id('_storage') },
+  handler: (ctx, { productId, storageId }) => replacePhoto(ctx, productId, { kind: 'file', storageId }),
+})
+
+export const cleanPhotoUpload = internalMutation({
+  args: { productId: v.id('products'), storageId: v.id('_storage') },
+  handler: cleanPhotoUploadHandler,
+})
+
+export const uploadPhoto = action({
+  args: { productId: v.id('products'), bytes: v.bytes() },
+  handler: uploadPhotoHandler,
+})
 
 export const listCategories = query({
   args: {},
@@ -114,6 +140,7 @@ export const list = query({
           .take(SPARKLINE_POINTS)
         return {
           ...product,
+          imageUrl: await effectivePhoto(ctx, product),
           shopCount: offers.length,
           lowestOffer: offers.find((o) => o._id === product.lowestOfferId) ?? offers[0],
           history: recent.map((check) => check.lowestPln).reverse(),
@@ -146,6 +173,8 @@ export const get = query({
     const shopOf = new Map(offers.map((offer) => [offer._id, offer.shop]))
     return {
       ...product,
+      shopImageUrl: product.imageUrl,
+      imageUrl: await effectivePhoto(ctx, product),
       offers,
       history: checks.map((check) => ({
         checkedAt: check.checkedAt,
@@ -191,6 +220,8 @@ export const add = mutation({
 export const remove = mutation({
   args: { productId: v.id('products') },
   handler: async (ctx, { productId }) => {
+    const product = await ctx.db.get(productId)
+    if (product?.photo?.kind === 'file') await ctx.storage.delete(product.photo.storageId)
     const offers = await ctx.db
       .query('offers')
       .withIndex('by_product', (q) => q.eq('productId', productId))

@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button'
 import { formatMoney } from '@/lib/money'
 import { isAtLowest } from '@/lib/price-change'
 import { ProductCategory } from '@/components/categories'
+import { ProductImage } from '@/components/product-image'
+import { ProductPhotoDialog } from '@/components/product-photo-dialog'
 
 // Convex validates the id; an unknown or malformed one renders "not found" below.
 const productQuery = (productId: string) => convexQuery(api.products.get, { productId: productId as Id<'products'> })
@@ -51,19 +53,16 @@ function ProductPage() {
       </Link>
 
       <div className="mt-3 grid items-start gap-10 md:grid-cols-2">
-        <div className="wishlist-card relative grid aspect-[5/4] place-items-center overflow-hidden rounded-3xl border bg-card p-3">
-          {product.imageUrl ? (
-            <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" className="absolute inset-3 h-[calc(100%_-_1.5rem)] w-[calc(100%_-_1.5rem)] rounded-2xl bg-[#e6e5df] object-contain p-5" />
-          ) : (
-            <span aria-hidden="true" className="text-6xl font-semibold text-muted-foreground">
-              {product.name.charAt(0)}
-            </span>
-          )}
-          {isAtLowest(product) && (
-            <span className="absolute top-4 left-4 rounded-full border border-price-down/40 bg-background/85 px-3 py-1 text-xs font-medium text-price-down">
-              <span aria-hidden="true">↓ </span>Lowest since added
-            </span>
-          )}
+        <div>
+          <div className="wishlist-card relative grid aspect-[5/4] place-items-center overflow-hidden rounded-3xl border bg-card p-3">
+            <ProductImage src={product.imageUrl} className="absolute inset-3 h-[calc(100%_-_1.5rem)] w-[calc(100%_-_1.5rem)] rounded-2xl bg-[#e6e5df] object-contain p-5" />
+            {isAtLowest(product) && (
+              <span className="absolute top-4 left-4 rounded-full border border-price-down/40 bg-background/85 px-3 py-1 text-xs font-medium text-price-down">
+                <span aria-hidden="true">↓ </span>Lowest since added
+              </span>
+            )}
+          </div>
+          <ProductPhotoDialog productId={product._id} name={product.name} hasPhoto={!!product.imageUrl} hasManualPhoto={!!product.photo} hasShopPhoto={!!product.shopImageUrl} />
         </div>
 
         <div className="min-w-0">

@@ -8,6 +8,7 @@ import { formatMoney } from '@/lib/money'
 import { isAtLowest, priceChange } from '@/lib/price-change'
 import { cn } from '@/lib/utils'
 import { ProductCategory } from '@/components/categories'
+import { ProductImage } from '@/components/product-image'
 
 export type ListedProduct = FunctionReturnType<typeof api.products.list>[number]
 
@@ -21,20 +22,7 @@ export function ProductCard({ product, categoryName = 'Uncategorized' }: { produ
   return (
     <li className="wishlist-card relative flex min-w-0 flex-col rounded-[20px] border p-[11px]">
       <div className="wishlist-photo relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-muted">
-        {product.imageUrl ? (
-          // The name is right below, so the photo is decorative for screen readers.
-          <img
-            src={product.imageUrl}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="wishlist-product-image size-full object-contain"
-          />
-        ) : (
-          <span aria-hidden="true" className="text-4xl font-semibold text-muted-foreground">
-            {initials(product.name)}
-          </span>
-        )}
+        <ProductImage src={product.imageUrl} loading="lazy" className="wishlist-product-image size-full object-contain" />
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
           {isAtLowest(product) && (
             <span className="wishlist-badge rounded-full border border-price-down/40 bg-background/85 px-2.5 py-1 text-xs font-medium text-price-down">
@@ -97,12 +85,4 @@ export function ProductCard({ product, categoryName = 'Uncategorized' }: { produ
       </div>
     </li>
   )
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
 }
