@@ -1,4 +1,6 @@
 import { ConvexError } from 'convex/values'
+import { sizeKind, validateSize } from './sizes'
+import type { ProductSize } from './sizes'
 import type { MutationCtx } from '../_generated/server'
 import type { Id } from '../_generated/dataModel'
 
@@ -22,10 +24,15 @@ export function categoryName(value: string) {
 
 export async function saveCategory(ctx: MutationCtx, { id, name }: { id?: Id<'categories'>; name: string }) {
   const value = categoryName(name)
-  if (id && !(await ctx.db.get(id))) throw new ConvexError('Category no longer exists.')
+  const previous = id ? await ctx.db.get(id) : null
+  if (id && !previous) throw new ConvexError('Category no longer exists.')
   const duplicate = await ctx.db.query('categories').withIndex('by_name', (q) => q.eq('normalizedName', value.normalizedName)).first()
   if (duplicate && duplicate._id !== id) throw new ConvexError('A category with this name already exists.')
   if (id) {
+    if (sizeKind(previous?.normalizedName) !== sizeKind(value.normalizedName)) {
+      const products = await ctx.db.query('products').withIndex('by_category', (q) => q.eq('categoryId', id)).collect()
+      await Promise.all(products.filter((product) => product.size).map((product) => ctx.db.patch(product._id, { size: undefined })))
+    }
     await ctx.db.patch(id, value)
     return id
   }
@@ -36,12 +43,14 @@ export async function saveCategory(ctx: MutationCtx, { id, name }: { id?: Id<'ca
 export async function deleteCategory(ctx: MutationCtx, { id }: { id: Id<'categories'> }) {
   if (!(await ctx.db.get(id))) throw new ConvexError('Category no longer exists.')
   const products = await ctx.db.query('products').withIndex('by_category', (q) => q.eq('categoryId', id)).collect()
-  await Promise.all(products.map((product) => ctx.db.patch(product._id, { categoryId: undefined })))
+  await Promise.all(products.map((product) => ctx.db.patch(product._id, { categoryId: undefined, size: undefined })))
   await ctx.db.delete(id)
 }
 
-export async function setCategory(ctx: MutationCtx, { productId, categoryId }: { productId: Id<'products'>; categoryId?: Id<'categories'> }) {
+export async function setCategory(ctx: MutationCtx, { productId, categoryId, size }: { size?: ProductSize; productId: Id<'products'>; categoryId?: Id<'categories'> }) {
   if (!(await ctx.db.get(productId))) throw new ConvexError('Product no longer exists.')
-  if (categoryId && !(await ctx.db.get(categoryId))) throw new ConvexError('Category no longer exists. Choose another category.')
-  await ctx.db.patch(productId, { categoryId })
+  const category = categoryId ? await ctx.db.get(categoryId) : null
+  if (categoryId && !category) throw new ConvexError('Category no longer exists. Choose another category.')
+  validateSize(size, category?.normalizedName)
+  await ctx.db.patch(productId, { categoryId, size })
 }

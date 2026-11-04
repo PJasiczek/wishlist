@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
 import { money, priceSource, productInfo } from './validators'
+import { productSize } from './lib/sizes'
 
 export default defineSchema({
   categories: defineTable({
@@ -22,6 +23,7 @@ export default defineSchema({
 
   products: defineTable({
     ...productInfo.fields,
+    size: v.optional(productSize),
     categoryId: v.optional(v.id('categories')),
     // Manual choice takes precedence; imageUrl remains the original shop image.
     photo: v.optional(v.union(
