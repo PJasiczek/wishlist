@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { FILTERS, SORTS, type Filter, type ListSearch, type Sort } from '@/lib/list-view'
 import { cn } from '@/lib/utils'
 
@@ -36,21 +37,27 @@ export function ListToolbar({ search, counts }: { search: ListSearch; counts: Re
       </nav>
       <div className="flex max-w-full items-center gap-2 text-sm text-muted-foreground">
         <label htmlFor={sortId}>Sort</label>
-        <select
-          id={sortId}
+        <Select
           value={search.sort ?? 'added'}
-          onChange={(event) => {
-            const sort = SORTS.find((s) => s === event.target.value)
+          onValueChange={(value) => {
+            const sort = SORTS.find((s) => s === value)
             void navigate({ search: (prev) => ({ ...prev, sort: sort === 'added' ? undefined : sort }) })
           }}
-          className="wishlist-sort h-11 min-w-0 max-w-full rounded-full border bg-card px-3 font-medium text-foreground"
         >
-          {SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {SORT_LABELS[sort]}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            id={sortId}
+            className="wishlist-sort min-w-0 max-w-full rounded-full bg-card font-medium text-foreground"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SORTS.map((sort) => (
+              <SelectItem key={sort} value={sort}>
+                {SORT_LABELS[sort]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
     </div>
   )

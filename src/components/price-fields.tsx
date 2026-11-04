@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CURRENCIES } from '@/lib/money'
 
 type Props = {
@@ -36,18 +37,18 @@ export function PriceFields({ price, currency, onPriceChange, onCurrencyChange, 
         <label htmlFor={`${id}-currency`} className="mb-1.5 block text-sm font-medium">
           Currency
         </label>
-        <select
-          id={`${id}-currency`}
-          value={currency}
-          onChange={(e) => onCurrencyChange(e.target.value)}
-          className="h-11 rounded-md border border-input bg-transparent px-3 text-sm"
-        >
-          {CURRENCIES.map((code) => (
-            <option key={code} value={code} className="bg-card">
-              {code}
-            </option>
-          ))}
-        </select>
+        <Select value={currency} onValueChange={onCurrencyChange}>
+          <SelectTrigger id={`${id}-currency`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {CURRENCIES.map((code) => (
+              <SelectItem key={code} value={code}>
+                {code}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
     </div>
   )
