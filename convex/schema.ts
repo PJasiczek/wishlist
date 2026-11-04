@@ -23,6 +23,11 @@ export default defineSchema({
   products: defineTable({
     ...productInfo.fields,
     categoryId: v.optional(v.id('categories')),
+    // Manual choice takes precedence; imageUrl remains the original shop image.
+    photo: v.optional(v.union(
+      v.object({ kind: v.literal('file'), storageId: v.id('_storage') }),
+      v.object({ kind: v.literal('url'), url: v.string() }),
+    )),
     // Denormalised from price checks (PLN grosze) so the list needs no history scan.
     lowestPln: v.optional(v.number()),
     lowestOfferId: v.optional(v.id('offers')),

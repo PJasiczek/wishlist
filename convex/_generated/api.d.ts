@@ -15,6 +15,7 @@ import type * as lib_lowest from "../lib/lowest.js";
 import type * as lib_pageReader from "../lib/pageReader.js";
 import type * as lib_perfumeReader from "../lib/perfumeReader.js";
 import type * as lib_perfumes from "../lib/perfumes.js";
+import type * as lib_productImages from "../lib/productImages.js";
 import type * as lib_robots from "../lib/robots.js";
 import type * as lib_shopPage from "../lib/shopPage.js";
 import type * as offers from "../offers.js";
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   "lib/pageReader": typeof lib_pageReader;
   "lib/perfumeReader": typeof lib_perfumeReader;
   "lib/perfumes": typeof lib_perfumes;
+  "lib/productImages": typeof lib_productImages;
   "lib/robots": typeof lib_robots;
   "lib/shopPage": typeof lib_shopPage;
   offers: typeof offers;
