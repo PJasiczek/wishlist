@@ -57,7 +57,7 @@ function Wishlist() {
         </h1>
         <p className="mt-4 text-muted-foreground">Products, styles, ideas. All in one place.</p>
       </div>
-      {categories.data && <AddProductForm defaultCategoryId={selected?._id} />}
+      {categories.data && <AddProductForm key={selected?._id ?? 'uncategorized'} defaultCategoryId={selected?._id} />}
     </section>
     <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
       <h2 id="products-title" tabIndex={-1} className="text-xl font-semibold">Your collection</h2>

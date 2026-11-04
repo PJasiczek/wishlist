@@ -1,3 +1,4 @@
+import { formatSize } from '../../convex/lib/sizes'
 import { Link } from '@tanstack/react-router'
 import type { FunctionReturnType } from 'convex/server'
 import type { api } from '../../convex/_generated/api'
@@ -48,7 +49,7 @@ export function ProductCard({ product, categoryName = 'Uncategorized' }: { produ
             {product.name}
           </Link>
         </h3>
-        <p className="mt-1 text-sm text-primary">{categoryName}</p>
+        <p className="mt-1 text-sm text-primary">{categoryName}{product.size && ` · ${formatSize(product.size)}`}</p>
         {offer && (
           <p className="mt-0.5 text-sm text-muted-foreground">
             {product.shopCount > 1 ? `Lowest of ${product.shopCount} shops · ` : ''}
@@ -79,7 +80,7 @@ export function ProductCard({ product, categoryName = 'Uncategorized' }: { produ
           )}
         />
         <div className="relative z-10 mt-3 flex flex-wrap justify-between gap-2">
-          <ProductCategory productId={product._id} categoryId={product.categoryId} name={product.name} />
+          <ProductCategory productId={product._id} categoryId={product.categoryId} name={product.name} size={product.size} />
           <RemoveProductButton productId={product._id} name={product.name} />
         </div>
       </div>

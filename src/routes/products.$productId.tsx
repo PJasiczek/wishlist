@@ -1,3 +1,4 @@
+import { formatSize } from '../../convex/lib/sizes'
 import { useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -71,6 +72,7 @@ function ProductPage() {
           <p className="mt-2 tabular-nums text-xs text-muted-foreground">
             {product.ean ? `EAN ${product.ean} · ` : ''}added {added}
           </p>
+          {product.size && <p className="mt-3 text-sm text-primary">{formatSize(product.size)}</p>}
           {product.description && (
             <>
               <p lang={product.descriptionLang} className="mt-5 max-w-prose">
@@ -83,7 +85,7 @@ function ProductPage() {
           {lowest && <PriceCard product={product} />}
 
           <div className="mt-4">
-            <ProductCategory productId={product._id} categoryId={product.categoryId} name={product.name} />
+            <ProductCategory productId={product._id} categoryId={product.categoryId} name={product.name} size={product.size} />
             <RemoveProductButton productId={product._id} name={product.name} onRemoved={() => void navigate({ to: '/' })} />
           </div>
         </div>

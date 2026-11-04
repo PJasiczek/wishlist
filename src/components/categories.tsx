@@ -9,6 +9,9 @@ import type { ReactNode } from 'react'
 import type { Doc, Id } from '../../convex/_generated/dataModel'
 import { api } from '../../convex/_generated/api'
 import { SUGGESTED_CATEGORIES, categoryName } from '../../convex/lib/categories'
+import { SizeFields, useSizeDraft } from '@/components/size-fields'
+import { sizeFromInput, sizeKind } from '../../convex/lib/sizes'
+import type { ProductSize } from '../../convex/lib/sizes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -59,6 +62,7 @@ function CategoryEditor({ category, onSaved }: { category?: Doc<'categories'>; o
     <label htmlFor={id}>Category name</label>
     <Input id={id} className="h-11" value={name} onChange={(event) => setName(event.target.value)} aria-invalid={!!error} aria-describedby={`${id}-hint ${id}-error`} />
     <p id={`${id}-hint`} className="text-sm text-muted-foreground">1 to 40 characters. Choose any name that helps you organize your wishlist.</p>
+    {category && sizeKind(category.name) !== sizeKind(name) && sizeKind(category.name) && <p role="status" className="text-sm text-muted-foreground">Renaming to this category type will clear its products' sizes.</p>}
     <p id={`${id}-error`} role="alert" className="text-sm text-destructive">{error}</p>
     <Button type="submit" disabled={busy}>{busy ? 'Saving…' : category ? 'Save name' : 'Create category'}</Button>
   </form>
@@ -87,28 +91,49 @@ export function CategoryPicker({ value, onChange, disabled = false, label = 'Cat
   </div>
 }
 
-export function ProductCategory({ productId, categoryId, name }: { productId: Id<'products'>; categoryId?: Id<'categories'>; name: string }) {
-  const update = useMutation(api.products.setCategory)
+export function ProductCategory({ productId, categoryId, name, size }: { productId: Id<'products'>; categoryId?: Id<'categories'>; name: string; size?: ProductSize }) {
   const [open, setOpen] = useState(false)
-  const [selected, setSelected] = useState(categoryId)
-  const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
+  // Stable across remounts when the card moves between category shelves.
+  const triggerId = `product-category-${productId}`
   return <div className="relative z-10 min-w-0">
-    <CategoryDialog title={`Category for ${name}`} open={open} onOpenChange={(open) => { setSelected(categoryId); setOpen(open) }} trigger={<Button type="button" variant="outline" aria-label={`Change category for ${name}`}>Change category</Button>}>
-      <CategoryPicker value={selected} onChange={setSelected} disabled={busy} />
-      <Button type="button" className="mt-4" disabled={busy} onClick={async () => {
-        if (busy) return
-        setBusy(true)
-        try {
-          await update({ productId, categoryId: selected })
-          setStatus('Category updated.')
-          setOpen(false)
-        } catch (error) { setStatus(errorMessage(error)) } finally { setBusy(false) }
-      }}>{busy ? 'Saving…' : 'Save category'}</Button>
-      <p role="status" className="mt-2 text-sm">{status}</p>
+    <CategoryDialog title={`Category & size for ${name}`} open={open} onOpenChange={setOpen} restoreFocus={() => (document.getElementById(triggerId) ?? document.getElementById('products-title'))?.focus()} trigger={<Button id={triggerId} type="button" variant="outline" aria-label={`Change category and size for ${name}`}>Category &amp; size</Button>}>
+      {open && <ProductCategoryEditor productId={productId} categoryId={categoryId} size={size} onSaved={() => {
+        setStatus('Category and size updated.')
+        setOpen(false)
+      }} />}
     </CategoryDialog>
     <p role="status" className="mt-1 text-sm">{!open && status}</p>
   </div>
+}
+
+function ProductCategoryEditor({ productId, categoryId, size: initialSize, onSaved }: {
+  productId: Id<'products'>; categoryId?: Id<'categories'>; size?: ProductSize; onSaved: () => void
+}) {
+  const id = useId()
+  const categories = useQuery(categoriesQuery)
+  const update = useMutation(api.products.setCategory)
+  const [selected, setSelected] = useState(categoryId)
+  const category = categories.data?.find((category) => category._id === selected)
+  const size = useSizeDraft(category?.name, initialSize)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  return <form className="grid gap-4" onSubmit={async (event) => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await update({ productId, categoryId: selected, size: sizeFromInput(size.value, category?.name) })
+      onSaved()
+    } catch (error) { setError(errorMessage(error)) } finally { setBusy(false) }
+  }}>
+    <CategoryPicker value={selected} onChange={(value) => { setSelected(value); size.onChange(''); setError('') }} disabled={busy} />
+    <SizeFields categoryName={category?.name} {...size} disabled={busy} errorId={error ? `${id}-error` : undefined} />
+    <p role="status" className="text-sm text-muted-foreground">{initialSize && initialSize.kind !== sizeKind(category?.name) ? 'Saving this category will clear the previous size.' : ''}</p>
+    <p id={`${id}-error`} role="alert" className="text-sm text-destructive">{error}</p>
+    <Button type="submit" disabled={busy || !categories.data}>{busy ? 'Saving…' : 'Save changes'}</Button>
+  </form>
 }
 
 function ManagedCategory({ category, count, onStatus }: { category: Doc<'categories'>; count: number; onStatus: (message: string) => void }) {
@@ -124,7 +149,7 @@ function ManagedCategory({ category, count, onStatus }: { category: Doc<'categor
         {rename && <CategoryEditor category={category} onSaved={() => { setRename(false); onStatus('Category renamed.') }} />}
       </CategoryDialog>
       <CategoryDialog title={`Delete ${category.name}?`} open={confirm} onOpenChange={setConfirm} trigger={<Button type="button" variant="ghost" aria-label={`Delete ${category.name}`}>Delete</Button>}>
-        <p>{count} products will move to Uncategorized. Your products and their price history will stay on your wishlist.</p>
+        <p>{count} products will move to Uncategorized. Saved sizes will be cleared. Your products and their price history will stay on your wishlist.</p>
         <div className="mt-4 flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={() => setConfirm(false)}>Keep category</Button>
           <Button type="button" variant="destructive" disabled={busy} onClick={async () => {
             if (busy) return
