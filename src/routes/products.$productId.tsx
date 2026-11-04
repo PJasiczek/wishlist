@@ -13,6 +13,7 @@ import { RemoveProductButton } from '@/components/remove-product-button'
 import { Button } from '@/components/ui/button'
 import { formatMoney } from '@/lib/money'
 import { isAtLowest } from '@/lib/price-change'
+import { ProductCategory } from '@/components/categories'
 
 // Convex validates the id; an unknown or malformed one renders "not found" below.
 const productQuery = (productId: string) => convexQuery(api.products.get, { productId: productId as Id<'products'> })
@@ -83,6 +84,7 @@ function ProductPage() {
           {lowest && <PriceCard product={product} />}
 
           <div className="mt-4">
+            <ProductCategory productId={product._id} categoryId={product.categoryId} name={product.name} />
             <RemoveProductButton productId={product._id} name={product.name} onRemoved={() => void navigate({ to: '/' })} />
           </div>
         </div>

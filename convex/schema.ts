@@ -3,6 +3,10 @@ import { v } from 'convex/values'
 import { money, priceSource, productInfo } from './validators'
 
 export default defineSchema({
+  categories: defineTable({
+    name: v.string(),
+    normalizedName: v.string(),
+  }).index('by_name', ['normalizedName']),
   perfumes: defineTable({
     url: v.string(),
     name: v.string(),
@@ -18,12 +22,13 @@ export default defineSchema({
 
   products: defineTable({
     ...productInfo.fields,
+    categoryId: v.optional(v.id('categories')),
     // Denormalised from price checks (PLN grosze) so the list needs no history scan.
     lowestPln: v.optional(v.number()),
     lowestOfferId: v.optional(v.id('offers')),
     lowestEverPln: v.optional(v.number()),
     firstPln: v.optional(v.number()),
-  }),
+  }).index('by_category', ['categoryId']),
 
   // One row per shop page tracked for a product.
   offers: defineTable({

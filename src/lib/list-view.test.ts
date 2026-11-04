@@ -33,4 +33,27 @@ describe('parseListSearch', () => {
     expect(parseListSearch({ filter: 'lowest', sort: 'price' })).toEqual({ filter: 'lowest', sort: 'price' })
     expect(parseListSearch({ filter: 'all', sort: 'nope' })).toEqual({ filter: undefined, sort: undefined })
   })
+  it('keeps category IDs and rejects malformed URL values', () => {
+    expect(parseListSearch({ category: 'category_123' }).category).toBe('category_123')
+    expect(parseListSearch({ category: 'uncategorized' }).category).toBe('uncategorized')
+    for (const category of [[], {}, 42, '', 'a b', 'a'.repeat(101)]) {
+      expect(parseListSearch({ category }).category).toBeUndefined()
+    }
+  })
+})
+
+describe('category and price filters', () => {
+  const all = [{ ...bike, categoryId: 'sport' }, { ...shoes, categoryId: 'sport' }, { ...kettle, categoryId: 'home' }]
+  it('combines filters before sorting without mutating the collection', () => {
+    expect(names(applyListView(all, { category: 'sport', filter: 'dropped', sort: 'price' }))).toEqual(['bike'])
+    expect(names(applyListView(all, { category: 'sport', sort: 'price' }))).toEqual(['shoes', 'bike'])
+    expect(names(all)).toEqual(['bike', 'shoes', 'kettle'])
+  })
+  it('counts price filters only inside the category, independent of the active price filter', () => {
+    expect(countByFilter(all, 'sport')).toEqual({ all: 2, dropped: 1, lowest: 1 })
+    expect(countByFilter(all, 'missing')).toEqual({ all: 0, dropped: 0, lowest: 0 })
+  })
+  it('keeps existing products available under Uncategorized', () => {
+    expect(names(applyListView([...all, kettle], { category: 'uncategorized' }))).toEqual(['kettle'])
+  })
 })

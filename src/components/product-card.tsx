@@ -7,12 +7,13 @@ import { Sparkline } from '@/components/sparkline'
 import { formatMoney } from '@/lib/money'
 import { isAtLowest, priceChange } from '@/lib/price-change'
 import { cn } from '@/lib/utils'
+import { ProductCategory } from '@/components/categories'
 
 export type ListedProduct = FunctionReturnType<typeof api.products.list>[number]
 
 // Variant A: a framed photo, name, the shop with the
 // lowest price, that price in PLN (plus the original if foreign), its change and a sparkline.
-export function ProductCard({ product }: { product: ListedProduct }) {
+export function ProductCard({ product, categoryName = 'Uncategorized' }: { product: ListedProduct; categoryName?: string }) {
   const offer = product.lowestOffer
   const change = priceChange(product)
   const foreign = offer?.price && offer.price.currency !== 'PLN' ? offer.price : undefined
@@ -59,6 +60,7 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             {product.name}
           </Link>
         </h3>
+        <p className="mt-1 text-sm text-primary">{categoryName}</p>
         {offer && (
           <p className="mt-0.5 text-sm text-muted-foreground">
             {product.shopCount > 1 ? `Lowest of ${product.shopCount} shops · ` : ''}
@@ -88,7 +90,8 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             change?.direction === 'down' ? 'text-price-down' : change?.direction === 'up' ? 'text-price-up' : 'text-muted-foreground',
           )}
         />
-        <div className="relative z-10 mt-3 flex flex-wrap justify-end">
+        <div className="relative z-10 mt-3 flex flex-wrap justify-between gap-2">
+          <ProductCategory productId={product._id} categoryId={product.categoryId} name={product.name} />
           <RemoveProductButton productId={product._id} name={product.name} />
         </div>
       </div>

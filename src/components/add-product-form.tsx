@@ -8,13 +8,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ManualPriceForm } from '@/components/manual-price-form'
 import { toPageUrl } from '@/lib/links'
+import type { Id } from '../../convex/_generated/dataModel'
 
 type NeedsPrice = { url: string; reading: Exclude<PageReading, { kind: 'full' }> }
 
 // The single entry point for adding products. Today it takes a shop link: pages we can
 // read are added at once; pages that block us or show no price open ManualPriceForm.
 // Search by EAN or name comes later (build step 6 in the plan).
-export function AddProductForm() {
+export function AddProductForm({ defaultCategoryId }: { defaultCategoryId?: Id<'categories'> }) {
   const id = useId()
   const readPage = useAction(api.pages.read)
   const addProduct = useMutation(api.products.add)
@@ -24,6 +25,7 @@ export function AddProductForm() {
   const [needsPrice, setNeedsPrice] = useState<NeedsPrice>()
 
   async function submit() {
+    if (busy) return
     const url = toPageUrl(query)
     if (!url) {
       setStatus('Paste a link to a product page. Search by EAN or name is coming later.')
@@ -40,6 +42,7 @@ export function AddProductForm() {
         return
       }
       const result = await addProduct({
+        categoryId: defaultCategoryId,
         url: pageUrl,
         product: reading.product,
         price: reading.price,
@@ -94,6 +97,7 @@ export function AddProductForm() {
 
       {needsPrice && (
         <ManualPriceForm
+          categoryId={defaultCategoryId}
           key={needsPrice.url}
           url={needsPrice.url}
           reading={needsPrice.reading}
