@@ -13,7 +13,7 @@
 
 [Features](#features) • [How it works](#how-it-works) • [Getting started](#getting-started) • [Project structure](#project-structure)
 
-<img src="docs/screenshots/list.png" alt="The wishlist home page in the dark Night theme. A field to paste a shop link sits at the top, with filter chips (All, Price dropped, At lowest price) and a sort menu below it. Four product cards follow: a racing seat, sweatpants, Salomon sneakers and a gravel bike, each with a photo, a shop name, a price in PLN, the change since it was added and a small price line." width="800">
+<img src="docs/screenshots/list.png" alt="The wishlist with category shelves, price filters, category and sort menus. Product cards show saved clothing and EU shoe sizes alongside prices and price changes." width="800">
 
 </div>
 
@@ -26,14 +26,18 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 - **Add by link.** Paste a product URL from a Polish or EU shop. The app reads the schema.org `Product` block that most shops publish for Google, and falls back to Open Graph price tags. There is no per-shop parser.
 - **Manual price when a shop blocks reading.** If the page won't load or has no price, the product is still added and you type the price in. It's marked "Price entered by you" and you can update it later.
 - **Several shops per product.** Add the same product from another shop. The card shows the cheapest offer, compared in PLN.
-- **Daily price check.** A Convex cron runs at 04:00 UTC, refreshes NBP rates and re-reads every page-based offer.
+- **Daily price check.** A Convex cron runs at 04:00 UTC, refreshes NBP rates and re-reads every page-based offer on the main wishlist. Fragrance prices refresh only on demand.
 - **Price history.** Each product page has a step chart with 30 days, 90 days and all-time ranges, the lowest and highest price, and a "Show data as a table" view.
-- **Filter and sort.** Show all products, only those whose price dropped, or those at their lowest price. Sort by date added, biggest drop or price. Both live in the URL, so a filtered view can be bookmarked.
+- **Categories.** Create, rename and delete categories from the collection actions menu. Products appear on category shelves. Select a category to narrow the list and add new products to it. Deleting a category moves its products to Uncategorized and keeps their price history.
+- **Saved sizes.** Save an optional clothing size from XXS to XXXL or One Size in Clothing and Clothing & accessories. Shoes supports EU sizes from 20 to 50 in half-size steps. Change category and size from a card or product page. Moving to a different category type or deleting the category clears the saved size. Sizes are personal notes, not shop availability checks.
+- **Filter and sort.** Show all products, only those whose price dropped, or those at their lowest price. Sort by date added, biggest drop or price within each category shelf. Category, price filter and sort live in the URL, so a filtered view can be bookmarked.
+- **Your own product photos.** Replace a shop photo with a JPG, PNG or WebP upload up to 5 MB, or a direct HTTPS image link. Preview the replacement before saving and restore the shop photo later.
+- **Fragrance ranking.** Open Fragrances in the sidebar and paste a PerfumeHub link. Confirm the name, brand, volume and price, with manual entry when reading fails. Rank your next purchases by dragging or using arrow buttons, refresh prices on demand, and undo a removal. This separate list has no daily price checks or price history.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/product.png" alt="Product page for the ORBEA Terra H45 gravel bike. A photo with a 'Lowest since added' badge sits next to the name, the EAN, a description from centrumrowerowe.pl and a price box showing PLN 5,999 with 'Buy at centrumrowerowe.pl' and 'Check prices now' buttons. Below is the price history: lowest PLN 5,999, highest PLN 6,799, down 12% since added, and a step chart falling from about 6,800 to 6,000 between September and October. The offers list and an 'Add another shop' field are at the bottom."></td>
-    <td width="50%"><img src="docs/screenshots/product-manual-price.png" alt="Product page for Salomon XT-6 sneakers from footshop.pl. The price box says PLN 608, entered by you. The history chart steps down from PLN 640 to 608, 5% less since added. In the offers list the footshop.pl row reads 'Price entered by you' and has an 'Update price' button."></td>
+    <td width="50%"><img src="docs/screenshots/product.png" alt="ORBEA Terra H45 1X product page with a shop photo, Change photo and Category & size controls, the current PLN price, price history chart and shop offer."></td>
+    <td width="50%"><img src="docs/screenshots/product-manual-price.png" alt="Salomon XT-6 product page with saved size EU 42, a manually entered price of PLN 608, price history and an Update price button."></td>
   </tr>
   <tr>
     <td align="center">Price history read from the shop page</td>
@@ -41,7 +45,26 @@ It runs for free. There is no paid price API, no account and no card on file. Th
   </tr>
 </table>
 
-<img src="docs/screenshots/list-filtered.png" alt="The wishlist with the 'Price dropped' filter on and the sort set to 'Biggest drop'. Three cards remain, ordered gravel bike (down 12%), racing seat (down 6%) and sneakers (down 5%)." width="800">
+<img src="docs/screenshots/list-filtered.png" alt="The Shoes category selected with the Price dropped filter and Biggest drop sort. The Salomon XT-6 card shows EU 42 and a five percent price drop." width="800">
+
+### Categories and sizes
+
+Use the collection's three-dot menu to manage categories. Use **Category & size** on a product to change its assignment and save a size. Renaming a category to a different size type also clears its products' saved sizes.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/categories.png" alt="Manage categories dialog with Create category, Rename and Delete controls, product counts and suggested categories."></td>
+    <td width="50%"><img src="docs/screenshots/category-size.png" alt="Category and size dialog for Salomon XT-6 with Shoes selected and EU size 42, accepting half sizes from 20 to 50."></td>
+  </tr>
+</table>
+
+### Fragrances
+
+The fragrance ranking is a separate purchase queue. Its prices are readings from PerfumeHub or values you enter yourself, rather than a comparison of the shops tracked on the main wishlist.
+
+<img src="docs/screenshots/fragrances.png" alt="Fragrance purchase ranking with a PerfumeHub link form, numbered entries, prices and controls to drag, move up or down, refresh a price and remove an entry." width="800">
+
+The screenshots use demonstration data rendered with the app's components.
 
 ## How it works
 
@@ -115,16 +138,16 @@ pnpm dev
 
 ```
 convex/
-  schema.ts          products, offers, priceChecks, rates
-  products.ts        list, get, add, remove
+  schema.ts          products, categories, offers, priceChecks, rates, perfumes
+  products.ts        products, categories, sizes, photos and fragrance ranking
   offers.ts          add a shop, update a manual price, remove a shop
   prices.ts          price checks and the daily run
   rates.ts           NBP exchange rates
   crons.ts           daily check at 04:00 UTC
-  lib/               page reader, robots.txt, currency, lowest-offer logic (with tests)
+  lib/               page reader, robots.txt, currency, categories, sizes, photos (with tests)
 src/
   routes/            home list and the product page
-  components/        cards, forms, price history chart, sparkline
+  components/        cards, forms, categories, photos, fragrance ranking, price charts
   lib/               money formatting, list filters, chart math (with tests)
 docs/
   accessibility.md   the accessibility checklist the UI follows
@@ -133,4 +156,4 @@ docs/
 
 ## Accessibility
 
-The UI targets WCAG 2.2 level AA, plus 2.3.3 and 2.5.5 from AAA. A price change always has an arrow and text, not only a color. The history chart has a table version. Touch targets are at least 44 px, and the one hover animation turns off under `prefers-reduced-motion`. The full checklist is in [`docs/accessibility.md`](docs/accessibility.md).
+The UI targets WCAG 2.2 level AA, plus 2.3.3 and 2.5.5 from AAA. Fragrance reordering has arrow buttons as an alternative to dragging. Category and photo dialogs support keyboard navigation and return focus when closed. A price change always has an arrow and text, not only a color. The history chart has a table version. Touch targets are at least 44 px, and the one hover animation turns off under `prefers-reduced-motion`. The full checklist is in [`docs/accessibility.md`](docs/accessibility.md).
