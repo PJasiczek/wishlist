@@ -7,17 +7,22 @@ export const SORTS = ['added', 'drop', 'price'] as const
 export type Filter = (typeof FILTERS)[number]
 export type Sort = (typeof SORTS)[number]
 
-export type ListSearch = { filter?: Filter; sort?: Sort; view?: 'perfumes' }
+export type ListSearch = { filter?: Filter; sort?: Sort; view?: 'perfumes'; category?: string }
 
 export function parseListSearch(search: Record<string, unknown>): ListSearch {
   return {
+    ...(typeof search.category === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(search.category) ? { category: search.category } : {}),
     ...(search.view === 'perfumes' ? { view: 'perfumes' as const } : {}),
     filter: FILTERS.find((f) => f !== 'all' && f === search.filter),
     sort: SORTS.find((s) => s !== 'added' && s === search.sort),
   }
 }
 
-type Listed = { _creationTime: number; firstPln?: number; lowestPln?: number; lowestEverPln?: number }
+type Listed = { _creationTime: number; firstPln?: number; lowestPln?: number; lowestEverPln?: number; categoryId?: string }
+
+export function inCategory<T extends Listed>(products: T[], category?: string): T[] {
+  return category ? products.filter((product) => category === 'uncategorized' ? !product.categoryId : product.categoryId === category) : products
+}
 
 const matches: Record<Filter, (p: Listed) => boolean> = {
   all: () => true,
@@ -25,7 +30,8 @@ const matches: Record<Filter, (p: Listed) => boolean> = {
   lowest: isAtLowest,
 }
 
-export function countByFilter(products: Listed[]): Record<Filter, number> {
+export function countByFilter(items: Listed[], category?: string): Record<Filter, number> {
+  const products = inCategory(items, category)
   return {
     all: products.length,
     dropped: products.filter(matches.dropped).length,
@@ -34,7 +40,7 @@ export function countByFilter(products: Listed[]): Record<Filter, number> {
 }
 
 /** Filters, then sorts. "drop" puts the biggest relative drop first; "price" is cheapest first. */
-export function applyListView<T extends Listed>(products: T[], { filter = 'all', sort = 'added' }: ListSearch): T[] {
+export function applyListView<T extends Listed>(products: T[], { filter = 'all', sort = 'added', category }: ListSearch): T[] {
   const dropOf = (p: Listed) => {
     const change = priceChange(p)
     return change ? change.difference / (p.firstPln ?? 1) : 0
@@ -44,5 +50,5 @@ export function applyListView<T extends Listed>(products: T[], { filter = 'all',
     drop: (a, b) => dropOf(a) - dropOf(b),
     price: (a, b) => (a.lowestPln ?? Infinity) - (b.lowestPln ?? Infinity),
   }
-  return products.filter(matches[filter]).sort(compare[sort])
+  return inCategory(products, category).filter(matches[filter]).sort(compare[sort])
 }

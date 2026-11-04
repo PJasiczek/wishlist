@@ -6,8 +6,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PriceFields } from '@/components/price-fields'
 import { parseMoneyInput } from '@/lib/money'
+import type { Id } from '../../convex/_generated/dataModel'
+import { ConvexError } from 'convex/values'
 
 type Props = {
+  categoryId?: Id<'categories'>
   url: string
   reading: Exclude<PageReading, { kind: 'full' }>
   onCancel: () => void
@@ -16,7 +19,7 @@ type Props = {
 
 // Shown when a shop page can't give us a price. If the page loaded we keep its name and
 // photo; if the shop blocked us we only have a name guessed from the link, so it's editable.
-export function ManualPriceForm({ url, reading, onCancel, onAdded }: Props) {
+export function ManualPriceForm({ url, reading, onCancel, onAdded, categoryId }: Props) {
   const id = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const addProduct = useMutation(api.products.add)
@@ -33,6 +36,7 @@ export function ManualPriceForm({ url, reading, onCancel, onAdded }: Props) {
   }, [])
 
   async function submit() {
+    if (saving) return
     const money = parseMoneyInput(price, currency)
     const problem = !name.trim()
       ? 'Enter the product name.'
@@ -44,14 +48,15 @@ export function ManualPriceForm({ url, reading, onCancel, onAdded }: Props) {
     setSaving(true)
     try {
       const result = await addProduct({
+        categoryId,
         url,
         product: { ...product, name: name.trim() },
         price: money,
         priceSource: 'manual',
       })
       onAdded(result.status === 'added' ? `Added ${name.trim()}.` : 'This page is already on your list.')
-    } catch {
-      setError('Saving failed. Try again.')
+    } catch (error) {
+      setError(error instanceof ConvexError ? String(error.data) : 'Saving failed. Try again.')
     } finally {
       setSaving(false)
     }

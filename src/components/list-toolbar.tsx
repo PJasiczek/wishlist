@@ -7,15 +7,20 @@ import { cn } from '@/lib/utils'
 const FILTER_LABELS: Record<Filter, string> = { all: 'All', dropped: 'Price dropped', lowest: 'At lowest price' }
 const SORT_LABELS: Record<Sort, string> = { added: 'Recently added', drop: 'Biggest drop', price: 'Price, low to high' }
 
-// Filter chips and the sort select above the gallery. Both write to the URL.
+// Price filters, category and sort above the gallery all write to the URL.
 // Chips are links (they change the view's address); the current one has aria-current.
-export function ListToolbar({ search, counts }: { search: ListSearch; counts: Record<Filter, number> }) {
+export function ListToolbar({ search, counts, categories }: {
+  search: ListSearch
+  counts: Record<Filter, number>
+  categories: { id: string; name: string; count: number }[]
+}) {
   const sortId = useId()
+  const categoryId = useId()
   const navigate = useNavigate({ from: '/' })
   const current = search.filter ?? 'all'
 
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="my-5 flex flex-wrap items-center justify-between gap-3">
       <nav aria-label="Filter products" className="flex flex-wrap gap-2">
         {FILTERS.map((filter) => (
           <Link
@@ -35,7 +40,19 @@ export function ListToolbar({ search, counts }: { search: ListSearch; counts: Re
           </Link>
         ))}
       </nav>
-      <div className="flex max-w-full items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex max-w-full flex-wrap items-center gap-3">
+        <div className="flex max-w-full items-center gap-2 text-sm text-muted-foreground">
+          <label htmlFor={categoryId}>Category</label>
+          <Select value={search.category ?? 'all'} onValueChange={(value) => {
+            void navigate({ search: (prev) => ({ ...prev, category: value === 'all' ? undefined : value }) })
+          }}>
+            <SelectTrigger id={categoryId} className="wishlist-sort min-w-0 max-w-full rounded-full bg-card font-medium text-foreground"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {categories.map((category) => <SelectItem key={category.id} value={category.id}>{category.name} · {category.count}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex max-w-full items-center gap-2 text-sm text-muted-foreground">
         <label htmlFor={sortId}>Sort</label>
         <Select
           value={search.sort ?? 'added'}
@@ -58,6 +75,7 @@ export function ListToolbar({ search, counts }: { search: ListSearch; counts: Re
             ))}
           </SelectContent>
         </Select>
+        </div>
       </div>
     </div>
   )
