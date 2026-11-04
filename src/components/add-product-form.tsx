@@ -3,7 +3,7 @@ import { useAction, useMutation } from 'convex/react'
 import { ConvexError } from 'convex/values'
 import { Search, Sparkles } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { CategoryPicker, categoriesQuery } from '@/components/categories'
+import { categoriesQuery } from '@/components/categories'
 import { SizeFields, useSizeDraft } from '@/components/size-fields'
 import { sizeFromInput } from '../../convex/lib/sizes'
 import type { ProductSize } from '../../convex/lib/sizes'
@@ -23,7 +23,7 @@ type NeedsPrice = { url: string; categoryId?: Id<'categories'>; size?: ProductSi
 export function AddProductForm({ defaultCategoryId }: { defaultCategoryId?: Id<'categories'> }) {
   const id = useId()
   const categories = useQuery(categoriesQuery)
-  const [categoryId, setCategoryId] = useState(defaultCategoryId)
+  const categoryId = defaultCategoryId
   const category = categories.data?.find((category) => category._id === categoryId)
   const size = useSizeDraft(category?.name)
   const readPage = useAction(api.pages.read)
@@ -102,7 +102,6 @@ export function AddProductForm({ defaultCategoryId }: { defaultCategoryId?: Id<'
           <span>We read the photo, the description and the price from the shop page.</span>
         </p>
         <div className="mt-4 grid gap-4">
-          <CategoryPicker value={categoryId} onChange={(value) => { setCategoryId(value); size.onChange('') }} disabled={busy || !!needsPrice} />
           {!needsPrice && <SizeFields categoryName={category?.name} {...size} disabled={busy} />}
         </div>
       </form>
