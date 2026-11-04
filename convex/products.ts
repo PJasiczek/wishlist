@@ -8,6 +8,7 @@ import { toPln } from './lib/currency'
 import { normalizeUrl } from './lib/pageReader'
 import { insertOffer } from './offers'
 import { money, priceSource, productInfo } from './validators'
+import { productSize, validateSize } from './lib/sizes'
 import { saveCategory as saveCategoryHandler, deleteCategory as deleteCategoryHandler, setCategory as setCategoryHandler } from './lib/categories'
 import { cleanPhotoUpload as cleanPhotoUploadHandler, effectivePhoto, photoUrl, replacePhoto, uploadPhoto as uploadPhotoHandler } from './lib/productImages'
 
@@ -54,7 +55,7 @@ export const deleteCategory = mutation({
 })
 
 export const setCategory = mutation({
-  args: { productId: v.id('products'), categoryId: v.optional(v.id('categories')) },
+  args: { productId: v.id('products'), categoryId: v.optional(v.id('categories')), size: v.optional(productSize) },
   handler: setCategoryHandler,
 })
 
@@ -190,6 +191,7 @@ export const get = query({
 export const add = mutation({
   args: {
     categoryId: v.optional(v.id('categories')),
+    size: v.optional(productSize),
     url: v.string(),
     product: productInfo,
     price: v.optional(money),
@@ -203,8 +205,10 @@ export const add = mutation({
       .first()
     if (existing) return { status: 'duplicate' as const, productId: existing.productId }
 
-    if (args.categoryId && !(await ctx.db.get(args.categoryId))) throw new ConvexError('Category no longer exists. Choose another category.')
-    const productId = await ctx.db.insert('products', { ...args.product, categoryId: args.categoryId })
+    const category = args.categoryId ? await ctx.db.get(args.categoryId) : null
+    if (args.categoryId && !category) throw new ConvexError('Category no longer exists. Choose another category.')
+    validateSize(args.size, category?.normalizedName)
+    const productId = await ctx.db.insert('products', { ...args.product, categoryId: args.categoryId, size: args.size })
     const { url, price, priceSource, inStock } = args
     await insertOffer(ctx, { productId, url, price, priceSource, inStock })
     // The first point of the price history. Without a rate for the currency yet, fetch

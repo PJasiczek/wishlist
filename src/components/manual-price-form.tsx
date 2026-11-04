@@ -2,6 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useMutation } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { countryFromUrl, shopFromUrl, type PageReading } from '../../convex/lib/pageReader'
+import { SizeFields, useSizeDraft } from '@/components/size-fields'
+import { sizeFromInput } from '../../convex/lib/sizes'
+import type { ProductSize } from '../../convex/lib/sizes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PriceFields } from '@/components/price-fields'
@@ -11,6 +14,8 @@ import { ConvexError } from 'convex/values'
 
 type Props = {
   categoryId?: Id<'categories'>
+  categoryName?: string
+  size?: ProductSize
   url: string
   reading: Exclude<PageReading, { kind: 'full' }>
   onCancel: () => void
@@ -19,8 +24,9 @@ type Props = {
 
 // Shown when a shop page can't give us a price. If the page loaded we keep its name and
 // photo; if the shop blocked us we only have a name guessed from the link, so it's editable.
-export function ManualPriceForm({ url, reading, onCancel, onAdded, categoryId }: Props) {
+export function ManualPriceForm({ url, reading, onCancel, onAdded, categoryId, categoryName, size: initialSize }: Props) {
   const id = useId()
+  const size = useSizeDraft(categoryName, initialSize)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const addProduct = useMutation(api.products.add)
   const product = reading.kind === 'no-price' ? reading.product : undefined
@@ -49,6 +55,7 @@ export function ManualPriceForm({ url, reading, onCancel, onAdded, categoryId }:
     try {
       const result = await addProduct({
         categoryId,
+        size: sizeFromInput(size.value, categoryName),
         url,
         product: { ...product, name: name.trim() },
         price: money,
@@ -103,6 +110,7 @@ export function ManualPriceForm({ url, reading, onCancel, onAdded, categoryId }:
             onCurrencyChange={setCurrency}
             errorId={error ? `${id}-error` : undefined}
           />
+          <SizeFields categoryName={categoryName} {...size} disabled={saving} errorId={error ? `${id}-error` : undefined} />
           {error && (
             <p id={`${id}-error`} role="alert" className="text-sm text-destructive">
               {error}
