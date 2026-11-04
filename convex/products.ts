@@ -8,8 +8,29 @@ import { toPln } from './lib/currency'
 import { normalizeUrl } from './lib/pageReader'
 import { insertOffer } from './offers'
 import { money, priceSource, productInfo } from './validators'
+import { saveCategory as saveCategoryHandler, deleteCategory as deleteCategoryHandler, setCategory as setCategoryHandler } from './lib/categories'
 
 const SPARKLINE_POINTS = 30
+
+export const listCategories = query({
+  args: {},
+  handler: (ctx) => ctx.db.query('categories').withIndex('by_name').collect(),
+})
+
+export const saveCategory = mutation({
+  args: { id: v.optional(v.id('categories')), name: v.string() },
+  handler: saveCategoryHandler,
+})
+
+export const deleteCategory = mutation({
+  args: { id: v.id('categories') },
+  handler: deleteCategoryHandler,
+})
+
+export const setCategory = mutation({
+  args: { productId: v.id('products'), categoryId: v.optional(v.id('categories')) },
+  handler: setCategoryHandler,
+})
 
 // Perfumes are a separate purchase queue, deliberately excluded from daily price jobs.
 export const listPerfumes = query({
@@ -139,6 +160,7 @@ export const get = query({
 // list is not added twice; the caller gets the existing product back instead.
 export const add = mutation({
   args: {
+    categoryId: v.optional(v.id('categories')),
     url: v.string(),
     product: productInfo,
     price: v.optional(money),
@@ -152,7 +174,8 @@ export const add = mutation({
       .first()
     if (existing) return { status: 'duplicate' as const, productId: existing.productId }
 
-    const productId = await ctx.db.insert('products', args.product)
+    if (args.categoryId && !(await ctx.db.get(args.categoryId))) throw new ConvexError('Category no longer exists. Choose another category.')
+    const productId = await ctx.db.insert('products', { ...args.product, categoryId: args.categoryId })
     const { url, price, priceSource, inStock } = args
     await insertOffer(ctx, { productId, url, price, priceSource, inStock })
     // The first point of the price history. Without a rate for the currency yet, fetch
