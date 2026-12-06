@@ -10,6 +10,7 @@ import { insertOffer } from './offers'
 import { money, priceSource, productInfo } from './validators'
 import { productSize, validateSize } from './lib/sizes'
 import { saveCategory as saveCategoryHandler, deleteCategory as deleteCategoryHandler, setCategory as setCategoryHandler } from './lib/categories'
+import { renameProduct } from './lib/productName'
 import { cleanPhotoUpload as cleanPhotoUploadHandler, effectivePhoto, photoUrl, replacePhoto, uploadPhoto as uploadPhotoHandler } from './lib/productImages'
 
 const SPARKLINE_POINTS = 30
@@ -37,6 +38,11 @@ export const cleanPhotoUpload = internalMutation({
 export const uploadPhoto = action({
   args: { productId: v.id('products'), bytes: v.bytes() },
   handler: uploadPhotoHandler,
+})
+
+export const rename = mutation({
+  args: { productId: v.id('products'), name: v.string() },
+  handler: renameProduct,
 })
 
 export const listCategories = query({

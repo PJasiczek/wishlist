@@ -1,11 +1,9 @@
 import { useId, useRef, useState } from 'react'
-import { Dialog, DropdownMenu } from 'radix-ui'
+import { DropdownMenu } from 'radix-ui'
 import { MoreHorizontal } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { useMutation } from 'convex/react'
-import { ConvexError } from 'convex/values'
-import type { ReactNode } from 'react'
 import type { Doc, Id } from '../../convex/_generated/dataModel'
 import { api } from '../../convex/_generated/api'
 import { SUGGESTED_CATEGORIES, categoryName } from '../../convex/lib/categories'
@@ -13,35 +11,11 @@ import { SizeFields, useSizeDraft } from '@/components/size-fields'
 import { sizeFromInput, sizeKind } from '../../convex/lib/sizes'
 import type { ProductSize } from '../../convex/lib/sizes'
 import { Button } from '@/components/ui/button'
+import { FormDialog, errorMessage } from '@/components/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 export const categoriesQuery = convexQuery(api.products.listCategories, {})
-
-function errorMessage(error: unknown) {
-  return error instanceof ConvexError ? String(error.data) : 'Saving failed. Try again.'
-}
-
-// Radix handles focus trapping, Escape and focus return for every category dialog.
-function CategoryDialog({ title, trigger, children, open, onOpenChange, restoreFocus }: {
-  title: string; trigger?: ReactNode; children: ReactNode; open: boolean; onOpenChange: (open: boolean) => void; restoreFocus?: () => void
-}) {
-  return <Dialog.Root open={open} onOpenChange={onOpenChange}>
-    {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
-    <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-40 bg-black/75" />
-      <Dialog.Content aria-describedby={undefined} onCloseAutoFocus={(event) => {
-        if (restoreFocus) { event.preventDefault(); restoreFocus() }
-      }} className="fixed inset-4 z-50 m-auto h-fit max-h-[calc(100%-2rem)] w-auto max-w-lg overflow-y-auto rounded-2xl border bg-background p-5 shadow-xl">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <Dialog.Title className="text-xl font-semibold">{title}</Dialog.Title>
-          <Dialog.Close asChild><Button variant="ghost" type="button">Close</Button></Dialog.Close>
-        </div>
-        {children}
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>
-}
 
 function CategoryEditor({ category, onSaved }: { category?: Doc<'categories'>; onSaved: (id: Id<'categories'>) => void }) {
   const id = useId()
@@ -97,12 +71,12 @@ export function ProductCategory({ productId, categoryId, name, size }: { product
   // Stable across remounts when the card moves between category shelves.
   const triggerId = `product-category-${productId}`
   return <div className="relative z-10 min-w-0">
-    <CategoryDialog title={`Category & size for ${name}`} open={open} onOpenChange={setOpen} restoreFocus={() => (document.getElementById(triggerId) ?? document.getElementById('products-title'))?.focus()} trigger={<Button id={triggerId} type="button" variant="outline" aria-label={`Change category and size for ${name}`}>Category &amp; size</Button>}>
+    <FormDialog title={`Category & size for ${name}`} open={open} onOpenChange={setOpen} restoreFocus={() => (document.getElementById(triggerId) ?? document.getElementById('products-title'))?.focus()} trigger={<Button id={triggerId} type="button" variant="outline" aria-label={`Change category and size for ${name}`}>Category &amp; size</Button>}>
       {open && <ProductCategoryEditor productId={productId} categoryId={categoryId} size={size} onSaved={() => {
         setStatus('Category and size updated.')
         setOpen(false)
       }} />}
-    </CategoryDialog>
+    </FormDialog>
     <p role="status" className="mt-1 text-sm">{!open && status}</p>
   </div>
 }
@@ -145,10 +119,10 @@ function ManagedCategory({ category, count, onStatus }: { category: Doc<'categor
   return <li className="border-b py-4">
     <p className="break-words font-medium">{category.name} <span className="text-muted-foreground">· {count} products</span></p>
     <div className="mt-2 flex flex-wrap gap-2">
-      <CategoryDialog title={`Rename ${category.name}`} open={rename} onOpenChange={setRename} trigger={<Button type="button" variant="outline" aria-label={`Rename ${category.name}`}>Rename</Button>}>
+      <FormDialog title={`Rename ${category.name}`} open={rename} onOpenChange={setRename} trigger={<Button type="button" variant="outline" aria-label={`Rename ${category.name}`}>Rename</Button>}>
         {rename && <CategoryEditor category={category} onSaved={() => { setRename(false); onStatus('Category renamed.') }} />}
-      </CategoryDialog>
-      <CategoryDialog title={`Delete ${category.name}?`} open={confirm} onOpenChange={setConfirm} trigger={<Button type="button" variant="ghost" aria-label={`Delete ${category.name}`}>Delete</Button>}>
+      </FormDialog>
+      <FormDialog title={`Delete ${category.name}?`} open={confirm} onOpenChange={setConfirm} trigger={<Button type="button" variant="ghost" aria-label={`Delete ${category.name}`}>Delete</Button>}>
         <p>{count} products will move to Uncategorized. Saved sizes will be cleared. Your products and their price history will stay on your wishlist.</p>
         <div className="mt-4 flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={() => setConfirm(false)}>Keep category</Button>
           <Button type="button" variant="destructive" disabled={busy} onClick={async () => {
@@ -158,7 +132,7 @@ function ManagedCategory({ category, count, onStatus }: { category: Doc<'categor
             catch (error) { setError(errorMessage(error)) } finally { setBusy(false) }
           }}>{busy ? 'Deleting…' : 'Delete category'}</Button></div>
         <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>
-      </CategoryDialog>
+      </FormDialog>
     </div>
   </li>
 }
@@ -181,12 +155,12 @@ export function ManageCategories({ counts }: { counts: Map<string, number> }) {
         <DropdownMenu.Item className="flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none focus:bg-accent focus:text-accent-foreground" onSelect={() => setOpen(true)}>Manage categories</DropdownMenu.Item>
       </DropdownMenu.Content></DropdownMenu.Portal>
     </DropdownMenu.Root>
-    <CategoryDialog title="Manage categories" open={open} onOpenChange={setOpen} restoreFocus={() => triggerRef.current?.focus()}>
+    <FormDialog title="Manage categories" open={open} onOpenChange={setOpen} restoreFocus={() => triggerRef.current?.focus()}>
     {query.isPending && <p role="status">Loading categories…</p>}
     {query.isError && <div role="alert"><p>Could not load categories.</p><Button onClick={() => void query.refetch()}>Retry</Button></div>}
-    <CategoryDialog title="Create category" open={creating} onOpenChange={setCreating} trigger={<Button ref={createRef} type="button">Create category</Button>}>
+    <FormDialog title="Create category" open={creating} onOpenChange={setCreating} trigger={<Button ref={createRef} type="button">Create category</Button>}>
       {creating && <CategoryEditor onSaved={() => { setCreating(false); setStatus('Category created.') }} />}
-    </CategoryDialog>
+    </FormDialog>
     <p role="status" className="mt-3 text-sm">{status}</p>
     <ul>{categories.map((category) => <ManagedCategory key={category._id} category={category} count={counts.get(category._id) ?? 0} onStatus={(message) => {
       setStatus(message)
@@ -197,6 +171,6 @@ export function ManageCategories({ counts }: { counts: Map<string, number> }) {
         setBusy(true)
         try { await save({ name }); setStatus(`Added ${name}.`) } catch (error) { setStatus(errorMessage(error)) } finally { setBusy(false) }
       }}>Add {name}</Button>)}</div></>}
-    </CategoryDialog>
+    </FormDialog>
   </>
 }

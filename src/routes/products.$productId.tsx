@@ -11,6 +11,7 @@ import type { Id } from '../../convex/_generated/dataModel'
 import { OffersList } from '@/components/offers-list'
 import { PriceHistory } from '@/components/price-history'
 import { RemoveProductButton } from '@/components/remove-product-button'
+import { RenameProductButton } from '@/components/rename-product-button'
 import { Button } from '@/components/ui/button'
 import { formatMoney } from '@/lib/money'
 import { isAtLowest } from '@/lib/price-change'
@@ -85,6 +86,7 @@ function ProductPage() {
           {lowest && <PriceCard product={product} />}
 
           <div className="mt-4">
+            <RenameProductButton productId={product._id} name={product.name} />
             <ProductCategory productId={product._id} categoryId={product.categoryId} name={product.name} size={product.size} />
             <RemoveProductButton productId={product._id} name={product.name} onRemoved={() => void navigate({ to: '/' })} />
           </div>
