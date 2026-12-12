@@ -4,7 +4,9 @@ import {
   countryFromUrl,
   normalizeUrl,
   parseDecimal,
+  readIconUrl,
   readProductPage,
+  readSiteName,
   suggestNameFromUrl,
 } from './pageReader'
 
@@ -89,4 +91,21 @@ describe('urls', () => {
     ['https://www.amazon.co.uk/dp/1', 'GB'],
     ['https://www.galaxus.com/p/1', undefined],
   ])('country of %s is %s', (url, country) => expect(countryFromUrl(url)).toBe(country))
+})
+
+describe('readIconUrl', () => {
+  it('prefers apple-touch-icon, resolves relative links and keeps only https', () => {
+    const html = '<link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/img/touch.png">'
+    expect(readIconUrl(html, 'https://www.bike24.com/de')).toBe('https://www.bike24.com/img/touch.png')
+    expect(readIconUrl('<link rel="icon" href="/f.svg">', 'https://x-kom.pl/')).toBe('https://x-kom.pl/f.svg')
+    expect(readIconUrl('<link rel="icon" href="http://cdn.example.com/f.ico">', 'https://a.pl/')).toBeUndefined()
+  })
+})
+
+describe('readSiteName', () => {
+  it('prefers og:site_name over the page title', () => {
+    expect(readSiteName('<title>Rowery i części | Bike24</title><meta property="og:site_name" content="Bike24">')).toBe('Bike24')
+    expect(readSiteName('<title> Rose Bikes &amp; more </title>')).toBe('Rose Bikes & more')
+    expect(readSiteName('<p>no title</p>')).toBeUndefined()
+  })
 })
