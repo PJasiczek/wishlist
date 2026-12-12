@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyListView, countByFilter, parseListSearch } from './list-view'
+import { applyListView, countByFilter, parseListSearch, totalPlnByCategory } from './list-view'
 
 const bike = { name: 'bike', _creationTime: 1, firstPln: 600000, lowestPln: 540000, lowestEverPln: 540000 } // −10%, lowest
 const shoes = { name: 'shoes', _creationTime: 2, firstPln: 60000, lowestPln: 66000, lowestEverPln: 60000 } // +10%
@@ -55,5 +55,17 @@ describe('category and price filters', () => {
   })
   it('keeps existing products available under Uncategorized', () => {
     expect(names(applyListView([...all, kettle], { category: 'uncategorized' }))).toEqual(['kettle'])
+  })
+})
+
+describe('totalPlnByCategory', () => {
+  it('sums current lowest prices per category and for the whole list, skipping unpriced', () => {
+    const totals = totalPlnByCategory([
+      { ...bike, categoryId: 'bikes' },
+      { ...kettle, categoryId: 'bikes' },
+      shoes,
+      { _creationTime: 4, categoryId: 'bikes' },
+    ])
+    expect(Object.fromEntries(totals)).toEqual({ all: 674000, bikes: 608000, uncategorized: 66000 })
   })
 })
