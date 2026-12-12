@@ -16,14 +16,19 @@ import type * as lib_pageReader from "../lib/pageReader.js";
 import type * as lib_perfumeReader from "../lib/perfumeReader.js";
 import type * as lib_perfumes from "../lib/perfumes.js";
 import type * as lib_productImages from "../lib/productImages.js";
+import type * as lib_productName from "../lib/productName.js";
 import type * as lib_robots from "../lib/robots.js";
+import type * as lib_shopLinks from "../lib/shopLinks.js";
 import type * as lib_shopPage from "../lib/shopPage.js";
+import type * as lib_shops from "../lib/shops.js";
 import type * as lib_sizes from "../lib/sizes.js";
 import type * as offers from "../offers.js";
 import type * as pages from "../pages.js";
 import type * as prices from "../prices.js";
 import type * as products from "../products.js";
 import type * as rates from "../rates.js";
+import type * as shopLinks from "../shopLinks.js";
+import type * as shops from "../shops.js";
 import type * as validators from "../validators.js";
 
 import type {
@@ -41,14 +46,19 @@ declare const fullApi: ApiFromModules<{
   "lib/perfumeReader": typeof lib_perfumeReader;
   "lib/perfumes": typeof lib_perfumes;
   "lib/productImages": typeof lib_productImages;
+  "lib/productName": typeof lib_productName;
   "lib/robots": typeof lib_robots;
+  "lib/shopLinks": typeof lib_shopLinks;
   "lib/shopPage": typeof lib_shopPage;
+  "lib/shops": typeof lib_shops;
   "lib/sizes": typeof lib_sizes;
   offers: typeof offers;
   pages: typeof pages;
   prices: typeof prices;
   products: typeof products;
   rates: typeof rates;
+  shopLinks: typeof shopLinks;
+  shops: typeof shops;
   validators: typeof validators;
 }>;
 

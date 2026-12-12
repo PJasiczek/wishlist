@@ -123,6 +123,20 @@ Show the lowest price in PLN when available and the original foreign price as
 supporting information. Missing prices display “No price yet”; manual prices
 carry “Price entered by you”. Multiple-shop products state “Lowest of N shops”.
 
+### Shops
+
+The Shops tab (`/shops`) uses a category rail, variant B in
+[the saved shops mocks](docs/design/2026-12-06-saved-sites/saved-sites.html).
+The rail is a `nav` of links with `aria-current="page"`; the selected item adds
+a short, straight lime bar inside its left edge and bold weight, so color is not
+the only cue. Below `md` the rail becomes a labelled category select. Shop rows
+use the card surface, the shop's icon on the same warm neutral as product photos,
+and an actions menu with labelled 44 px triggers. The icon is decorative and comes
+from the shop's own domain: the icon its page declares (read after each save),
+else `/favicon.ico`, else the first letter of the name. No third-party icon
+service is called, so the list of saved shops is never sent elsewhere. Shop
+links open in a new tab, with an icon and screen-reader text saying so.
+
 ### Filters and history
 
 List filters and sorting are stored in the URL so views can be bookmarked.
