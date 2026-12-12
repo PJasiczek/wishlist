@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, GripVertical, RefreshCw, Trash2 } from 'lucide-reac
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { moveItem } from '../../convex/lib/perfumes'
+import { formatMoney } from '@/lib/money'
 import { AddPerfumeForm } from './add-perfume-form'
 import { Button } from './ui/button'
 
@@ -141,7 +142,7 @@ export function PerfumeList() {
                 <div className="min-w-0 flex-1 basis-40">
                   <p className="text-xs tracking-wider text-muted-foreground uppercase">{item.brand} · {item.volume}</p>
                   <h3 className="mt-1 text-lg font-semibold">{item.name}</h3>
-                  <p className="mt-2 text-2xl font-semibold">{item.pricePln === undefined ? 'Price unavailable' : `from ${new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'PLN' }).format(item.pricePln / 100)}`}</p>
+                  <p className="mt-2 text-2xl font-semibold">{item.pricePln === undefined ? 'Price unavailable' : `from ${formatMoney({ amount: item.pricePln, currency: 'PLN' })}`}</p>
                   <a href={item.url} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">View on PerfumeHub ↗</a>
                   <p className="text-xs text-muted-foreground">{item.priceSource === 'manual' ? 'Entered manually' : 'Read from PerfumeHub'} · {new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Warsaw' }).format(item.checkedAt)}</p>
                 </div>

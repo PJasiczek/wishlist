@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { CURRENCIES } from '@/lib/money'
+import { CURRENCIES, normalizePriceInput } from '@/lib/money'
 
 type Props = {
   price: string
@@ -13,7 +13,8 @@ type Props = {
 }
 
 // Price and currency inputs for prices typed in by hand. The parent owns the values and
-// parses them with parseMoneyInput when the form is submitted.
+// parses them with parseMoneyInput when the form is submitted. A pasted price, or one
+// typed with a dot, is rewritten with a decimal comma ("5,999.00" → "5999,00").
 export function PriceFields({ price, currency, onPriceChange, onCurrencyChange, errorId }: Props) {
   const id = useId()
   return (
@@ -28,6 +29,11 @@ export function PriceFields({ price, currency, onPriceChange, onCurrencyChange, 
           autoComplete="off"
           value={price}
           onChange={(e) => onPriceChange(e.target.value)}
+          onPaste={(e) => {
+            e.preventDefault()
+            onPriceChange(normalizePriceInput(e.clipboardData.getData('text')))
+          }}
+          onBlur={(e) => onPriceChange(normalizePriceInput(e.target.value))}
           aria-invalid={errorId ? true : undefined}
           aria-describedby={errorId}
           className="h-11 tabular-nums"

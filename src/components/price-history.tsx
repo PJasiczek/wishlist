@@ -157,7 +157,7 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
           <g key={t}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-border" />
             <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" className="fill-muted-foreground tabular-nums text-[11px]">
-              {Math.round(t / 100).toLocaleString('en-GB')}
+              {Math.round(t / 100).toLocaleString('pl-PL')}
             </text>
           </g>
         ))}
