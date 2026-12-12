@@ -22,7 +22,7 @@ export const Route = createFileRoute('/')({
 function Home() {
   const search = Route.useSearch()
   return <div className="flex">
-    <AppSidebar view={search.view} />
+    <AppSidebar section={search.view === 'perfumes' ? 'perfumes' : 'all'} />
     <main id="main-content" tabIndex={-1} className="mx-auto min-w-0 max-w-[1440px] flex-1 px-4 pt-10 pb-16 sm:px-8 lg:px-12 lg:pt-14">
       {search.view === 'perfumes' ? <PerfumeList /> : <Wishlist />}
     </main>

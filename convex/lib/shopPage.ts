@@ -1,5 +1,5 @@
 import { ConvexError } from 'convex/values'
-import { readProductPage, suggestNameFromUrl, type PageReading } from './pageReader'
+import { readIconUrl, readProductPage, readSiteName, suggestNameFromUrl, type PageReading } from './pageReader'
 import { USER_AGENT, isAllowedByRobots } from './robots'
 
 const TIMEOUT_MS = 15_000
@@ -18,6 +18,19 @@ export async function readShopPage(url: string): Promise<PageReading> {
   } catch {
     // Timeouts, DNS errors and TLS failures all mean the same thing to the user.
     return blocked
+  }
+}
+
+/** Reads a shop's name and icon from its page (respecting robots.txt); empty when it can't. */
+export async function readShopHome(url: string): Promise<{ name?: string; iconUrl?: string }> {
+  try {
+    const { origin, pathname, search } = new URL(url)
+    const robots = await fetchText(`${origin}/robots.txt`)
+    if (robots.ok && !isAllowedByRobots(robots.body, pathname + search)) return {}
+    const page = await fetchText(url)
+    return page.ok ? { name: readSiteName(page.body), iconUrl: readIconUrl(page.body, url) } : {}
+  } catch {
+    return {}
   }
 }
 

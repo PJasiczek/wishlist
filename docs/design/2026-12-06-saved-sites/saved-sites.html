@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saved sites: layout variants</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#f3f5f7;font:16px/1.5 "Geist Variable",ui-sans-serif,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+.frame-label{font-size:22px;font-weight:650;margin:48px 0 4px}
+.frame-note{color:#b3bac5;margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+:focus-visible{outline:2px solid #c5ff63;outline-offset:2px}
+
+/* App shell approximating the shipped theme */
+.app{border:1px solid #2c323a;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 48% 0%,#1a202329,transparent 55%),#090c0e}
+.hdr{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #2c323a}
+.logo{width:36px;height:36px;border-radius:12px;background:#c5ff63;color:#0b0e11;display:grid;place-items:center;font-weight:800}
+.shell{display:flex;min-height:520px}
+.side{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:24px;border-right:1px solid #2c323a}
+.side span{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#b3bac5}
+.side span[aria-current]{background:#1d2026;color:#c5ff63;box-shadow:inset 0 0 0 1px #454d58}
+.side svg{width:22px;height:22px}
+.main{flex:1;min-width:0;padding:24px}
+.title-row{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.title-row h2{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.02em}
+.title-row p{margin:4px 0 0;color:#b3bac5;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary{background:#c5ff63;color:#0b0e11}
+.btn-outline{background:#191d23;color:#f3f5f7;border-color:#454d58}
+.icon-btn{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;background:transparent;border:1px solid transparent;color:#b3bac5;cursor:pointer;flex-shrink:0}
+.icon-btn:hover{background:#1d2026}
+.search{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid #68727f;border-radius:999px;background:#0b0e11;color:#b3bac5;font-size:14px;min-width:0;flex:1 1 220px;max-width:340px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;border:1px solid #454d58;background:#191d23;font-size:14px;font-weight:500;text-decoration:none}
+.chip small{color:#b3bac5;font-size:12px;font-variant-numeric:tabular-nums}
+.chip[aria-current]{background:#c5ff63;border-color:#c5ff63;color:#0b0e11}
+.chip[aria-current] small{color:#0b0e11;opacity:.8}
+.mono{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;font-weight:700;font-size:16px;background:#1d2026;border:1px solid #454d58;color:#f3f5f7}
+.host{color:#b3bac5;font-size:13px}
+.note{color:#b3bac5;font-size:14px;margin:2px 0 0}
+.ext{width:14px;height:14px;vertical-align:-2px;margin-left:4px;color:#b3bac5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* A: grouped list */
+.group{margin-top:28px}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #2c323a;padding-bottom:6px}
+.group-head h3{margin:0;font-size:20px;font-weight:600}
+.group-head h3 small{color:#b3bac5;font-weight:400;font-size:14px;margin-left:6px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #1d2026}
+.rows .txt{flex:1;min-width:0}
+.rows a.t{font-weight:600;text-decoration:none}
+.rows a.t:hover{text-decoration:underline}
+
+/* B: two pane */
+.panes{display:grid;grid-template-columns:240px 1fr;gap:24px}
+.cats{list-style:none;margin:0;padding:0;display:grid;gap:4px;align-content:start}
+.cats a{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-size:15px}
+.cats a small{color:#b3bac5;font-variant-numeric:tabular-nums}
+.cats a:hover{background:#1d2026}
+.cats a[aria-current]{background:#1d2026;box-shadow:inset 3px 0 0 #c5ff63;font-weight:600}
+.cats-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cats-head h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#b3bac5;font-weight:600}
+.b-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.b-list li{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid #303740;border-radius:16px;background:linear-gradient(155deg,#20262c 0%,#11161b 36%,#0d1115 100%)}
+.b-list .txt{flex:1;min-width:0}
+.b-list a.t{font-weight:600;font-size:17px;text-decoration:none}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid #454d58;color:#b3bac5;margin-left:6px}
+
+/* C: card grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:16px}
+.card{position:relative;border:1px solid #303740;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(ellipse at 18% 0%,#ffffff08,transparent 55%),linear-gradient(155deg,#20262c 0%,#11161b 36%,#0d1115 100%)}
+.card .shot{aspect-ratio:16/9;border-radius:12px;background:#16181d;border:1px solid #2c323a;display:grid;place-items:center;font-size:40px;font-weight:700;color:#68727f}
+.card a.t{font-weight:600;font-size:17px;text-decoration:none}
+.card a.t::after{content:"";position:absolute;inset:0;border-radius:20px}
+.card a.t:focus-visible{outline:none}
+.card:focus-within{outline:2px solid #c5ff63;outline-offset:2px}
+.card .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.card .icon-btn{position:relative;z-index:1}
+
+/* Shared dialogs */
+.dlg-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.dlg{background:#191d23;border:1px solid #454d58;border-radius:20px;padding:24px;max-width:460px}
+.dlg h3{margin:0 0 16px;font-size:20px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:14px;font-weight:500}
+.input{height:44px;border:1px solid #68727f;border-radius:12px;background:#0b0e11;padding:0 12px;display:flex;align-items:center;font-size:15px;color:#f3f5f7;min-width:0;overflow:hidden;white-space:nowrap}
+.input.area{height:72px;align-items:flex-start;padding-top:10px;white-space:normal;color:#b3bac5}
+.hint{font-size:13px;color:#b3bac5}
+.warn{font-size:14px;border:1px solid #454d58;border-left:3px solid #c5ff63;border-radius:8px;padding:8px 12px;margin-bottom:14px}
+.mgr{list-style:none;margin:0 0 14px;padding:0}
+.mgr li{display:flex;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid #2c323a}
+.mgr li span{flex:1}
+.mgr li small{color:#b3bac5;font-variant-numeric:tabular-nums;margin-right:8px}
+.mobile{width:340px;max-width:100%}
+.mobile .main{padding:16px}
+.mobile .title-row h2{font-size:26px}
+.select{height:44px;border:1px solid #454d58;border-radius:999px;background:#191d23;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:14px;width:100%}
+
+@media (max-width:760px){
+  .panes{grid-template-columns:1fr}
+  .side{display:none}
+  .main{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Saved sites: layout variants</h1>
+<p class="frame-note">New sidebar tab for links to interesting sites, grouped by categories you define. Three layouts (A, B, C), then the add/edit dialog and category manager shared by all of them, and the 320 px view of A. Interface copy is in English, like the app. Plan: <a href="saved-sites.en.html">saved-sites.en.html</a>.</p>
+
+<!-- Inline SVG sprites -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5.5 12 3c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+</svg>
+
+<!-- ===================== B chosen: Shops ===================== -->
+<h2 class="frame-label">Chosen: B as "Shops" (2026-12-06)</h2>
+<p class="frame-note">Variant B picked. The tab holds shops only, named "Shops". Many categories, each with many shops; one shop sits in one category. One entry per shop (deduped by host). The original A, B and C stay below for history.</p>
+<div class="app">
+  <div class="hdr"><span class="logo" aria-hidden="true">w</span><strong>Wishlist</strong></div>
+  <div class="shell">
+    <nav class="side" aria-label="Wishlist sections">
+      <span title="All"><svg><use href="#i-home"/></svg></span>
+      <span title="Fragrances"><svg><use href="#i-drop"/></svg></span>
+      <span aria-current="page" title="Shops"><svg><use href="#i-bookmark"/></svg></span>
+    </nav>
+    <div class="main">
+      <div class="title-row">
+        <div><h2>Shops</h2><p>23 shops in 5 categories</p></div>
+        <button class="btn btn-primary" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg>Add shop</button>
+      </div>
+      <div class="panes">
+        <nav aria-labelledby="s-cats">
+          <div class="cats-head"><h3 id="s-cats">Categories</h3><button class="icon-btn" type="button" aria-label="New category"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+          <ul class="cats">
+            <li><a href="#s">All shops <small>23</small></a></li>
+            <li><a href="#s" aria-current="page">Bikes <small>6</small></a></li>
+            <li><a href="#s">Electronics <small>7</small></a></li>
+            <li><a href="#s">Fashion <small>4</small></a></li>
+            <li><a href="#s">Home &amp; living <small>3</small></a></li>
+            <li><a href="#s">Outdoor <small>3</small></a></li>
+            <li><a href="#s">Uncategorized <small>0</small></a></li>
+          </ul>
+        </nav>
+        <section aria-labelledby="s-current">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
+            <h3 id="s-current" style="margin:0;font-size:22px">Bikes <small style="color:#b3bac5;font-weight:400;font-size:15px">6 shops</small></h3>
+            <div style="display:flex;gap:4px">
+              <button class="icon-btn" type="button" aria-label="Rename Bikes"><svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Delete Bikes"><svg width="18" height="18" aria-hidden="true"><use href="#i-trash"/></svg></button>
+            </div>
+          </div>
+          <div class="search" role="search" style="max-width:none;margin-bottom:14px"><svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>Search shops</div>
+          <ul class="b-list">
+            <li><span class="mono" aria-hidden="true">C</span><div class="txt"><a class="t" href="#s">Centrum Rowerowe</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><span class="sr">(opens in a new tab)</span><div class="host">centrumrowerowe.pl · PL</div><p class="note">Good prices on Shimano groupsets, fast shipping.</p></div><button class="icon-btn" type="button" aria-label="Actions for Centrum Rowerowe"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+            <li><span class="mono" aria-hidden="true">B</span><div class="txt"><a class="t" href="#s">Bike24</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">bike24.com · DE</div></div><button class="icon-btn" type="button" aria-label="Actions for Bike24"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+            <li><span class="mono" aria-hidden="true">R</span><div class="txt"><a class="t" href="#s">Rose Bikes</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">rosebikes.com · DE</div><p class="note">Own-brand frames, check outlet section.</p></div><button class="icon-btn" type="button" aria-label="Actions for Rose Bikes"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="frame-label">Chosen B: link to tracked products</h2>
+<p class="frame-note">Left: a shop row says how many of your products are tracked there; the disclosure lists them, each linking to the product page. Right: on a product page, below the offers, saved shops that don't track this product yet, so you can check them for it. Matching is by host, the same value <code>offers.shop</code> already stores.</p>
+<div class="dlg-row">
+  <div class="app" style="padding:16px">
+    <ul class="b-list">
+      <li><span class="mono" aria-hidden="true">C</span><div class="txt"><a class="t" href="#s">Centrum Rowerowe</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">centrumrowerowe.pl · PL</div><p class="note">Good prices on Shimano groupsets, fast shipping.</p>
+        <details open style="margin-top:8px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:500">3 tracked products</summary>
+          <ul style="margin:0;padding-left:18px;font-size:14px">
+            <li style="padding:4px 0"><a href="#s">Shimano 105 R7100 groupset</a> <span class="host">· 4 249 zł, lowest here</span></li>
+            <li style="padding:4px 0"><a href="#s">Garmin Edge 840</a> <span class="host">· 1 899 zł</span></li>
+            <li style="padding:4px 0"><a href="#s">Continental GP5000 28 mm</a> <span class="host">· 229 zł</span></li>
+          </ul>
+        </details>
+      </div><button class="icon-btn" type="button" aria-label="Actions for Centrum Rowerowe"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+      <li><span class="mono" aria-hidden="true">R</span><div class="txt"><a class="t" href="#s">Rose Bikes</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">rosebikes.com · DE · no tracked products</div></div><button class="icon-btn" type="button" aria-label="Actions for Rose Bikes"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+    </ul>
+  </div>
+  <div class="app" style="padding:20px">
+    <p class="host" style="margin:0 0 4px">Product page · Garmin Edge 840</p>
+    <h3 style="margin:0 0 10px;font-size:20px">Offers</h3>
+    <ul class="rows" style="margin-bottom:20px">
+      <li><div class="txt"><strong>centrumrowerowe.pl</strong> <span class="tag">In Shops · Bikes</span></div><span style="font-variant-numeric:tabular-nums;font-weight:600">1 899 zł</span></li>
+      <li><div class="txt"><strong>x-kom.pl</strong></div><button class="btn btn-outline" type="button" style="height:44px;padding:0 14px">Save to Shops<span class="sr"> x-kom.pl</span></button><span style="font-variant-numeric:tabular-nums;font-weight:600">1 949 zł</span></li>
+    </ul>
+    <section aria-labelledby="other-shops">
+      <h3 id="other-shops" style="margin:0 0 4px;font-size:17px">Check your other shops</h3>
+      <p class="note" style="margin:0 0 8px">Saved shops that don't track this product yet. Found it there? Paste the link in "Add another shop".</p>
+      <ul class="rows">
+        <li><span class="mono" aria-hidden="true">B</span><div class="txt"><a class="t" href="#s">Bike24</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">bike24.com · Bikes</div></div></li>
+        <li><span class="mono" aria-hidden="true">R</span><div class="txt"><a class="t" href="#s">Rose Bikes</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">rosebikes.com · Bikes</div></div></li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<h2 class="frame-label">Chosen B: add shop and 320 px</h2>
+<p class="frame-note">Under 760 px the rail turns into a category select above the list. The add dialog reads the shop name from the page title.</p>
+<div class="dlg-row">
+  <div class="app mobile">
+    <div class="hdr"><span class="logo" aria-hidden="true">w</span><strong>Wishlist</strong></div>
+    <div class="main">
+      <div class="title-row"><div><h2>Shops</h2><p>23 shops</p></div><button class="btn btn-primary" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg>Add</button></div>
+      <div class="field"><label>Category</label><div class="select">Bikes · 6 <span aria-hidden="true">▾</span></div></div>
+      <ul class="b-list">
+        <li><span class="mono" aria-hidden="true">C</span><div class="txt"><a class="t" href="#s">Centrum Rowerowe</a><div class="host">centrumrowerowe.pl · PL</div></div><button class="icon-btn" type="button" aria-label="Actions for Centrum Rowerowe"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+        <li><span class="mono" aria-hidden="true">B</span><div class="txt"><a class="t" href="#s">Bike24</a><div class="host">bike24.com · DE</div></div><button class="icon-btn" type="button" aria-label="Actions for Bike24"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+      </ul>
+    </div>
+  </div>
+  <div class="dlg" role="dialog" aria-labelledby="s-d1">
+    <h3 id="s-d1">Add shop</h3>
+    <div class="field"><label>Shop link</label><div class="input">https://www.bike24.com/</div></div>
+    <div class="field"><label>Name</label><div class="input">Bike24</div><span class="hint">Read from the page. Change it if you like.</span></div>
+    <div class="field"><label>Category</label><div class="select">Bikes <span aria-hidden="true">▾</span></div></div>
+    <div class="field"><label>Note (optional)</label><div class="input area">Why you keep this shop</div></div>
+    <button class="btn btn-primary" type="button" style="width:100%;justify-content:center">Save shop</button>
+  </div>
+</div>
+
+<!-- ===================== A ===================== -->
+<h2 class="frame-label">A. Grouped list</h2>
+<p class="frame-note">One page, every category as an <code>h3</code> section with compact rows. Chips jump-filter to one category. Densest; best when the list stays under ~150 sites.</p>
+<div class="app">
+  <div class="hdr"><span class="logo" aria-hidden="true">w</span><strong>Wishlist</strong></div>
+  <div class="shell">
+    <nav class="side" aria-label="Wishlist sections">
+      <span title="All"><svg><use href="#i-home"/></svg></span>
+      <span title="Fragrances"><svg><use href="#i-drop"/></svg></span>
+      <span aria-current="page" title="Sites"><svg><use href="#i-bookmark"/></svg></span>
+    </nav>
+    <div class="main">
+      <div class="title-row">
+        <div><h2>Sites</h2><p>14 saved sites in 4 categories</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-gear"/></svg>Categories</button>
+          <button class="btn btn-primary" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg>Add site</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <nav aria-label="Filter sites by category" style="display:flex;flex-wrap:wrap;gap:8px">
+          <a class="chip" href="#a" aria-current="true">All <small>14</small></a>
+          <a class="chip" href="#a">Design <small>5</small></a>
+          <a class="chip" href="#a">Accessibility <small>4</small></a>
+          <a class="chip" href="#a">Dev tools <small>3</small></a>
+          <a class="chip" href="#a">Fonts <small>2</small></a>
+          <a class="chip" href="#a">Uncategorized <small>0</small></a>
+        </nav>
+        <div class="search" role="search"><svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>Search sites</div>
+      </div>
+
+      <section class="group" aria-labelledby="a-design">
+        <div class="group-head"><h3 id="a-design">Design <small>5</small></h3></div>
+        <ul class="rows">
+          <li><span class="mono" aria-hidden="true">R</span><div class="txt"><a class="t" href="#a">Refactoring UI</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><span class="sr">(opens in a new tab)</span><div class="host">refactoringui.com · Tactics for designers who code</div></div><button class="icon-btn" type="button" aria-label="Actions for Refactoring UI"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+          <li><span class="mono" aria-hidden="true">E</span><div class="txt"><a class="t" href="#a">Every Layout</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">every-layout.dev</div></div><button class="icon-btn" type="button" aria-label="Actions for Every Layout"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+          <li><span class="mono" aria-hidden="true">M</span><div class="txt"><a class="t" href="#a">Mobbin</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">mobbin.com · Real app screens for reference</div></div><button class="icon-btn" type="button" aria-label="Actions for Mobbin"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+        </ul>
+      </section>
+      <section class="group" aria-labelledby="a-a11y">
+        <div class="group-head"><h3 id="a-a11y">Accessibility <small>4</small></h3></div>
+        <ul class="rows">
+          <li><span class="mono" aria-hidden="true">I</span><div class="txt"><a class="t" href="#a">Inclusive Components</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">inclusive-components.design · Patterns, explained</div></div><button class="icon-btn" type="button" aria-label="Actions for Inclusive Components"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+          <li><span class="mono" aria-hidden="true">A</span><div class="txt"><a class="t" href="#a">ARIA Authoring Practices Guide</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">w3.org</div></div><button class="icon-btn" type="button" aria-label="Actions for ARIA Authoring Practices Guide"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== B ===================== -->
+<h2 class="frame-label">B. Category rail + list</h2>
+<p class="frame-note">Categories live in a left rail (links with <code>aria-current</code>, URL-driven), one category shown at a time. Managing categories happens in the rail. Under 760 px the rail becomes a select above the list.</p>
+<div class="app">
+  <div class="hdr"><span class="logo" aria-hidden="true">w</span><strong>Wishlist</strong></div>
+  <div class="shell">
+    <nav class="side" aria-label="Wishlist sections">
+      <span title="All"><svg><use href="#i-home"/></svg></span>
+      <span title="Fragrances"><svg><use href="#i-drop"/></svg></span>
+      <span aria-current="page" title="Sites"><svg><use href="#i-bookmark"/></svg></span>
+    </nav>
+    <div class="main">
+      <div class="title-row">
+        <div><h2>Sites</h2></div>
+        <button class="btn btn-primary" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg>Add site</button>
+      </div>
+      <div class="panes">
+        <nav aria-labelledby="b-cats">
+          <div class="cats-head"><h3 id="b-cats">Categories</h3><button class="icon-btn" type="button" aria-label="New category"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+          <ul class="cats">
+            <li><a href="#b">All sites <small>14</small></a></li>
+            <li><a href="#b" aria-current="page">Accessibility <small>4</small></a></li>
+            <li><a href="#b">Design <small>5</small></a></li>
+            <li><a href="#b">Dev tools <small>3</small></a></li>
+            <li><a href="#b">Fonts <small>2</small></a></li>
+            <li><a href="#b">Uncategorized <small>0</small></a></li>
+          </ul>
+        </nav>
+        <section aria-labelledby="b-current">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
+            <h3 id="b-current" style="margin:0;font-size:22px">Accessibility</h3>
+            <div style="display:flex;gap:4px">
+              <button class="icon-btn" type="button" aria-label="Rename Accessibility"><svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+              <button class="icon-btn" type="button" aria-label="Delete Accessibility"><svg width="18" height="18" aria-hidden="true"><use href="#i-trash"/></svg></button>
+            </div>
+          </div>
+          <ul class="b-list">
+            <li><span class="mono" aria-hidden="true">I</span><div class="txt"><a class="t" href="#b">Inclusive Components</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">inclusive-components.design</div><p class="note">Heydon's patterns, each one with the reasoning behind the markup.</p></div><button class="icon-btn" type="button" aria-label="Actions for Inclusive Components"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+            <li><span class="mono" aria-hidden="true">A</span><div class="txt"><a class="t" href="#b">ARIA Authoring Practices Guide</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">w3.org</div></div><button class="icon-btn" type="button" aria-label="Actions for ARIA Authoring Practices Guide"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+            <li><span class="mono" aria-hidden="true">W</span><div class="txt"><a class="t" href="#b">WebAIM Contrast Checker</a><svg class="ext" aria-hidden="true"><use href="#i-ext"/></svg><div class="host">webaim.org</div><p class="note">Quick check before picking tokens.</p></div><button class="icon-btn" type="button" aria-label="Actions for WebAIM Contrast Checker"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== C ===================== -->
+<h2 class="frame-label">C. Card gallery</h2>
+<p class="frame-note">Same card language as products: monogram tile in place of a photo, category tag on each card, chips + search on top. Most visual; lowest density. Whole card is one link (stretched), actions button sits above it.</p>
+<div class="app">
+  <div class="hdr"><span class="logo" aria-hidden="true">w</span><strong>Wishlist</strong></div>
+  <div class="shell">
+    <nav class="side" aria-label="Wishlist sections">
+      <span title="All"><svg><use href="#i-home"/></svg></span>
+      <span title="Fragrances"><svg><use href="#i-drop"/></svg></span>
+      <span aria-current="page" title="Sites"><svg><use href="#i-bookmark"/></svg></span>
+    </nav>
+    <div class="main">
+      <div class="title-row">
+        <div><h2>Sites</h2><p>Places on the web worth coming back to</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-gear"/></svg>Categories</button>
+          <button class="btn btn-primary" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg>Add site</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <nav aria-label="Filter sites by category" style="display:flex;flex-wrap:wrap;gap:8px">
+          <a class="chip" href="#c">All <small>14</small></a>
+          <a class="chip" href="#c" aria-current="true">Design <small>5</small></a>
+          <a class="chip" href="#c">Accessibility <small>4</small></a>
+          <a class="chip" href="#c">Dev tools <small>3</small></a>
+          <a class="chip" href="#c">Fonts <small>2</small></a>
+        </nav>
+        <div class="search" role="search"><svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>Search sites</div>
+      </div>
+      <ul class="grid" style="list-style:none;margin:0;padding:0">
+        <li class="card"><div class="shot" aria-hidden="true">R</div><h3 style="margin:0;font-size:17px"><a class="t" href="#c">Refactoring UI<span class="sr"> (opens in a new tab)</span></a></h3><p class="note" style="margin:0">Tactics for designers who code.</p><div class="meta"><span class="host">refactoringui.com</span><button class="icon-btn" type="button" aria-label="Actions for Refactoring UI"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></div></li>
+        <li class="card"><div class="shot" aria-hidden="true">E</div><h3 style="margin:0;font-size:17px"><a class="t" href="#c">Every Layout</a></h3><p class="note" style="margin:0">Layout primitives without media queries.</p><div class="meta"><span class="host">every-layout.dev</span><button class="icon-btn" type="button" aria-label="Actions for Every Layout"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></div></li>
+        <li class="card"><div class="shot" aria-hidden="true">M</div><h3 style="margin:0;font-size:17px"><a class="t" href="#c">Mobbin</a></h3><p class="note" style="margin:0">Real app screens for reference.</p><div class="meta"><span class="host">mobbin.com</span><button class="icon-btn" type="button" aria-label="Actions for Mobbin"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></div></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Shared ===================== -->
+<h2 class="frame-label">Shared: add site, duplicate, category manager</h2>
+<p class="frame-note">Same dialogs for every variant, built on the existing <code>FormDialog</code>. Title is read from the page after the URL is pasted and stays editable; if reading fails the field is just empty.</p>
+<div class="dlg-row">
+  <div class="dlg" role="dialog" aria-labelledby="d1">
+    <h3 id="d1">Add site</h3>
+    <div class="field"><label>Link</label><div class="input">https://every-layout.dev</div></div>
+    <div class="field"><label>Name</label><div class="input">Every Layout</div><span class="hint">Read from the page. Change it if you like.</span></div>
+    <div class="field"><label>Category</label><div class="select" style="border-radius:999px">Design <span aria-hidden="true">▾</span></div></div>
+    <div class="field"><label>Note (optional)</label><div class="input area">Why it's worth keeping</div></div>
+    <button class="btn btn-primary" type="button" style="width:100%;justify-content:center">Save site</button>
+  </div>
+  <div class="dlg" role="dialog" aria-labelledby="d2">
+    <h3 id="d2">Add site</h3>
+    <div class="field"><label>Link</label><div class="input" style="border-color:#c5ff63">https://www.mobbin.com/</div></div>
+    <p class="warn" role="status">You already saved this site in <strong>Design</strong>. <a href="#d2">Show it</a></p>
+    <div class="field"><label>Name</label><div class="input" style="color:#b3bac5">Mobbin</div></div>
+    <button class="btn btn-outline" type="button" style="width:100%;justify-content:center">Close</button>
+  </div>
+  <div class="dlg" role="dialog" aria-labelledby="d3">
+    <h3 id="d3">Site categories</h3>
+    <ul class="mgr">
+      <li><span>Accessibility</span><small>4</small><button class="icon-btn" type="button" aria-label="Rename Accessibility"><svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="icon-btn" type="button" aria-label="Delete Accessibility"><svg width="18" height="18" aria-hidden="true"><use href="#i-trash"/></svg></button></li>
+      <li><span>Design</span><small>5</small><button class="icon-btn" type="button" aria-label="Rename Design"><svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="icon-btn" type="button" aria-label="Delete Design"><svg width="18" height="18" aria-hidden="true"><use href="#i-trash"/></svg></button></li>
+      <li><span>Dev tools</span><small>3</small><button class="icon-btn" type="button" aria-label="Rename Dev tools"><svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="icon-btn" type="button" aria-label="Delete Dev tools"><svg width="18" height="18" aria-hidden="true"><use href="#i-trash"/></svg></button></li>
+    </ul>
+    <div class="field"><label>New category</label><div style="display:flex;gap:8px"><div class="input" style="flex:1;color:#b3bac5">e.g. Inspiration</div><button class="btn btn-primary" type="button">Add</button></div></div>
+    <p class="hint">Deleting a category keeps its sites. They move to Uncategorized.</p>
+  </div>
+</div>
+
+<!-- ===================== Mobile ===================== -->
+<h2 class="frame-label">A at 320 px</h2>
+<p class="frame-note">Sidebar collapses as it does today; chips wrap, rows keep the 44 px actions button. B uses the same width with its rail replaced by a category select.</p>
+<div class="app mobile">
+  <div class="hdr"><span class="logo" aria-hidden="true">w</span><strong>Wishlist</strong></div>
+  <div class="main">
+    <div class="title-row"><div><h2>Sites</h2><p>14 saved sites</p></div><button class="btn btn-primary" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg>Add</button></div>
+    <div class="toolbar"><div class="select">Category: All · 14 <span aria-hidden="true">▾</span></div><div class="search" style="max-width:none">Search sites</div></div>
+    <section class="group" aria-labelledby="m-design" style="margin-top:8px">
+      <div class="group-head"><h3 id="m-design">Design <small>5</small></h3></div>
+      <ul class="rows">
+        <li><span class="mono" aria-hidden="true">R</span><div class="txt"><a class="t" href="#m">Refactoring UI</a><div class="host">refactoringui.com</div></div><button class="icon-btn" type="button" aria-label="Actions for Refactoring UI"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+        <li><span class="mono" aria-hidden="true">E</span><div class="txt"><a class="t" href="#m">Every Layout</a><div class="host">every-layout.dev</div></div><button class="icon-btn" type="button" aria-label="Actions for Every Layout"><svg width="20" height="20" aria-hidden="true"><use href="#i-more"/></svg></button></li>
+      </ul>
+    </section>
+  </div>
+</div>
+</div>
+</body>
+</html>

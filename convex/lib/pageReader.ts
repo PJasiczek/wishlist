@@ -62,6 +62,23 @@ export function readProductPage(html: string, pageUrl: string): PageReading {
   })
 }
 
+/** A shop's own name from its home page: og:site_name, else <title>. */
+export function readSiteName(html: string): string | undefined {
+  return readMeta(html, 'og:site_name') ?? readTitle(html)
+}
+
+/** The page's own icon as an absolute https URL: apple-touch-icon (larger), else rel="icon". */
+export function readIconUrl(html: string, pageUrl: string): string | undefined {
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((match) => match[0])
+  const href = (rel: RegExp) => {
+    const tag = links.find((link) => rel.test(link.match(/\brel=["']([^"']+)["']/i)?.[1] ?? ''))
+    const value = tag?.match(/\bhref=["']([^"']+)["']/i)?.[1]
+    return value && absoluteUrl(decodeEntities(value), pageUrl)
+  }
+  const icon = href(/(^|\s)apple-touch-icon(-precomposed)?(\s|$)/i) ?? href(/(^|\s)icon(\s|$)/i)
+  return icon?.startsWith('https:') ? icon : undefined
+}
+
 /** "rower-gravel-orbea-terra-h45-1x-pd48587" → "Rower gravel orbea terra h45 1x" */
 export function suggestNameFromUrl(pageUrl: string): string {
   const url = new URL(pageUrl)

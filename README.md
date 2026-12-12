@@ -33,6 +33,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 - **Filter and sort.** Show all products, only those whose price dropped, or those at their lowest price. Sort by date added, biggest drop or price within each category shelf. Category, price filter and sort live in the URL, so a filtered view can be bookmarked.
 - **Your own product photos.** Replace a shop photo with a JPG, PNG or WebP upload up to 5 MB, or a direct HTTPS image link. Preview the replacement before saving and restore the shop photo later.
 - **Fragrance ranking.** Open Fragrances in the sidebar and paste a PerfumeHub link. Confirm the name, brand, volume and price, with manual entry when reading fails. Rank your next purchases by dragging or using arrow buttons, refresh prices on demand, and undo a removal. This separate list has no daily price checks or price history.
+- **Shops.** Open Shops in the sidebar (`/shops`) to keep links to shops you like, sorted into your own categories in a side rail. Paste a link and the shop's name and icon are read from its page. Add an optional note, edit, move or delete a shop. Each shop is saved once per domain. A shop lists the wishlist products you track there. On a product page, offers from saved shops are tagged, other offers have a Save to Shops button, and "Check your other shops" lists saved shops that don't track the product yet.
 
 <table>
   <tr>
@@ -138,15 +139,17 @@ pnpm dev
 
 ```
 convex/
-  schema.ts          products, categories, offers, priceChecks, rates, perfumes
+  schema.ts          products, categories, offers, priceChecks, rates, perfumes, shops, shopCategories
   products.ts        products, categories, sizes, photos and fragrance ranking
   offers.ts          add a shop, update a manual price, remove a shop
+  shops.ts           saved shops and their categories (Shops tab)
+  shopLinks.ts       saved shops matched with tracked offers by domain
   prices.ts          price checks and the daily run
   rates.ts           NBP exchange rates
   crons.ts           daily check at 04:00 UTC
   lib/               page reader, robots.txt, currency, categories, sizes, photos (with tests)
 src/
-  routes/            home list and the product page
+  routes/            home list, the product page and Shops
   components/        cards, forms, categories, photos, fragrance ranking, price charts
   lib/               money formatting, list filters, chart math (with tests)
 docs/

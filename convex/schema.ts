@@ -51,7 +51,25 @@ export default defineSchema({
     checkedAt: v.number(),
   })
     .index('by_product', ['productId'])
-    .index('by_url', ['url']),
+    .index('by_url', ['url'])
+    .index('by_shop', ['shop']),
+
+  // Shops saved in the Shops tab. `host` matches offers.shop, which links them to tracked products.
+  shopCategories: defineTable({
+    name: v.string(),
+    normalizedName: v.string(),
+  }).index('by_name', ['normalizedName']),
+  shops: defineTable({
+    url: v.string(),
+    host: v.string(), // shopFromUrl(url): one entry per shop
+    country: v.optional(v.string()),
+    name: v.string(),
+    note: v.optional(v.string()),
+    iconUrl: v.optional(v.string()), // declared by the shop's page; read after each save
+    categoryId: v.optional(v.id('shopCategories')),
+  })
+    .index('by_host', ['host'])
+    .index('by_category', ['categoryId']),
 
   // One row per product per check: a point on the price history chart.
   priceChecks: defineTable({

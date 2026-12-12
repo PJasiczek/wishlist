@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan: Shops tab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:16px/1.6 ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:21px;margin:36px 0 8px;padding-top:12px;border-top:1px solid #333}
+h3{font-size:17px;margin:20px 0 6px}
+p,ul,ol{margin:0 0 12px}
+li{margin:4px 0}
+a{color:#c5ff63}
+a:focus-visible{outline:2px solid #c5ff63;outline-offset:2px}
+code{font-size:14px;background:#1a1a1a;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#111;border:1px solid #333;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 12px}
+th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid #333}
+th{color:#ccc;font-weight:600}
+.lang{margin:0 0 16px}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<p class="lang"><a href="saved-sites.pl.html">Polski</a></p>
+<h1>Plan: Shops tab</h1>
+<p>A new sidebar tab, "Shops", where you keep links to shops worth coming back to and sort them into categories you create yourself. Mocks: <a href="saved-sites.html">saved-sites.html</a>. The chosen layout is at the top of that file; the original variants A, B and C stay below it.</p>
+
+<h2>1. Decisions (2026-12-06)</h2>
+<ul>
+<li>Layout: <strong>variant B</strong>, a category rail on the left with the selected category's shops on the right.</li>
+<li>Content: shops only. Tab name: <strong>Shops</strong>.</li>
+<li>Many categories, each holding many shops. A shop belongs to one category or none (Uncategorized).</li>
+<li>One entry per shop: duplicates are detected by host, not by full URL.</li>
+<li>Own route: <code>/shops</code>.</li>
+<li>Link shops with tracked products now, not later (section 7).</li>
+<li>Shop icon instead of the monogram: the icon the shop's page declares, else <code>/favicon.ico</code>, both loaded from the shop's own domain; the monogram stays as the fallback. The selected category gets a short straight bar instead of the inset that followed the rounded corner.</li>
+</ul>
+
+<h2>2. Scope</h2>
+<h3>In</h3>
+<ul>
+<li>"Shops" tab in the sidebar, next to All and Fragrances.</li>
+<li>Add a shop by URL. The server reads the page title as the name; you can edit it. Optional note.</li>
+<li>Categories you create, rename and delete, managed directly in the rail.</li>
+<li>Selected category and search (name, host, note) live in the URL.</li>
+<li>Edit a shop, move it to another category, delete it.</li>
+<li>Country label from the domain (<code>PL</code>, <code>DE</code>), using the existing <code>countryFromUrl</code>.</li>
+</ul>
+<h3>Out (for now)</h3>
+<ul>
+<li>Several categories per shop.</li>
+<li>Logos, screenshots, favicons from third-party services (they would see every saved shop). A monogram tile is enough.</li>
+<li>Manual ordering of shops or categories, import from browser bookmarks.</li>
+</ul>
+
+<h2>3. Layout (variant B)</h2>
+<ul>
+<li>Left rail: "Categories" heading with a New category button, then "All shops", each category with its count, and "Uncategorized" last. Items are links with <code>aria-current="page"</code>.</li>
+<li>Right pane: the category name as a heading with Rename and Delete buttons, a search field, then the shop list. Each row shows a monogram, name (link, new tab), host and country, the note if there is one, and an actions button.</li>
+<li>"All shops" shows every shop with its category as a small text label.</li>
+<li>Under 760 px the rail becomes a labelled category select above the list.</li>
+</ul>
+
+<h2>4. Data model (Convex)</h2>
+<p>Two new tables. Shop categories are separate from product categories: product categories carry size semantics (<code>sizeKind</code>), which mean nothing for shops.</p>
+<pre><code>shopCategories: defineTable({
+  name: v.string(),
+  normalizedName: v.string(),
+}).index('by_name', ['normalizedName']),
+
+shops: defineTable({
+  url: v.string(),          // as saved, https only
+  host: v.string(),         // shopFromUrl(url): dedupe key and display, e.g. "bike24.com"
+  country: v.optional(v.string()), // countryFromUrl(url)
+  name: v.string(),
+  note: v.optional(v.string()),
+  categoryId: v.optional(v.id('shopCategories')),
+})
+  .index('by_host', ['host'])
+  .index('by_category', ['categoryId']),</code></pre>
+<ul>
+<li>Name validation reuses <code>categoryName()</code> from <code>convex/lib/categories.ts</code> (1 to 40 characters, reserved names, NFKC).</li>
+<li>Deleting a category clears <code>categoryId</code> on its shops in the same mutation. The shops stay.</li>
+<li>Order: shops alphabetically by name, categories alphabetically. No extra fields.</li>
+</ul>
+
+<h2>5. Server functions (<code>convex/shops.ts</code>)</h2>
+<div class="tw"><table>
+<thead><tr><th>Function</th><th>Kind</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>shops.readName</code></td><td>action</td><td>Fetch the page with the existing <code>assertPublicHttpUrl</code> guard and return <code>og:site_name</code>, then <code>&lt;title&gt;</code>. Saves nothing. On failure it returns an empty name and the form still works.</td></tr>
+<tr><td><code>shops.list</code></td><td>query</td><td>All shops plus categories with counts. Filtering and search run on the client (personal list, small data).</td></tr>
+<tr><td><code>shops.save</code></td><td>mutation</td><td>Create or update. A duplicate host throws a <code>ConvexError</code> carrying the existing shop's name and category.</td></tr>
+<tr><td><code>shops.remove</code></td><td>mutation</td><td>Delete one shop.</td></tr>
+<tr><td><code>shops.saveCategory</code>, <code>shops.removeCategory</code></td><td>mutation</td><td>Category CRUD, as above.</td></tr>
+</tbody></table></div>
+
+<h2>6. Front end</h2>
+<ul>
+<li>Route: new file <code>src/routes/shops.tsx</code> at <code>/shops</code>, with its own <code>validateSearch</code> for <code>category</code> (id) and <code>q</code>. <code>parseListSearch</code> on the home route stays untouched.</li>
+<li><code>AppSidebar</code>: third link to <code>/shops</code>, icon <code>Store</code> from lucide, label "Shops". The <code>view</code> prop becomes a <code>section: 'all' | 'perfumes' | 'shops'</code> union passed by each route, so <code>aria-current</code> stays correct on both routes.</li>
+<li>New components: <code>shop-list.tsx</code> (rail and list), <code>shop-form.tsx</code> (add/edit dialog on <code>FormDialog</code>), <code>shop-category-editor.tsx</code> (create/rename dialog, used from the rail).</li>
+<li>Shop links open in a new tab with a visible external-link icon, a screen-reader suffix "(opens in a new tab)" and <code>rel="noopener noreferrer"</code>.</li>
+</ul>
+
+<h2>7. Link to tracked products</h2>
+<p>Every offer already stores its host in <code>offers.shop</code> (the same <code>shopFromUrl</code> value). Saved shops match offers on that value; no new link field.</p>
+<ul>
+<li><strong>Shop row:</strong> "3 tracked products" as a <code>details</code> disclosure listing those products, each linking to its product page, with the price at this shop and "lowest here" when it is. Without tracked products the row just says "no tracked products".</li>
+<li><strong>Product page, offers list:</strong> an offer whose host is a saved shop gets a text tag "In Shops · Bikes". Otherwise a "Save to Shops" button saves it in one click (name from the host, Uncategorized), with a status message.</li>
+<li><strong>Product page, below the offers:</strong> "Check your other shops", the saved shops that don't track this product yet, as links that open in a new tab. Collapsed by default as a <code>details</code> with a count, grouped by shop category, so 20+ shops don't push the page down.</li>
+</ul>
+<p>Data: a new <code>by_shop</code> index on <code>offers</code>. <code>shops.list</code> joins offers per shop through it. The product page query gets the saved shops (host, name, category) and splits them client-side into "tracked" and "other".</p>
+<p>I dropped the idea from the previous version that the add-product form would suggest saved shops: that form takes a pasted link, and a suggestion there has nothing to complete. "Check your other shops" does that job where you compare prices.</p>
+
+<h2>8. Accessibility</h2>
+<ul>
+<li>The rail is a <code>nav</code> labelled by its "Categories" heading; the selected category has <code>aria-current="page"</code> plus a visible bar and bold weight, not color alone.</li>
+<li>Page heading <code>h2</code> "Shops", rail heading and current category heading <code>h3</code>; shops are a <code>ul</code>.</li>
+<li>Search is a labelled <code>input type="search"</code> inside <code>role="search"</code>; the result count is announced in a polite live region.</li>
+<li>Every icon button is 44 × 44 px with a specific label: "Rename Bikes", "Delete Bikes", "Actions for Bike24". The actions menu is a Radix dropdown (Edit, Move to…, Delete).</li>
+<li>Deleting a shop or category asks for confirmation. Focus then moves to the next row, or to the list heading when nothing is left. After deleting a category the view goes to "All shops".</li>
+<li>Name reading status ("Reading page…", "Could not read the name. Type one.") sits in a <code>role="status"</code> region; the field never waits for it.</li>
+<li>Monogram tiles are decorative (<code>aria-hidden</code>); the link text names the shop.</li>
+<li>The mobile select has a visible "Category" label. Existing tokens only, no new colors, no new animation.</li>
+<li>Disclosures are native <code>details</code>/<code>summary</code> with a 44 px summary. "Save to Shops" has a hidden host suffix so repeated buttons are distinguishable ("Save to Shops x-kom.pl"); after saving, focus stays on the row and the button is replaced by the tag, announced via <code>role="status"</code>.</li>
+</ul>
+
+<h2>9. States</h2>
+<ul>
+<li>No shops yet: dashed panel, "Save your first shop", Add shop button.</li>
+<li>Empty category: "No shops in Bikes yet" with an Add shop button that preselects the category.</li>
+<li>Search with no results: names the query and offers "Clear search".</li>
+<li>Duplicate host: "You already saved Bike24 in Bikes" with a link to it.</li>
+<li>Invalid URL, private or local address, non-https: inline error from the server guard.</li>
+</ul>
+
+<h2>10. Tests</h2>
+<ul>
+<li><code>convex/shops.test.ts</code>: duplicate host rejection (<code>www.</code> and path ignored); deleting a category moves its shops to Uncategorized; tracked products per shop count each product once even with several offers from one host.</li>
+<li>The client filter/search helper as a pure function with a short unit test.</li>
+</ul>
+
+<h2>11. Commit series (once you say build)</h2>
+<ol>
+<li><code>docs(design): add shops tab plan and mocks</code></li>
+<li><code>feat(shops): add shops and shop categories to backend</code> (schema, functions, tests, regenerated <code>_generated</code>)</li>
+<li><code>feat(web): add Shops tab with category rail and add dialog</code></li>
+<li><code>feat(shops): link saved shops with tracked offers</code> (<code>by_shop</code> index, tracked products per shop, offer tag, Save to Shops, Check your other shops)</li>
+<li><code>docs: describe Shops tab in DESIGN.md and README</code></li>
+</ol>
+<p>Branch: <code>feat/shops-tab</code>. <code>main</code> currently has uncommitted changes in <code>list-toolbar.tsx</code>, <code>index.tsx</code> and <code>_generated/api.d.ts</code>. They have to be committed or stashed first.</p>
+
+<h2>12. Open questions</h2>
+<p>None. Resolved on 2026-12-06:</p>
+<ul>
+<li>Note: kept, optional, and shown in the shop list under the host (as in the mock). Search covers it.</li>
+<li>"Save to Shops" on an offer: saves straight to Uncategorized. The category can be changed later from the Shops tab.</li>
+</ul>
+</main>
+</body>
+</html>
