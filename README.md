@@ -24,7 +24,9 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 ## Features
 
 - **Add by link.** Paste a product URL from a Polish or EU shop. The app reads the schema.org `Product` block that most shops publish for Google, and falls back to Open Graph price tags. There is no per-shop parser.
-- **Manual price when a shop blocks reading.** If the page won't load or has no price, the product is still added and you type the price in. It's marked "Price entered by you" and you can update it later.
+- **Rename a product.** Shop names are often long or cluttered. Use **Rename** on the product page to give a product your own name of up to 200 characters. Its shops, prices and history stay as they are.
+- **Manual price when a shop blocks reading.** If the page won't load or has no price, the product is still added and you type the price in PLN, EUR or USD. It's marked "Price entered by you" and you can update it later. A price you paste or type with a dot is rewritten with a decimal comma, so `5,999.00` becomes `5999,00`.
+- **Polish price format.** Prices use a decimal comma and put the currency code after the amount, for example `12 999,50 PLN` or `198,90 EUR`.
 - **Several shops per product.** Add the same product from another shop. The card shows the cheapest offer, compared in PLN.
 - **Daily price check.** A Convex cron runs at 04:00 UTC, refreshes NBP rates and re-reads every page-based offer on the main wishlist. Fragrance prices refresh only on demand.
 - **Price history.** Each product page has a step chart with 30 days, 90 days and all-time ranges, the lowest and highest price, and a "Show data as a table" view.
@@ -64,6 +66,23 @@ Use the collection's three-dot menu to manage categories. Use **Category & size*
 The fragrance ranking is a separate purchase queue. Its prices are readings from PerfumeHub or values you enter yourself, rather than a comparison of the shops tracked on the main wishlist.
 
 <img src="docs/screenshots/fragrances.png" alt="Fragrance purchase ranking with a PerfumeHub link form, numbered entries, prices and controls to drag, move up or down, refresh a price and remove an entry." width="800">
+
+### Shops
+
+The Shops tab keeps the shops you like to buy from. Group them in categories in the side rail, search by name, domain or note, and open a shop's tracked products to see what you're watching there and where it's cheapest.
+
+On a product page, offers from saved shops are tagged with their shop category. **Save to Shops** saves any other offer's shop in one click. **Check your other shops** lists saved shops that don't track the product yet, so you know where else to look.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/shops.png" alt="The Shops tab with a category rail for Bikes, Electronics, Shoes and clothing and Uncategorized. Six shop cards show the domain, category, an optional note and tracked products with their PLN prices."></td>
+    <td width="50%"><img src="docs/screenshots/product-shops.png" alt="Offers on the ORBEA Terra H45 1X page. Two offers are tagged In Shops, Bikes, and a third has a Save to Shops button. Below, Check your other shops lists x-kom, Alo Yoga, Footshop and Allegro by category."></td>
+  </tr>
+  <tr>
+    <td align="center">Saved shops and what you track there</td>
+    <td align="center">Saved shops on a product page</td>
+  </tr>
+</table>
 
 The screenshots use demonstration data rendered with the app's components.
 
