@@ -5,7 +5,7 @@ import { api } from '../../convex/_generated/api'
 import { perfumeUrl, volumeFromUrl } from '../../convex/lib/perfumes'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
-import { parseMoneyInput } from '@/lib/money'
+import { formatPriceInput, normalizePriceInput, parseMoneyInput } from '@/lib/money'
 
 type Draft = { url: string; name: string; brand?: string; volume: string; imageUrl?: string; price: string; readPrice?: number }
 
@@ -28,7 +28,7 @@ export function AddPerfumeForm() {
       const { reading } = await read({ url: canonical })
       const product = reading.kind === 'blocked' ? { name: reading.suggestedName } : reading.product
       const price = reading.kind === 'full' && reading.price.currency === 'PLN' ? reading.price.amount : undefined
-      setDraft({ url: canonical, name: product.name, brand: product.brand, imageUrl: product.imageUrl?.startsWith('https://') ? product.imageUrl : undefined, volume: volumeFromUrl(canonical), price: price === undefined ? '' : (price / 100).toFixed(2), readPrice: price })
+      setDraft({ url: canonical, name: product.name, brand: product.brand, imageUrl: product.imageUrl?.startsWith('https://') ? product.imageUrl : undefined, volume: volumeFromUrl(canonical), price: price === undefined ? '' : formatPriceInput(price), readPrice: price })
       setStatus(price === undefined ? 'We couldn’t read the price. Enter the details manually; you can leave the price blank.' : 'Check the name, size and price before adding.')
       requestAnimationFrame(() => nameRef.current?.focus())
     } catch (error) {
@@ -70,7 +70,7 @@ export function AddPerfumeForm() {
           <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2"><label htmlFor={`${id}-name`} className="mb-2 block">Name</label><Input ref={nameRef} id={`${id}-name`} required maxLength={500} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></div>
             <div><label htmlFor={`${id}-volume`} className="mb-2 block">Size</label><Input id={`${id}-volume`} required maxLength={50} placeholder="50 ml" value={draft.volume} onChange={(event) => setDraft({ ...draft, volume: event.target.value })} /></div>
-            <div><label htmlFor={`${id}-price`} className="mb-2 block">Price from (PLN, optional)</label><Input id={`${id}-price`} inputMode="decimal" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} /></div>
+            <div><label htmlFor={`${id}-price`} className="mb-2 block">Price from (PLN, optional)</label><Input id={`${id}-price`} inputMode="decimal" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} onPaste={(event) => { event.preventDefault(); setDraft({ ...draft, price: normalizePriceInput(event.clipboardData.getData('text')) }) }} onBlur={(event) => setDraft({ ...draft, price: normalizePriceInput(event.target.value) })} /></div>
             <p className="text-sm text-muted-foreground sm:col-span-2">Prices may change. Check delivery costs on PerfumeHub. Edited prices are marked as entered manually.</p>
             <div className="flex flex-wrap gap-2 sm:col-span-2"><Button type="submit">Save to ranking</Button><Button type="button" variant="outline" onClick={() => { setDraft(undefined); document.getElementById(id)?.focus() }}>Cancel</Button></div>
           </fieldset>
