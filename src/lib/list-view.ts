@@ -52,3 +52,16 @@ export function applyListView<T extends Listed>(products: T[], { filter = 'all',
   }
   return inCategory(products, category).filter(matches[filter]).sort(compare[sort])
 }
+
+/**
+ * Sum of current lowest prices (PLN grosze) per category id, with 'uncategorized' for
+ * products without one and 'all' for the whole wishlist. Products without a price are skipped.
+ */
+export function totalPlnByCategory(products: Listed[]): Map<string, number> {
+  const totals = new Map<string, number>([['all', 0]])
+  for (const { categoryId = 'uncategorized', lowestPln = 0 } of products) {
+    totals.set(categoryId, (totals.get(categoryId) ?? 0) + lowestPln)
+    totals.set('all', (totals.get('all') ?? 0) + lowestPln)
+  }
+  return totals
+}

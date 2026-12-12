@@ -9,7 +9,8 @@ import { ListToolbar } from '@/components/list-toolbar'
 import { ProductCard } from '@/components/product-card'
 import { categoriesQuery, ManageCategories } from '@/components/categories'
 import { Button } from '@/components/ui/button'
-import { applyListView, countByFilter, parseListSearch } from '@/lib/list-view'
+import { applyListView, countByFilter, parseListSearch, totalPlnByCategory } from '@/lib/list-view'
+import { formatMoney } from '@/lib/money'
 
 const productsQuery = convexQuery(api.products.list, {})
 
@@ -43,6 +44,7 @@ function Wishlist() {
     const key = product.categoryId ?? 'uncategorized'
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
+  const totals = totalPlnByCategory(products)
   const shelves = [
     ...(categories.data ?? []).map((category) => ({ id: category._id, name: category.name })),
     { id: 'uncategorized', name: 'Uncategorized' },
@@ -60,7 +62,7 @@ function Wishlist() {
       {categories.data && <AddProductForm key={selected?._id ?? 'uncategorized'} defaultCategoryId={selected?._id} />}
     </section>
     <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
-      <h2 id="products-title" tabIndex={-1} className="text-xl font-semibold">Your collection</h2>
+      <h2 id="products-title" tabIndex={-1} className="text-xl font-semibold">Your collection<TotalPln amount={totals.get('all')} /></h2>
       <ManageCategories counts={counts} />
     </div>
     {categories.isPending && <p role="status" className="mt-5">Loading categories…</p>}
@@ -84,7 +86,7 @@ function Wishlist() {
           if (!effective.category && total === 0) return null
           return <section key={category.id} aria-label={category.name} className="mt-8 border-t pt-5">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-semibold tracking-tight">{category.name} <span className="text-base font-normal text-muted-foreground">· {total}</span></h2>
+              <h2 className="text-2xl font-semibold tracking-tight">{category.name} <span className="text-base font-normal text-muted-foreground">· {total}</span><TotalPln amount={totals.get(category.id)} /></h2>
               {!effective.category && <Link to="/" search={(prev) => ({ ...prev, category: category.id })} className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm" aria-label={`View category ${category.name}`}>View category</Link>}
             </div>
             {items.length ? <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
@@ -98,4 +100,10 @@ function Wishlist() {
       </>}
     </>}
   </>
+}
+
+// " · 12 450 PLN" after a heading: the sum of current lowest prices. Hidden when nothing is priced.
+function TotalPln({ amount }: { amount?: number }) {
+  if (!amount) return null
+  return <span className="text-base font-normal text-muted-foreground tabular-nums"> · {formatMoney({ amount, currency: 'PLN' })}</span>
 }
