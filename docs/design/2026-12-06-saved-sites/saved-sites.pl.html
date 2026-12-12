@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan: zakładka Shops</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:16px/1.6 ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:21px;margin:36px 0 8px;padding-top:12px;border-top:1px solid #333}
+h3{font-size:17px;margin:20px 0 6px}
+p,ul,ol{margin:0 0 12px}
+li{margin:4px 0}
+a{color:#c5ff63}
+a:focus-visible{outline:2px solid #c5ff63;outline-offset:2px}
+code{font-size:14px;background:#1a1a1a;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#111;border:1px solid #333;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 12px}
+th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid #333}
+th{color:#ccc;font-weight:600}
+.lang{margin:0 0 16px}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<p class="lang"><a href="saved-sites.en.html">English</a></p>
+<h1>Plan: zakładka Shops</h1>
+<p>Nowa zakładka w pasku bocznym, „Shops”, na linki do sklepów, do których warto wracać, pogrupowane w kategorie tworzone przez Ciebie. Mockupy: <a href="saved-sites.html">saved-sites.html</a>. Wybrany układ jest na górze pliku, a pierwotne warianty A, B i C zostają poniżej.</p>
+
+<h2>1. Decyzje (2026-12-06)</h2>
+<ul>
+<li>Układ: <strong>wariant B</strong>, czyli panel kategorii po lewej i sklepy wybranej kategorii po prawej.</li>
+<li>Zawartość: wyłącznie sklepy. Nazwa zakładki: <strong>Shops</strong>.</li>
+<li>Wiele kategorii, w każdej wiele sklepów. Sklep należy do jednej kategorii albo do żadnej (Uncategorized).</li>
+<li>Jeden wpis na sklep: duplikaty wykrywamy po domenie, a nie po pełnym adresie.</li>
+<li>Osobna trasa: <code>/shops</code>.</li>
+<li>Powiązanie sklepów ze śledzonymi produktami robimy od razu (sekcja 7).</li>
+<li>Ikona sklepu zamiast inicjału: ikona zadeklarowana przez stronę sklepu, a gdy jej brak, <code>/favicon.ico</code>. Obie wczytujemy z domeny samego sklepu, a inicjał zostaje jako zapas. Wybrana kategoria dostaje krótką prostą kreskę zamiast obwódki, która wyginała się razem z zaokrągleniem.</li>
+</ul>
+
+<h2>2. Zakres</h2>
+<h3>W zakresie</h3>
+<ul>
+<li>Zakładka „Shops” w pasku bocznym, obok All i Fragrances.</li>
+<li>Dodawanie sklepu po adresie URL. Serwer odczytuje z tytułu strony nazwę, którą możesz poprawić. Notatka jest opcjonalna.</li>
+<li>Własne kategorie: dodawanie, zmiana nazwy i usuwanie bezpośrednio w panelu.</li>
+<li>Wybrana kategoria i wyszukiwanie (nazwa, domena, notatka) są zapisane w URL.</li>
+<li>Edycja sklepu, przeniesienie do innej kategorii, usunięcie.</li>
+<li>Oznaczenie kraju z domeny (<code>PL</code>, <code>DE</code>) przez istniejącą funkcję <code>countryFromUrl</code>.</li>
+</ul>
+<h3>Poza zakresem (na razie)</h3>
+<ul>
+<li>Kilka kategorii dla jednego sklepu.</li>
+<li>Logo, zrzuty ekranu i favikony z zewnętrznych serwisów (widziałyby każdy zapisany sklep). Wystarczy kafelek z inicjałem.</li>
+<li>Ręczne sortowanie sklepów i kategorii, import zakładek z przeglądarki.</li>
+</ul>
+
+<h2>3. Układ (wariant B)</h2>
+<ul>
+<li>Lewy panel: nagłówek „Categories” z przyciskiem New category, pod nim „All shops”, kolejne kategorie z licznikami i na końcu „Uncategorized”. Pozycje to linki z <code>aria-current="page"</code>.</li>
+<li>Prawa część: nazwa kategorii jako nagłówek z przyciskami Rename i Delete, pole wyszukiwania i lista sklepów. Każdy wiersz ma inicjał, nazwę (link otwierany w nowej karcie), domenę i kraj, notatkę, jeśli jest, oraz przycisk akcji.</li>
+<li>Widok „All shops” pokazuje wszystkie sklepy, a przy każdym jego kategorię jako mały dopisek.</li>
+<li>Poniżej 760 px panel zamienia się w select kategorii z etykietą, nad listą.</li>
+</ul>
+
+<h2>4. Model danych (Convex)</h2>
+<p>Dwie nowe tabele. Kategorie sklepów są oddzielone od kategorii produktów: te drugie niosą logikę rozmiarów (<code>sizeKind</code>), która dla sklepów nic nie znaczy.</p>
+<pre><code>shopCategories: defineTable({
+  name: v.string(),
+  normalizedName: v.string(),
+}).index('by_name', ['normalizedName']),
+
+shops: defineTable({
+  url: v.string(),          // as saved, https only
+  host: v.string(),         // shopFromUrl(url): dedupe key and display, e.g. "bike24.com"
+  country: v.optional(v.string()), // countryFromUrl(url)
+  name: v.string(),
+  note: v.optional(v.string()),
+  categoryId: v.optional(v.id('shopCategories')),
+})
+  .index('by_host', ['host'])
+  .index('by_category', ['categoryId']),</code></pre>
+<ul>
+<li>Walidacja nazw korzysta z <code>categoryName()</code> z <code>convex/lib/categories.ts</code> (od 1 do 40 znaków, nazwy zastrzeżone, NFKC).</li>
+<li>Usunięcie kategorii czyści <code>categoryId</code> jej sklepów w tej samej mutacji. Sklepy zostają.</li>
+<li>Kolejność: sklepy i kategorie alfabetycznie. Bez dodatkowych pól.</li>
+</ul>
+
+<h2>5. Funkcje serwerowe (<code>convex/shops.ts</code>)</h2>
+<div class="tw"><table>
+<thead><tr><th>Funkcja</th><th>Rodzaj</th><th>Zadanie</th></tr></thead>
+<tbody>
+<tr><td><code>shops.readName</code></td><td>action</td><td>Pobiera stronę przez istniejące zabezpieczenie <code>assertPublicHttpUrl</code> i zwraca <code>og:site_name</code>, a gdy go brak, <code>&lt;title&gt;</code>. Niczego nie zapisuje. Przy błędzie zwraca pustą nazwę, a formularz działa dalej.</td></tr>
+<tr><td><code>shops.list</code></td><td>query</td><td>Wszystkie sklepy i kategorie z licznikami. Filtrowanie i wyszukiwanie działa po stronie klienta (prywatna lista, mało danych).</td></tr>
+<tr><td><code>shops.save</code></td><td>mutation</td><td>Tworzy albo aktualizuje. Powtórzona domena kończy się błędem <code>ConvexError</code> z nazwą i kategorią istniejącego sklepu.</td></tr>
+<tr><td><code>shops.remove</code></td><td>mutation</td><td>Usuwa jeden sklep.</td></tr>
+<tr><td><code>shops.saveCategory</code>, <code>shops.removeCategory</code></td><td>mutation</td><td>Obsługa kategorii, jak wyżej.</td></tr>
+</tbody></table></div>
+
+<h2>6. Front-end</h2>
+<ul>
+<li>Trasa: nowy plik <code>src/routes/shops.tsx</code> pod adresem <code>/shops</code>, z własnym <code>validateSearch</code> dla parametrów <code>category</code> (id) i <code>q</code>. <code>parseListSearch</code> na stronie głównej zostaje bez zmian.</li>
+<li><code>AppSidebar</code>: trzeci link do <code>/shops</code> z ikoną <code>Store</code> z lucide i etykietą „Shops”. Prop <code>view</code> zamienia się w unię <code>section: 'all' | 'perfumes' | 'shops'</code> przekazywaną przez każdą trasę, żeby <code>aria-current</code> działało poprawnie na obu trasach.</li>
+<li>Nowe komponenty: <code>shop-list.tsx</code> (panel i lista), <code>shop-form.tsx</code> (okno dodawania i edycji na <code>FormDialog</code>), <code>shop-category-editor.tsx</code> (okno tworzenia i zmiany nazwy, otwierane z panelu).</li>
+<li>Linki do sklepów otwierają się w nowej karcie, z widoczną ikoną linku zewnętrznego, dopiskiem dla czytników ekranu „(opens in a new tab)” i <code>rel="noopener noreferrer"</code>.</li>
+</ul>
+
+<h2>7. Powiązanie ze śledzonymi produktami</h2>
+<p>Każda oferta już zapisuje domenę w <code>offers.shop</code> (tę samą wartość <code>shopFromUrl</code>). Zapisane sklepy łączymy z ofertami po tej wartości, bez nowego pola.</p>
+<ul>
+<li><strong>Wiersz sklepu:</strong> „3 tracked products” jako rozwijany <code>details</code> z listą tych produktów. Każdy prowadzi do strony produktu i pokazuje cenę w tym sklepie, a gdy jest najniższa, dopisek „lowest here”. Sklep bez śledzonych produktów ma dopisek „no tracked products”.</li>
+<li><strong>Strona produktu, lista ofert:</strong> oferta z domeny zapisanego sklepu dostaje tekstową etykietę „In Shops · Bikes”. Pozostałe mają przycisk „Save to Shops”, który jednym kliknięciem zapisuje sklep (nazwa z domeny, kategoria Uncategorized) i potwierdza to komunikatem.</li>
+<li><strong>Strona produktu, pod ofertami:</strong> „Check your other shops”, czyli zapisane sklepy, w których ten produkt nie jest jeszcze śledzony, jako linki otwierane w nowej karcie. Domyślnie zwinięte w <code>details</code> z licznikiem i pogrupowane według kategorii sklepów, żeby 20 i więcej sklepów nie wydłużało strony.</li>
+</ul>
+<p>Dane: nowy indeks <code>by_shop</code> w tabeli <code>offers</code>. <code>shops.list</code> zbiera przez niego oferty każdego sklepu. Zapytanie strony produktu dostaje zapisane sklepy (domena, nazwa, kategoria) i po stronie klienta dzieli je na „śledzone” i „pozostałe”.</p>
+<p>Porzuciłem pomysł z poprzedniej wersji, żeby formularz dodawania produktu podpowiadał zapisane sklepy: ten formularz przyjmuje wklejony link, więc podpowiedź nie miałaby czego uzupełniać. Tę rolę przejmuje „Check your other shops” tam, gdzie porównujesz ceny.</p>
+
+<h2>8. Dostępność</h2>
+<ul>
+<li>Panel to <code>nav</code> opisany nagłówkiem „Categories”. Wybrana kategoria ma <code>aria-current="page"</code>, widoczny pasek i pogrubienie, więc nie wyróżnia jej sam kolor.</li>
+<li>Nagłówek strony <code>h2</code> „Shops”, nagłówki panelu i bieżącej kategorii <code>h3</code>; sklepy tworzą listę <code>ul</code>.</li>
+<li>Wyszukiwarka to opisane etykietą <code>input type="search"</code> w <code>role="search"</code>; liczbę wyników ogłasza region live w trybie polite.</li>
+<li>Każdy przycisk z ikoną ma 44 × 44 px i konkretną etykietę: „Rename Bikes”, „Delete Bikes”, „Actions for Bike24”. Menu akcji to dropdown Radix (Edit, Move to…, Delete).</li>
+<li>Usunięcie sklepu lub kategorii wymaga potwierdzenia. Fokus przechodzi potem na następny wiersz, a gdy nic nie zostało, na nagłówek listy. Po usunięciu kategorii widok wraca do „All shops”.</li>
+<li>Stan odczytu nazwy („Reading page…”, „Could not read the name. Type one.”) trafia do regionu <code>role="status"</code>; pole nigdy na niego nie czeka.</li>
+<li>Kafelki z inicjałem są dekoracyjne (<code>aria-hidden</code>), sklep nazywa tekst linku.</li>
+<li>Select na telefonie ma widoczną etykietę „Category”. Tylko istniejące tokeny, bez nowych kolorów i animacji.</li>
+<li>Rozwijane sekcje to natywne <code>details</code>/<code>summary</code>, z polem <code>summary</code> o wysokości 44 px. „Save to Shops” ma ukryty dopisek z domeną, żeby kolejne przyciski dało się odróżnić („Save to Shops x-kom.pl”). Po zapisaniu fokus zostaje w wierszu, przycisk zastępuje etykieta, a zmianę ogłasza <code>role="status"</code>.</li>
+</ul>
+
+<h2>9. Stany</h2>
+<ul>
+<li>Brak sklepów: panel z przerywaną ramką, „Save your first shop”, przycisk Add shop.</li>
+<li>Pusta kategoria: „No shops in Bikes yet” i przycisk Add shop z tą kategorią wybraną z góry.</li>
+<li>Wyszukiwanie bez wyników: komunikat podaje wpisaną frazę i proponuje „Clear search”.</li>
+<li>Powtórzona domena: „You already saved Bike24 in Bikes” z linkiem do tego sklepu.</li>
+<li>Błędny URL, adres prywatny lub lokalny, brak https: błąd przy polu, zwracany przez zabezpieczenie serwera.</li>
+</ul>
+
+<h2>10. Testy</h2>
+<ul>
+<li><code>convex/shops.test.ts</code>: odrzucanie powtórzonej domeny (bez względu na <code>www.</code> i ścieżkę); usunięcie kategorii przenosi jej sklepy do Uncategorized; licznik śledzonych produktów liczy produkt raz, nawet gdy ma kilka ofert z jednej domeny.</li>
+<li>Filtrowanie i wyszukiwanie po stronie klienta jako czysta funkcja z krótkim testem jednostkowym.</li>
+</ul>
+
+<h2>11. Kolejność commitów (gdy dasz znać, że budujemy)</h2>
+<ol>
+<li><code>docs(design): add shops tab plan and mocks</code></li>
+<li><code>feat(shops): add shops and shop categories to backend</code> (schemat, funkcje, testy, wygenerowany <code>_generated</code>)</li>
+<li><code>feat(web): add Shops tab with category rail and add dialog</code></li>
+<li><code>feat(shops): link saved shops with tracked offers</code> (indeks <code>by_shop</code>, śledzone produkty przy sklepie, etykieta oferty, Save to Shops, Check your other shops)</li>
+<li><code>docs: describe Shops tab in DESIGN.md and README</code></li>
+</ol>
+<p>Gałąź: <code>feat/shops-tab</code>. Na <code>main</code> leżą niezacommitowane zmiany w <code>list-toolbar.tsx</code>, <code>index.tsx</code> i <code>_generated/api.d.ts</code>. Trzeba je najpierw zacommitować albo odłożyć.</p>
+
+<h2>12. Pytania otwarte</h2>
+<p>Brak. Rozstrzygnięte 2026-12-06:</p>
+<ul>
+<li>Notatka: zostaje jako pole opcjonalne i wyświetla się na liście sklepów pod domeną (jak w mockupie). Wyszukiwarka też ją przeszukuje.</li>
+<li>„Save to Shops” przy ofercie: zapisuje od razu do Uncategorized. Kategorię można zmienić później w zakładce Shops.</li>
+</ul>
+</main>
+</body>
+</html>
