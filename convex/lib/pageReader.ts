@@ -3,8 +3,8 @@
 //
 // Order of sources: schema.org Product JSON-LD (most shops add it for Google), then
 // Open Graph tags, then <title>. Images prefer og:image, which shops size for sharing.
-// Prices come only from JSON-LD or product:price tags; guessing a price from visible
-// text is not worth the wrong answers.
+// Prices come only from JSON-LD, product:price tags or schema.org microdata; guessing a
+// price from visible text is not worth the wrong answers.
 
 export type Money = { amount: number; currency: string } // amount in minor units
 
@@ -42,18 +42,22 @@ export function readProductPage(html: string, pageUrl: string): PageReading {
   })
 
   const offer = firstOffer(ld?.offers)
+  const specification = currentPriceSpecification(offer?.priceSpecification)
+  const microdata = readMicrodataOffer(html)
   const amount =
-    parseDecimal(offer?.price ?? offer?.lowPrice ?? asObject(offer?.priceSpecification)?.price) ??
-    parseDecimal(meta('product:price:amount') ?? meta('og:price:amount'))
+    parseDecimal(offer?.price ?? offer?.lowPrice ?? specification?.price) ??
+    parseDecimal(meta('product:price:amount') ?? meta('og:price:amount')) ??
+    parseDecimal(microdata?.price)
   const currency =
     text(offer?.priceCurrency) ??
-    text(asObject(offer?.priceSpecification)?.priceCurrency) ??
+    text(specification?.priceCurrency) ??
     meta('product:price:currency') ??
-    meta('og:price:currency')
+    meta('og:price:currency') ??
+    microdata?.currency
 
   if (amount === undefined || !currency) return { kind: 'no-price', product }
 
-  const availability = text(offer?.availability)
+  const availability = text(offer?.availability) ?? microdata?.availability
   return withoutUndefined({
     kind: 'full' as const,
     product,
@@ -181,6 +185,27 @@ function firstOffer(offers: Json | undefined): JsonObject | undefined {
   const object = asObject(offer)
   // AggregateOffer nests the real offers one level down but usually carries lowPrice itself.
   return object && object.lowPrice === undefined && object.offers ? firstOffer(object.offers) : object
+}
+
+// Some shops list the regular and the sale price side by side; the sale price is the one you pay.
+function currentPriceSpecification(value: Json | undefined): JsonObject | undefined {
+  if (!Array.isArray(value)) return asObject(value)
+  const entries = value.map(asObject).filter((entry) => entry !== undefined)
+  const isType = (entry: JsonObject, type: string) => text(entry.priceType)?.endsWith(type) ?? false
+  return entries.find((entry) => isType(entry, 'SalePrice')) ?? entries.find((entry) => !isType(entry, 'ListPrice')) ?? entries[0]
+}
+
+// The first Offer inside the page's first microdata Product (Shoper shops use this instead
+// of JSON-LD). Stops at the next Product, so related products can't lend their price.
+function readMicrodataOffer(html: string) {
+  const [, product] = html.split(/itemtype=["']https?:\/\/schema\.org\/Product["']/i)
+  const [, offer] = product?.split(/itemtype=["']https?:\/\/schema\.org\/Offer["']/i) ?? []
+  if (!offer) return undefined
+  const prop = (name: string) => {
+    const match = offer.match(new RegExp(`<[^>]*\\bitemprop=["']${name}["'][^>]*>([^<]*)`, 'i'))
+    return match?.[0].match(/\b(?:content|href)=["']([^"']+)["']/i)?.[1] ?? match?.[1].trim()
+  }
+  return { price: prop('price'), currency: prop('priceCurrency'), availability: prop('availability') }
 }
 
 function firstImage(image: Json | undefined): string | undefined {

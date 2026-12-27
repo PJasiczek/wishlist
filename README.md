@@ -23,7 +23,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 
 ## Features
 
-- **Add by link.** Paste a product URL from a Polish or EU shop. The app reads the schema.org `Product` block that most shops publish for Google, and falls back to Open Graph price tags. Tracking parameters are removed from the link. There is no per-shop parser.
+- **Add by link.** Paste a product URL from a Polish or EU shop. The app reads the schema.org `Product` block that most shops publish for Google (JSON-LD or microdata), or Open Graph price tags. Tracking parameters are removed from the link. There is no per-shop parser.
 - **Rename a product.** Shop names are often long or cluttered. Use **Rename** on the product page to give a product your own name of up to 200 characters. Its shops, prices and history stay as they are.
 - **Manual price when a shop blocks reading.** If the page won't load or has no price, the product is still added and you type the price in PLN, EUR or USD. It's marked "Price entered by you" and you can update it later. A price you paste or type with a dot is rewritten with a decimal comma, so `5,999.00` becomes `5999,00`.
 - **Polish price format.** Prices use a decimal comma and put the currency code after the amount, for example `12 999,50 PLN` or `198,90 EUR`.
