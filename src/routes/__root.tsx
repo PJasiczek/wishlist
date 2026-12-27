@@ -1,4 +1,4 @@
-import { HeadContent, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRouteWithContext, useLocation } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { AppHeader } from '@/components/app-header'
@@ -24,6 +24,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  // The "Add to Wishlist" window is small and has one job, so it skips the brand bar.
+  const isAddWindow = useLocation({ select: ({ pathname }) => pathname === '/add' })
   return (
     <html lang="en">
       <head>
@@ -31,7 +33,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <a href="#main-content" className="fixed top-3 left-3 z-50 -translate-y-24 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:translate-y-0">Skip to content</a>
-        <AppHeader />
+        {!isAddWindow && <AppHeader />}
         {children}
         <Scripts />
       </body>
