@@ -62,6 +62,7 @@ export function ManualPriceForm({ url, reading, onCancel, onAdded, categoryId, c
         product: { ...product, name: name.trim() },
         price: money,
         priceSource: 'manual',
+        manualReason: reading.kind,
       })
       onAdded(result.status === 'added' ? `Added ${name.trim()}.` : 'This page is already on your list.')
     } catch (error) {

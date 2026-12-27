@@ -39,7 +39,7 @@ export function clearedSize({ size }: Placement, shelf: Shelf) {
 
 // State shared by the shelves, the handles, the move bar and the result message.
 // `products` is the collection to render: while a card is lifted, it includes the preview.
-export function useMoveProduct(saved: ListedProduct[], shelves: Shelf[], { filter, sort }: ListSearch) {
+export function useMoveProduct(saved: ListedProduct[], shelves: Shelf[], { filter, updates, sort }: ListSearch) {
   const setCategory = useMutation(api.products.setCategory).withOptimisticUpdate((store, { productId, categoryId, size, position }) => {
     const list = store.getQuery(api.products.list, {})
     if (list) store.setQuery(api.products.list, {}, list.map((product) => product._id === productId
@@ -55,7 +55,7 @@ export function useMoveProduct(saved: ListedProduct[], shelves: Shelf[], { filte
   const products = lift
     ? saved.map((product) => product._id === lift.product._id ? { ...product, categoryId: lift.categoryId, position: lift.position } : product)
     : saved
-  const visible = applyListView(products, { filter, sort })
+  const visible = applyListView(products, { filter, updates, sort })
   const onShelf = (id: string) => visible.filter((product) => shelfOf(product) === id)
   const othersOnShelf = (id: string, productId: Id<'products'>) => onShelf(id).filter((product) => product._id !== productId)
 

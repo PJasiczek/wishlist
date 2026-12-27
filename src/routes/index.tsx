@@ -76,7 +76,7 @@ function Wishlist() {
     {categories.isPending && <p role="status" className="mt-5">Loading categories…</p>}
     {categories.isError && <div role="alert" className="mt-5"><p>Could not load categories.</p><Button type="button" onClick={() => void categories.refetch()}>Retry categories</Button></div>}
     {categories.data && <>
-      <ListToolbar search={effective} counts={countByFilter(products, effective.category)} categories={[
+      <ListToolbar search={effective} counts={countByFilter(products, effective)} categories={[
         { id: 'all', name: 'All categories', count: products.length },
         ...categories.data.map((category) => ({ id: category._id, name: category.name, count: counts.get(category._id) ?? 0 })),
         { id: 'uncategorized', name: 'Uncategorized', count: counts.get('uncategorized') ?? 0 },
@@ -100,7 +100,7 @@ function Wishlist() {
               {items.map((product) => <ProductCard key={product._id} product={product} mover={mover} categoryName={category.name} />)}
             </ul> : <div className="rounded-2xl border border-dashed p-6">
               <p>{total === 0 ? `No products in ${category.name} yet.` : 'No products match these filters.'}</p>
-              {total > 0 && <Link to="/" search={(prev) => ({ ...prev, filter: undefined })} className="inline-flex min-h-11 items-center underline">Clear price filter</Link>}
+              {total > 0 && <Link to="/" search={(prev) => ({ ...prev, filter: undefined, updates: undefined })} className="inline-flex min-h-11 items-center underline">Clear filters</Link>}
             </div>}
           </section>
         })}

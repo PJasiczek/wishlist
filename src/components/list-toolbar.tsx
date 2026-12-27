@@ -1,13 +1,15 @@
 import { useId } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { FILTERS, SORTS, type Filter, type ListSearch, type Sort } from '@/lib/list-view'
+import { FILTERS, SORTS, UPDATE_MODES, type Filter, type ListSearch, type Sort } from '@/lib/list-view'
 import { cn } from '@/lib/utils'
 
 const FILTER_LABELS: Record<Filter, string> = { all: 'All', dropped: 'Price dropped', lowest: 'At lowest price' }
 const SORT_LABELS: Record<Sort, string> = { order: 'My order', added: 'Recently added', drop: 'Biggest drop', price: 'Price, low to high' }
 
-// Price filters, category and sort above the gallery all write to the URL.
+const UPDATE_LABELS: Record<(typeof UPDATE_MODES)[number], string> = { auto: 'Automatic', failing: 'Not working', manual: 'Manual' }
+
+// Price filters, updates, category and sort above the gallery all write to the URL.
 // Chips are links (they change the view's address); the current one has aria-current.
 export function ListToolbar({ search, counts, categories }: {
   search: ListSearch
@@ -16,6 +18,7 @@ export function ListToolbar({ search, counts, categories }: {
 }) {
   const sortId = useId()
   const categoryId = useId()
+  const updatesId = useId()
   const navigate = useNavigate({ from: '/' })
   const current = search.filter ?? 'all'
 
@@ -41,6 +44,18 @@ export function ListToolbar({ search, counts, categories }: {
         ))}
       </nav>
       <div className="flex max-w-full flex-wrap items-center gap-3">
+        <div className="flex max-w-full items-center gap-2 text-sm text-muted-foreground">
+          <label htmlFor={updatesId}>Updates</label>
+          <Select value={search.updates ?? 'all'} onValueChange={(value) => {
+            void navigate({ search: (prev) => ({ ...prev, updates: UPDATE_MODES.find((mode) => mode === value) }) })
+          }}>
+            <SelectTrigger id={updatesId} className="wishlist-sort min-w-0 max-w-full rounded-full bg-card font-medium text-foreground"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              {UPDATE_MODES.map((mode) => <SelectItem key={mode} value={mode}>{UPDATE_LABELS[mode]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
         <div className="flex max-w-full items-center gap-2 text-sm text-muted-foreground">
           <label htmlFor={categoryId}>Category</label>
           <Select value={search.category ?? 'all'} onValueChange={(value) => {
