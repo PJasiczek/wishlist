@@ -91,12 +91,25 @@ export function suggestNameFromUrl(pageUrl: string): string {
   return name ? name.charAt(0).toUpperCase() + name.slice(1) : url.hostname
 }
 
+// Added by ad networks, price comparison sites and Shopify search; never part of the product.
+const TRACKING_PARAM =
+  /^(utm_.*|gad_.*|btp_.*|gclid|gclsrc|kgclid|dclid|gbraid|wbraid|fbclid|msclkid|ttclid|srsltid|ceneo_cid|dd_referrer|_gl|_pos|_sid|_ss)$/i
+
+// Marketplaces add their own tracking names, so there we list what to keep instead:
+// the seller's offer or the variant.
+const MARKETPLACE_PARAMS: [host: RegExp, keep: string[]][] = [
+  [/(^|\.)allegro\.pl$/, ['offerId']],
+  [/(^|\.)empik\.com$/, ['mpShopId']],
+  [/(^|\.)amazon\.[a-z.]+$/, ['th', 'psc']],
+]
+
 /** Drops the fragment and tracking parameters so the same page is recognised twice. */
 export function normalizeUrl(pageUrl: string): string {
   const url = new URL(pageUrl)
   url.hash = ''
+  const keep = MARKETPLACE_PARAMS.find(([host]) => host.test(url.hostname))?.[1]
   for (const key of [...url.searchParams.keys()]) {
-    if (/^(utm_|gclid$|fbclid$|srsltid$)/i.test(key)) url.searchParams.delete(key)
+    if (keep ? !keep.includes(key) : TRACKING_PARAM.test(key)) url.searchParams.delete(key)
   }
   return url.toString()
 }

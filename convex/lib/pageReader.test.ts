@@ -82,8 +82,15 @@ describe('parseDecimal', () => {
 
 describe('urls', () => {
   it('drops tracking parameters and the fragment but keeps the variant', () => {
-    expect(normalizeUrl(`${BIKE_URL}&utm_source=x&gclid=1#opinie`)).toBe(BIKE_URL)
+    expect(normalizeUrl(`${BIKE_URL}&utm_source=x&gclid=1&gad_source=1&gbraid=0A#opinie`)).toBe(BIKE_URL)
   })
+
+  it.each([
+    ['https://allegro.pl/produkt/lampa?offerId=18&reco_id=d5&sid=34', 'https://allegro.pl/produkt/lampa?offerId=18'],
+    ['https://www.empik.com/lampa,p1,p?mpShopId=7&gclsrc=aw.ds', 'https://www.empik.com/lampa,p1,p?mpShopId=7'],
+    ['https://www.amazon.pl/dp/B0?tag=x&hvadid=1&th=1&psc=1', 'https://www.amazon.pl/dp/B0?th=1&psc=1'],
+    ['https://notallegro.pl/p?sid=34', 'https://notallegro.pl/p?sid=34'],
+  ])('keeps only the offer or variant on marketplaces: %s', (url, clean) => expect(normalizeUrl(url)).toBe(clean))
 
   it.each([
     ['https://www.x-kom.pl/p/1', 'PL'],
