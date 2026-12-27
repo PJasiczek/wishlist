@@ -1,7 +1,9 @@
 import { ConvexError, v } from 'convex/values'
-import { internalMutation, mutation, type MutationCtx } from './_generated/server'
+import { internalMutation, mutation, query, type MutationCtx } from './_generated/server'
 import type { Id } from './_generated/dataModel'
 import { countryFromUrl, normalizeUrl, shopFromUrl, type Money } from './lib/pageReader'
+import { effectivePhoto } from './lib/productImages'
+import { seenPricePatch } from './lib/seenPrice'
 import { recordCheck } from './prices'
 import { money, priceSource } from './validators'
 
@@ -57,6 +59,32 @@ export const updatePrice = mutation({
     if (!offer) throw new ConvexError('This shop is no longer on the list.')
     if (offer.priceSource !== 'manual' && offer.state !== 'forbidden') throw new ConvexError('This price is read from the shop page.')
     await ctx.db.patch(offerId, { price, priceSource: 'manual', state: undefined, checkedAt: Date.now() })
+    await recordCheck(ctx, offer.productId)
+  },
+})
+
+// The saved offer behind a shop page, if any, with what the "Add to Wishlist" window shows.
+export const byUrl = query({
+  args: { url: v.string() },
+  handler: async (ctx, { url }) => {
+    const offer = await ctx.db
+      .query('offers')
+      .withIndex('by_url', (q) => q.eq('url', normalizeUrl(url)))
+      .first()
+    const product = offer && (await ctx.db.get(offer.productId))
+    if (!product) return null
+    return { offerId: offer._id, productId: product._id, price: offer.price, name: product.name, imageUrl: await effectivePhoto(ctx, product) }
+  },
+})
+
+// Saves a price seen on the shop page in the user's own browser. Unlike updatePrice, it
+// works for every offer, because the reading comes from a page the user has open.
+export const saveSeenPrice = mutation({
+  args: { offerId: v.id('offers'), price: money, priceSource, inStock: v.optional(v.boolean()) },
+  handler: async (ctx, { offerId, ...seen }) => {
+    const offer = await ctx.db.get(offerId)
+    if (!offer) throw new ConvexError('This shop is no longer on the list.')
+    await ctx.db.patch(offerId, seenPricePatch(offer, seen, Date.now()))
     await recordCheck(ctx, offer.productId)
   },
 })
