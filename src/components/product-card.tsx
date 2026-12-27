@@ -9,13 +9,15 @@ import { formatMoney } from '@/lib/money'
 import { isAtLowest, priceChange } from '@/lib/price-change'
 import { cn } from '@/lib/utils'
 import { ProductCategory } from '@/components/categories'
+import { PriceUpdateLabel } from '@/components/price-update-label'
 import { ProductImage } from '@/components/product-image'
 import { MoveHandle, type ProductMover } from '@/components/move-product'
 
 export type ListedProduct = FunctionReturnType<typeof api.products.list>[number]
 
 // Variant A: a framed photo, name, the shop with the
-// lowest price, that price in PLN (plus the original if foreign), its change and a sparkline.
+// lowest price, that price in PLN (plus the original if foreign), its change, how it's kept
+// up to date and a sparkline.
 export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: { product: ListedProduct; mover: ProductMover; categoryName?: string }) {
   const offer = product.lowestOffer
   const change = priceChange(product)
@@ -33,11 +35,6 @@ export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: 
           {isAtLowest(product) && (
             <span className="wishlist-badge rounded-full border border-price-down/40 bg-background/85 px-2.5 py-1 text-xs font-medium text-price-down">
               <span aria-hidden="true">↓ </span>Lowest since added
-            </span>
-          )}
-          {offer?.priceSource === 'manual' && (
-            <span className="wishlist-badge rounded-full border bg-background/85 px-2.5 py-1 text-xs font-medium">
-              Price entered by you
             </span>
           )}
         </div>
@@ -82,6 +79,7 @@ export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: 
             {foreign && <span className="ml-1.5 text-xs text-muted-foreground">{formatMoney(foreign)}</span>}
           </p>
           {change && product.history.length > 1 && <PriceDelta change={change} />}
+          {offer && <PriceUpdateLabel offer={offer} className="mt-4" />}
         </div>
         <Sparkline
           values={product.history}

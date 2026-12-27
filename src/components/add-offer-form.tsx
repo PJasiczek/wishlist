@@ -65,7 +65,7 @@ export function AddOfferForm({ productId }: { productId: Id<'products'> }) {
       if (!manualFor) return
       const money = parseMoneyInput(price, currency)
       if (!money) return setStatus('Enter the price as a number, for example 5999 or 5 999,00.')
-      done(await addOffer({ productId, url: manualFor.url, price: money, priceSource: 'manual' }), shopFromUrl(manualFor.url))
+      done(await addOffer({ productId, url: manualFor.url, price: money, priceSource: 'manual', manualReason: manualFor.reason }), shopFromUrl(manualFor.url))
     })
 
   return (

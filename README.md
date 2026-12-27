@@ -26,10 +26,13 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 - **Add by link.** Paste a product URL from a Polish or EU shop. The app reads the schema.org `Product` block that most shops publish for Google (JSON-LD or microdata), or Open Graph price tags. Tracking parameters are removed from the link. There is no per-shop parser.
 - **Add from the browser.** Some shops, such as Allegro and Media Expert, block our server but open fine in your browser. Drag the **Add to Wishlist** bookmark from under the add field to your bookmarks bar, then click it on a product page. A small window shows what it read, and nothing is saved until you confirm. On a product you already track, it offers the new price instead. The app has to be running.
 - **Rename a product.** Shop names are often long or cluttered. Use **Rename** on the product page to give a product your own name of up to 200 characters. Its shops, prices and history stay as they are.
-- **Manual price when a shop blocks reading.** If the page won't load or has no price, the product is still added and you type the price in PLN, EUR or USD. It's marked "Price entered by you" and you can update it later. A price you paste or type with a dot is rewritten with a decimal comma, so `5,999.00` becomes `5999,00`.
+- **Manual price when a shop blocks reading.** If the page won't load or has no price, the product is still added and you type the price in PLN, EUR or USD. It's marked "Manual" and you can update it later. A price you paste or type with a dot is rewritten with a decimal comma, so `5,999.00` becomes `5999,00`.
 - **Polish price format.** Prices use a decimal comma and put the currency code after the amount, for example `12 999,50 PLN` or `198,90 EUR`.
 - **Several shops per product.** Add the same product from another shop. The card shows the cheapest offer, compared in PLN.
 - **Daily price check.** A Convex cron runs at 04:00 UTC, refreshes NBP rates and re-reads every page-based offer on the main wishlist. Fragrance prices refresh only on demand.
+- **Price alerts.** The bell in the sidebar opens Updates (`/updates`). A check adds an alert when the lowest price drops by 5% or more, reaches the target price you set on the product page, or a product is back in stock. A drop of 50% or more asks you to check the price first, because it is often a misread page.
+- **Prices to check.** Updates also lists prices you keep yourself that are 14 days old, shops that couldn't be read 3 times in a row, and dead links, which you can replace there.
+- **Automatic or manual.** Every card says how its price is updated and when, and why a manual one can't be automatic. After 3 failed daily checks in a row an offer becomes manual and its shop is no longer asked. **Try automatic checks** on the product page switches it back if the page can be read. Filter the list with **Updates**.
 - **Price history.** Each product page has a step chart with 30 days, 90 days and all-time ranges, the lowest and highest price, and a "Show data as a table" view.
 - **Categories.** Create, rename and delete categories from the collection actions menu. Products appear on category shelves. Each shelf and the whole collection show the sum of current lowest prices in PLN. Select a category to narrow the list and add new products to it. Deleting a category moves its products to Uncategorized and keeps their price history.
 - **Saved sizes.** Save an optional clothing size from XXS to XXXL or One Size in Clothing and Clothing & accessories. Shoes supports EU sizes from 20 to 50 in half-size steps. Change category and size from a card or product page. Moving to a different category type or deleting the category clears the saved size. Sizes are personal notes, not shop availability checks.
@@ -159,17 +162,18 @@ pnpm dev
 
 ```
 convex/
-  schema.ts          products, categories, offers, priceChecks, rates, perfumes, shops, shopCategories
+  schema.ts          products, categories, offers, priceChecks, alerts, rates, perfumes, shops, shopCategories
   products.ts        products, categories, sizes, photos and fragrance ranking
   offers.ts          add a shop, update a price, find an offer by its page, remove a shop
   shops.ts           saved shops and their categories (Shops tab)
   shopLinks.ts       saved shops matched with tracked offers by domain
-  prices.ts          price checks and the daily run
+  prices.ts          price checks, alerts and the daily run
+  updates.ts         price alerts and offers that need a check (Updates page)
   rates.ts           NBP exchange rates
   crons.ts           daily check at 04:00 UTC
   lib/               page reader, robots.txt, currency, categories, sizes, photos (with tests)
 src/
-  routes/            home list, the product page, Shops and the Add to Wishlist window
+  routes/            home list, the product page, Shops, Updates and the Add to Wishlist window
   components/        cards, forms, categories, photos, fragrance ranking, price charts
   lib/               money formatting, list filters, chart math (with tests)
 docs/

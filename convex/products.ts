@@ -7,7 +7,7 @@ import { loadRates } from './rates'
 import { toPln } from './lib/currency'
 import { normalizeUrl } from './lib/pageReader'
 import { insertOffer } from './offers'
-import { money, priceSource, productInfo } from './validators'
+import { manualReason, money, priceSource, productInfo } from './validators'
 import { productSize, validateSize } from './lib/sizes'
 import { saveCategory as saveCategoryHandler, deleteCategory as deleteCategoryHandler, setCategory as setCategoryHandler } from './lib/categories'
 import { renameProduct } from './lib/productName'
@@ -202,6 +202,7 @@ export const add = mutation({
     product: productInfo,
     price: v.optional(money),
     priceSource,
+    manualReason: v.optional(manualReason),
     inStock: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
@@ -215,8 +216,8 @@ export const add = mutation({
     if (args.categoryId && !category) throw new ConvexError('Category no longer exists. Choose another category.')
     validateSize(args.size, category?.normalizedName)
     const productId = await ctx.db.insert('products', { ...args.product, categoryId: args.categoryId, size: args.size })
-    const { url, price, priceSource, inStock } = args
-    await insertOffer(ctx, { productId, url, price, priceSource, inStock })
+    const { url, price, priceSource, manualReason, inStock } = args
+    await insertOffer(ctx, { productId, url, price, priceSource, manualReason, inStock })
     // The first point of the price history. Without a rate for the currency yet, fetch
     // rates first and record right after.
     if (!(await recordCheck(ctx, productId))) {
@@ -226,7 +227,17 @@ export const add = mutation({
   },
 })
 
-// Deletes a product together with its offers and price history.
+// The price in PLN (grosze) worth an alert; leave it out to remove the target.
+export const setTarget = mutation({
+  args: { productId: v.id('products'), targetPln: v.optional(v.number()) },
+  handler: async (ctx, { productId, targetPln }) => {
+    if (targetPln !== undefined && (!Number.isSafeInteger(targetPln) || targetPln <= 0)) throw new ConvexError('Enter a valid price in PLN.')
+    if (!(await ctx.db.get(productId))) throw new ConvexError('Product not found.')
+    await ctx.db.patch(productId, { targetPln })
+  },
+})
+
+// Deletes a product together with its offers, price history and alerts.
 export const remove = mutation({
   args: { productId: v.id('products') },
   handler: async (ctx, { productId }) => {
@@ -240,7 +251,8 @@ export const remove = mutation({
       .query('priceChecks')
       .withIndex('by_product_time', (q) => q.eq('productId', productId))
       .collect()
-    await Promise.all([...offers, ...checks].map((row) => ctx.db.delete(row._id)))
+    const alerts = await ctx.db.query('alerts').withIndex('by_product', (q) => q.eq('productId', productId)).collect()
+    await Promise.all([...offers, ...checks, ...alerts].map((row) => ctx.db.delete(row._id)))
     await ctx.db.delete(productId)
   },
 })

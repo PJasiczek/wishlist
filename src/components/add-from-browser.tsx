@@ -82,6 +82,7 @@ function ConfirmForm({ page: { url, reading }, saved, onDone }: { page: SentPage
       }
       const result = await addProduct({
         url, categoryId, priceSource, inStock, price: money,
+        manualReason: reading.kind === 'no-price' ? reading.kind : undefined,
         size: sizeFromInput(size.value, category?.name),
         product: { ...product, name: name.trim() },
       })

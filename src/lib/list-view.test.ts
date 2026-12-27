@@ -23,6 +23,14 @@ describe('applyListView', () => {
     expect(names(applyListView(all, { sort: 'price' }))).toEqual(['shoes', 'kettle', 'bike'])
   })
 
+  it('narrows the list and its counts by how prices are updated', () => {
+    const manual = { ...bike, lowestOffer: { priceSource: 'manual' as const } }
+    const auto = { ...kettle, lowestOffer: { priceSource: 'page' as const, state: 'ok' as const } }
+    expect(names(applyListView([manual, auto], { updates: 'manual' }))).toEqual(['bike'])
+    expect(countByFilter([manual, auto], { updates: 'auto' })).toEqual({ all: 1, dropped: 1, lowest: 0 })
+    expect(parseListSearch({ updates: 'nonsense' }).updates).toBeUndefined()
+  })
+
   it('counts each filter', () => {
     expect(countByFilter(all)).toEqual({ all: 3, dropped: 2, lowest: 1 })
   })
@@ -65,8 +73,8 @@ describe('category and price filters', () => {
     expect(names(all)).toEqual(['bike', 'shoes', 'kettle'])
   })
   it('counts price filters only inside the category, independent of the active price filter', () => {
-    expect(countByFilter(all, 'sport')).toEqual({ all: 2, dropped: 1, lowest: 1 })
-    expect(countByFilter(all, 'missing')).toEqual({ all: 0, dropped: 0, lowest: 0 })
+    expect(countByFilter(all, { category: 'sport' })).toEqual({ all: 2, dropped: 1, lowest: 1 })
+    expect(countByFilter(all, { category: 'missing' })).toEqual({ all: 0, dropped: 0, lowest: 0 })
   })
   it('keeps existing products available under Uncategorized', () => {
     expect(names(applyListView([...all, kettle], { category: 'uncategorized' }))).toEqual(['kettle'])

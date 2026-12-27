@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
-import { money, offerState, priceSource, productInfo } from './validators'
+import { manualReason, money, offerState, priceSource, productInfo } from './validators'
 import { productSize } from './lib/sizes'
 
 export default defineSchema({
@@ -37,6 +37,7 @@ export default defineSchema({
     lowestOfferId: v.optional(v.id('offers')),
     lowestEverPln: v.optional(v.number()),
     firstPln: v.optional(v.number()),
+    targetPln: v.optional(v.number()), // alert when the lowest price reaches it
   }).index('by_category', ['categoryId']),
 
   // One row per shop page tracked for a product.
@@ -49,7 +50,10 @@ export default defineSchema({
     priceSource,
     inStock: v.optional(v.boolean()),
     state: v.optional(offerState),
-    checkedAt: v.number(),
+    checkedAt: v.number(), // last check, failed ones included
+    readAt: v.optional(v.number()), // last time the price was read or entered
+    failures: v.optional(v.number()), // failed daily checks in a row
+    manualReason: v.optional(manualReason), // unknown for offers saved before this field
   })
     .index('by_product', ['productId'])
     .index('by_url', ['url'])
@@ -79,6 +83,18 @@ export default defineSchema({
     lowestPln: v.number(),
     offerId: v.id('offers'),
   }).index('by_product_time', ['productId', 'checkedAt']),
+
+  // Good news found by a price check, shown on the Updates page.
+  alerts: defineTable({
+    productId: v.id('products'),
+    shop: v.string(),
+    kind: v.union(v.literal('drop'), v.literal('target'), v.literal('stock')),
+    pln: v.optional(v.number()),
+    previousPln: v.optional(v.number()),
+    seen: v.boolean(),
+  })
+    .index('by_seen', ['seen'])
+    .index('by_product', ['productId']),
 
   // Average NBP rates (table A), refreshed before each daily price check.
   rates: defineTable({

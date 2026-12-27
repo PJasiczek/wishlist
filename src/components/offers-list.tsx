@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useMutation } from 'convex/react'
+import { useAction, useMutation } from 'convex/react'
 import { useQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { Link } from '@tanstack/react-router'
@@ -10,8 +10,11 @@ import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { AddOfferForm } from '@/components/add-offer-form'
 import { PriceFields } from '@/components/price-fields'
+import { PriceUpdateLabel } from '@/components/price-update-label'
+import { ReplaceLinkForm } from '@/components/replace-link-form'
 import { Button } from '@/components/ui/button'
 import { formatMoney, parseMoneyInput } from '@/lib/money'
+import { MANUAL_REASONS } from '@/lib/price-updates'
 
 type Offer = NonNullable<FunctionReturnType<typeof api.products.get>>['offers'][number]
 type SavedShop = FunctionReturnType<typeof api.shopLinks.saved>[number]
@@ -121,7 +124,13 @@ function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: bo
   const [confirmingRemove, setConfirmingRemove] = useState(false)
   const [error, setError] = useState('')
   const removeOffer = useMutation(api.offers.remove)
+  const tryAutomatic = useAction(api.prices.tryAutomatic)
+  const [replacing, setReplacing] = useState(false)
+  const [trying, setTrying] = useState(false)
+  const [status, setStatus] = useState('')
+  const shopRef = useRef<HTMLSpanElement>(null)
   const confirmRef = useRef<HTMLButtonElement>(null)
+  const dead = offer.state === 'gone' || offer.manualReason === 'gone'
 
   // Keep keyboard focus on the confirm button that replaces Remove.
   useEffect(() => {
@@ -131,13 +140,18 @@ function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: bo
   return (
     <li className="border-t px-5 py-3 first:border-t-0">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="min-w-40 font-medium">
+        <span ref={shopRef} tabIndex={-1} className="min-w-40 font-medium">
           {offer.shop}
           {offer.country && (
             <span className="ml-1.5 rounded border px-1 py-px align-[1px] font-semibold tracking-wide text-[0.625rem]">{offer.country}</span>
           )}
         </span>
-        <span className="flex-1 text-sm text-muted-foreground">{stateText(offer)}</span>
+        <div className="min-w-48 flex-1">
+          <PriceUpdateLabel offer={offer} />
+          {!dead && offer.inStock !== undefined && (
+            <p className="mt-1 text-sm text-muted-foreground">{offer.inStock ? 'In stock' : 'Out of stock'}</p>
+          )}
+        </div>
         {savedShop !== undefined && <ShopState offer={offer} savedShop={savedShop} />}
         <span className="tabular-nums font-medium">
           {offer.pln !== undefined ? formatMoney({ amount: offer.pln, currency: 'PLN' }) : '–'}
@@ -154,6 +168,30 @@ function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: bo
           {(offer.priceSource === 'manual' || offer.state === 'forbidden') && !editing && (
             <Button variant="ghost" onClick={() => setEditing(true)} aria-label={`Update price at ${offer.shop}`}>
               Update price
+            </Button>
+          )}
+          {offer.priceSource === 'manual' && !dead && (
+            <Button variant="ghost" disabled={trying} aria-label={`Try automatic checks at ${offer.shop}`} onClick={async () => {
+              setTrying(true)
+              setError('')
+              setStatus('Reading the shop page…')
+              try {
+                const kind = await tryAutomatic({ offerId: offer._id })
+                setStatus(kind === 'full' ? 'It worked. We check this price daily now.' : `${MANUAL_REASONS[kind]}. The price stays manual.`)
+                if (kind === 'full') shopRef.current?.focus() // the button is gone now
+              } catch (e) {
+                setStatus('')
+                setError(e instanceof ConvexError ? String(e.data) : 'Something went wrong. Try again.')
+              } finally {
+                setTrying(false)
+              }
+            }}>
+              Try automatic checks
+            </Button>
+          )}
+          {dead && !replacing && (
+            <Button variant="ghost" onClick={() => setReplacing(true)} aria-label={`Replace link to ${offer.shop}`}>
+              Replace link
             </Button>
           )}
           {canRemove && !confirmingRemove && (
@@ -185,6 +223,15 @@ function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: bo
         </span>
       </div>
       {editing && <UpdatePriceForm offer={offer} onDone={() => setEditing(false)} />}
+      {replacing && <ReplaceLinkForm offerId={offer._id} name={offer.shop} onDone={(message) => {
+        setReplacing(false)
+        setStatus(message)
+        shopRef.current?.focus()
+      }} onCancel={() => {
+        setReplacing(false)
+        shopRef.current?.focus()
+      }} />}
+      <p role="status" className="mt-1 text-sm empty:hidden">{status}</p>
       {error && (
         <p role="alert" className="mt-1 text-sm text-destructive">
           {error}
@@ -192,16 +239,6 @@ function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: bo
       )}
     </li>
   )
-}
-
-function stateText(offer: Offer): string {
-  if (offer.priceSource === 'manual') return 'Price entered by you'
-  if (offer.state === 'forbidden') return "This shop doesn't allow automatic price checks, showing the last known price"
-  if (offer.state === 'gone') return 'This link no longer leads to the product, showing the last known price'
-  if (offer.state === 'unreadable') return "Can't read the price right now, showing the last known one"
-  if (offer.inStock === false) return 'Out of stock'
-  if (offer.inStock === true) return 'In stock'
-  return ''
 }
 
 function UpdatePriceForm({ offer, onDone }: { offer: Offer; onDone: () => void }) {

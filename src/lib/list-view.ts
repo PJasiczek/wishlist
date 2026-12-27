@@ -1,27 +1,36 @@
+import type { Doc } from '../../convex/_generated/dataModel'
+import { updateMode, type UpdateMode } from '../../convex/lib/offerUpdates'
 import { isAtLowest, priceChange } from './price-change'
 
-// Filter and sort options for the home list. They live in the URL (?filter=…&sort=…),
+// Filter and sort options for the home list. They live in the URL (?filter=…&updates=…&sort=…),
 // so a view can be bookmarked; unknown values fall back to the defaults.
 export const FILTERS = ['all', 'dropped', 'lowest'] as const
 export const SORTS = ['order', 'added', 'drop', 'price'] as const
+export const UPDATE_MODES = ['auto', 'failing', 'manual'] as const satisfies readonly UpdateMode[]
 export type Filter = (typeof FILTERS)[number]
 export type Sort = (typeof SORTS)[number]
 
-export type ListSearch = { filter?: Filter; sort?: Sort; view?: 'perfumes'; category?: string }
+export type ListSearch = { filter?: Filter; updates?: UpdateMode; sort?: Sort; view?: 'perfumes'; category?: string }
 
 export function parseListSearch(search: Record<string, unknown>): ListSearch {
   return {
     ...(typeof search.category === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(search.category) ? { category: search.category } : {}),
     ...(search.view === 'perfumes' ? { view: 'perfumes' as const } : {}),
     filter: FILTERS.find((f) => f !== 'all' && f === search.filter),
+    updates: UPDATE_MODES.find((mode) => mode === search.updates),
     sort: SORTS.find((s) => s !== 'order' && s === search.sort),
   }
 }
 
-type Listed = { _creationTime: number; position?: number; firstPln?: number; lowestPln?: number; lowestEverPln?: number; categoryId?: string }
+type Listed = { _creationTime: number; position?: number; firstPln?: number; lowestPln?: number; lowestEverPln?: number; categoryId?: string; lowestOffer?: Pick<Doc<'offers'>, 'priceSource' | 'state'> }
 
 export function inCategory<T extends Listed>(products: T[], category?: string): T[] {
   return category ? products.filter((product) => category === 'uncategorized' ? !product.categoryId : product.categoryId === category) : products
+}
+
+/** Products whose cheapest offer is kept up to date this way. */
+function updatedBy<T extends Listed>(products: T[], mode?: UpdateMode): T[] {
+  return mode ? products.filter(({ lowestOffer }) => lowestOffer && updateMode(lowestOffer) === mode) : products
 }
 
 const matches: Record<Filter, (p: Listed) => boolean> = {
@@ -30,8 +39,8 @@ const matches: Record<Filter, (p: Listed) => boolean> = {
   lowest: isAtLowest,
 }
 
-export function countByFilter(items: Listed[], category?: string): Record<Filter, number> {
-  const products = inCategory(items, category)
+export function countByFilter(items: Listed[], { category, updates }: Pick<ListSearch, 'category' | 'updates'> = {}): Record<Filter, number> {
+  const products = updatedBy(inCategory(items, category), updates)
   return {
     all: products.length,
     dropped: products.filter(matches.dropped).length,
@@ -56,7 +65,7 @@ export function positionAt(others: Listed[], index: number): number | undefined 
 }
 
 /** Filters, then sorts. "drop" puts the biggest relative drop first; "price" is cheapest first. */
-export function applyListView<T extends Listed>(products: T[], { filter = 'all', sort = 'order', category }: ListSearch): T[] {
+export function applyListView<T extends Listed>(products: T[], { filter = 'all', updates, sort = 'order', category }: ListSearch): T[] {
   const dropOf = (p: Listed) => {
     const change = priceChange(p)
     return change ? change.difference / (p.firstPln ?? 1) : 0
@@ -67,7 +76,7 @@ export function applyListView<T extends Listed>(products: T[], { filter = 'all',
     drop: (a, b) => dropOf(a) - dropOf(b),
     price: (a, b) => (a.lowestPln ?? Infinity) - (b.lowestPln ?? Infinity),
   }
-  return inCategory(products, category).filter(matches[filter]).sort(compare[sort])
+  return updatedBy(inCategory(products, category), updates).filter(matches[filter]).sort(compare[sort])
 }
 
 /**

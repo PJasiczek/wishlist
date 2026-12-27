@@ -12,6 +12,9 @@ export const priceSource = v.union(v.literal('page'), v.literal('manual'))
 // shop's rules don't allow automated reading.
 export const offerState = v.union(v.literal('ok'), v.literal('unreadable'), v.literal('gone'), v.literal('forbidden'))
 
+// Why a price is kept up to date by hand. Same words as the readings in lib/shopPage.ts.
+export const manualReason = v.union(v.literal('blocked'), v.literal('forbidden'), v.literal('no-price'), v.literal('gone'))
+
 export const productInfo = v.object({
   name: v.string(),
   brand: v.optional(v.string()),
