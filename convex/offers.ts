@@ -2,16 +2,19 @@ import { ConvexError, v } from 'convex/values'
 import { internalMutation, mutation, query, type MutationCtx } from './_generated/server'
 import type { Id } from './_generated/dataModel'
 import { countryFromUrl, normalizeUrl, shopFromUrl, type Money } from './lib/pageReader'
+import { confirmedAt, type ManualReason } from './lib/offerUpdates'
 import { effectivePhoto } from './lib/productImages'
 import { seenPricePatch } from './lib/seenPrice'
 import { recordCheck } from './prices'
-import { money, priceSource } from './validators'
+import { assertPublicHttpUrl } from './lib/shopPage'
+import { manualReason, money, priceSource } from './validators'
 
 type NewOffer = {
   productId: Id<'products'>
   url: string
   price?: Money
   priceSource: 'page' | 'manual'
+  manualReason?: ManualReason
   inStock?: boolean
 }
 
@@ -29,6 +32,7 @@ export async function insertOffer(ctx: MutationCtx, offer: NewOffer) {
     shop: shopFromUrl(url),
     country: countryFromUrl(url),
     checkedAt: Date.now(),
+    readAt: Date.now(),
   })
   return { status: 'added' as const, productId: offer.productId }
 }
@@ -40,6 +44,7 @@ export const add = mutation({
     url: v.string(),
     price: v.optional(money),
     priceSource,
+    manualReason: v.optional(manualReason),
     inStock: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
@@ -58,8 +63,27 @@ export const updatePrice = mutation({
     const offer = await ctx.db.get(offerId)
     if (!offer) throw new ConvexError('This shop is no longer on the list.')
     if (offer.priceSource !== 'manual' && offer.state !== 'forbidden') throw new ConvexError('This price is read from the shop page.')
-    await ctx.db.patch(offerId, { price, priceSource: 'manual', state: undefined, checkedAt: Date.now() })
+    await ctx.db.patch(offerId, {
+      price, priceSource: 'manual', state: undefined, checkedAt: Date.now(), readAt: Date.now(), failures: undefined,
+      manualReason: offer.state === 'forbidden' ? 'forbidden' : offer.manualReason,
+    })
     await recordCheck(ctx, offer.productId)
+  },
+})
+
+// Points an offer at a new page when its link died. The price stays until it's read or
+// entered again; prices.tryAutomatic is called right after to find out which it will be.
+export const replaceUrl = mutation({
+  args: { offerId: v.id('offers'), url: v.string() },
+  handler: async (ctx, args) => {
+    const offer = await ctx.db.get(args.offerId)
+    if (!offer) throw new ConvexError('This shop is no longer on the list.')
+    const url = normalizeUrl(assertPublicHttpUrl(args.url))
+    const existing = await ctx.db.query('offers').withIndex('by_url', (q) => q.eq('url', url)).first()
+    if (existing) throw new ConvexError(existing._id === offer._id ? 'This is the link we already have.' : 'This page is already on your list.')
+    await ctx.db.patch(offer._id, {
+      url, shop: shopFromUrl(url), country: countryFromUrl(url), readAt: confirmedAt(offer), state: undefined, failures: undefined, manualReason: undefined,
+    })
   },
 })
 
