@@ -23,7 +23,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 
 ## Features
 
-- **Add by link.** Paste a product URL from a Polish or EU shop. The app reads the schema.org `Product` block that most shops publish for Google, and falls back to Open Graph price tags. There is no per-shop parser.
+- **Add by link.** Paste a product URL from a Polish or EU shop. The app reads the schema.org `Product` block that most shops publish for Google (JSON-LD or microdata), or Open Graph price tags. Tracking parameters are removed from the link. There is no per-shop parser.
 - **Rename a product.** Shop names are often long or cluttered. Use **Rename** on the product page to give a product your own name of up to 200 characters. Its shops, prices and history stay as they are.
 - **Manual price when a shop blocks reading.** If the page won't load or has no price, the product is still added and you type the price in PLN, EUR or USD. It's marked "Price entered by you" and you can update it later. A price you paste or type with a dot is rewritten with a decimal comma, so `5,999.00` becomes `5999,00`.
 - **Polish price format.** Prices use a decimal comma and put the currency code after the amount, for example `12 999,50 PLN` or `198,90 EUR`.
@@ -101,7 +101,7 @@ flowchart LR
   E --> I[Lowest price in PLN<br>+ price history]
 ```
 
-The fetcher sends an honest User-Agent, makes one request per offer per day and skips any page that `robots.txt` disallows. Prices are stored in the shop's own currency as integers in minor units. The PLN value is computed at check time and saved with the check, so old history doesn't shift when exchange rates move.
+The fetcher sends an honest User-Agent, makes one request per offer per day and skips any page that `robots.txt` disallows. Shops whose terms forbid bots are listed in `convex/lib/shopPage.ts` and never requested. An offer whose link stopped leading to the product says so instead of looking blocked. Prices are stored in the shop's own currency as integers in minor units. The PLN value is computed at check time and saved with the check, so old history doesn't shift when exchange rates move.
 
 > [!NOTE]
 > "Lowest price" means the lowest among the shops you track for that product, not the lowest on the internet. When a product has more than one shop, the card and the product page say "Lowest of N shops".

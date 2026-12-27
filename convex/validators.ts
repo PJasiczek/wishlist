@@ -7,6 +7,11 @@ export const money = v.object({ amount: v.number(), currency: v.string() })
 // because the shop blocks reading or shows no machine-readable price.
 export const priceSource = v.union(v.literal('page'), v.literal('manual'))
 
+// How the last check of a page-read offer went. In every state but "ok" the price is the
+// last known one: "unreadable" may pass, "gone" is a dead link, "forbidden" means the
+// shop's rules don't allow automated reading.
+export const offerState = v.union(v.literal('ok'), v.literal('unreadable'), v.literal('gone'), v.literal('forbidden'))
+
 export const productInfo = v.object({
   name: v.string(),
   brand: v.optional(v.string()),

@@ -1,20 +1,37 @@
 import { ConvexError } from 'convex/values'
-import { readIconUrl, readProductPage, readSiteName, suggestNameFromUrl, type PageReading } from './pageReader'
+import { readIconUrl, readProductPage, readSiteName, shopFromUrl, suggestNameFromUrl, type PageReading } from './pageReader'
 import { USER_AGENT, isAllowedByRobots } from './robots'
 
 const TIMEOUT_MS = 15_000
 
-/** Fetches a product page (respecting robots.txt) and reads it; any failure reads as blocked. */
-export async function readShopPage(url: string): Promise<PageReading> {
-  const blocked: PageReading = { kind: 'blocked', suggestedName: suggestNameFromUrl(url) }
+// Shops whose terms of use forbid bots outright, checked on 2026-12-27:
+// https://outdoorzy.pl/info/warunki-uzytkowania and https://www.logitech.com/tos/terms.html
+const NO_BOTS_HOSTS = ['outdoorzy.pl', 'logitechg.com', 'logitech.com']
+
+/**
+ * What we learned from a shop page. On top of PageReading: "forbidden" means the shop's terms
+ * or robots.txt rule out automated reading, "gone" that the link no longer leads to the product.
+ */
+export type ShopReading = PageReading | { kind: 'forbidden' | 'gone'; suggestedName: string }
+
+/** Fetches a product page (respecting the shop's rules) and reads it; other failures read as blocked. */
+export async function readShopPage(url: string): Promise<ShopReading> {
+  const suggestedName = suggestNameFromUrl(url)
+  const blocked: ShopReading = { kind: 'blocked', suggestedName }
   try {
     const { origin, pathname, search } = new URL(url)
+    if (NO_BOTS_HOSTS.includes(shopFromUrl(url))) return { kind: 'forbidden', suggestedName }
     const robots = await fetchText(`${origin}/robots.txt`)
-    if (robots.ok && !isAllowedByRobots(robots.body, pathname + search)) return blocked
+    if (robots.ok && !isAllowedByRobots(robots.body, pathname + search)) return { kind: 'forbidden', suggestedName }
 
     const page = await fetchText(url)
+    if (page.status === 404 || page.status === 410) return { kind: 'gone', suggestedName }
     if (!page.ok) return blocked
-    return readProductPage(page.body, url)
+    const reading = readProductPage(page.body, url)
+    // Shops often redirect a withdrawn product to a category or the home page. A redirect
+    // that keeps the last path segment is only a change of language or domain.
+    const movedAway = page.url !== '' && lastSegment(page.url) !== lastSegment(url)
+    return reading.kind !== 'full' && movedAway ? { kind: 'gone', suggestedName } : reading
   } catch {
     // Timeouts, DNS errors and TLS failures all mean the same thing to the user.
     return blocked
@@ -34,7 +51,9 @@ export async function readShopHome(url: string): Promise<{ name?: string; iconUr
   }
 }
 
-async function fetchText(url: string): Promise<{ ok: boolean; body: string }> {
+const lastSegment = (url: string) => new URL(url).pathname.split('/').filter(Boolean).at(-1)
+
+async function fetchText(url: string) {
   const res = await fetch(url, {
     headers: {
       'user-agent': USER_AGENT,
@@ -44,7 +63,7 @@ async function fetchText(url: string): Promise<{ ok: boolean; body: string }> {
     redirect: 'follow',
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
-  return { ok: res.ok, body: res.ok ? await res.text() : '' }
+  return { ok: res.ok, status: res.status, url: res.url, body: res.ok ? await res.text() : '' }
 }
 
 // Only public http(s) pages: keeps the reader from being pointed at local services.

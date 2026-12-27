@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
-import { money, priceSource, productInfo } from './validators'
+import { money, offerState, priceSource, productInfo } from './validators'
 import { productSize } from './lib/sizes'
 
 export default defineSchema({
@@ -48,8 +48,7 @@ export default defineSchema({
     price: v.optional(money), // last known price, in the shop's currency
     priceSource,
     inStock: v.optional(v.boolean()),
-    // "unreadable": the last daily check couldn't read the page; price is the last known one.
-    state: v.optional(v.union(v.literal('ok'), v.literal('unreadable'))),
+    state: v.optional(offerState),
     checkedAt: v.number(),
   })
     .index('by_product', ['productId'])

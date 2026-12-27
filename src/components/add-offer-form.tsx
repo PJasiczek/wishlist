@@ -4,6 +4,8 @@ import { ConvexError } from 'convex/values'
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { countryFromUrl, shopFromUrl } from '../../convex/lib/pageReader'
+import type { ShopReading } from '../../convex/lib/shopPage'
+import { noPriceReason } from '@/lib/no-price-reason'
 import { PriceFields } from '@/components/price-fields'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,7 +13,7 @@ import { toPageUrl } from '@/lib/links'
 import { parseMoneyInput } from '@/lib/money'
 
 // "Add another shop" under the offers. Same hybrid as adding a product: a readable page
-// is added at once; a blocked page or one without a price asks for the price by hand.
+// is added at once; any other page asks for the price by hand and says why.
 export function AddOfferForm({ productId }: { productId: Id<'products'> }) {
   const id = useId()
   const readPage = useAction(api.pages.read)
@@ -19,7 +21,7 @@ export function AddOfferForm({ productId }: { productId: Id<'products'> }) {
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
-  const [manualFor, setManualFor] = useState<{ url: string; blocked: boolean }>()
+  const [manualFor, setManualFor] = useState<{ url: string; reason: Exclude<ShopReading['kind'], 'full'> }>()
   const [price, setPrice] = useState('')
   const [currency, setCurrency] = useState('PLN')
 
@@ -53,7 +55,7 @@ export function AddOfferForm({ productId }: { productId: Id<'products'> }) {
         done(await addOffer({ productId, url: pageUrl, price: reading.price, priceSource: 'page', inStock: reading.inStock }), shopFromUrl(pageUrl))
         return
       }
-      setManualFor({ url: pageUrl, blocked: reading.kind === 'blocked' })
+      setManualFor({ url: pageUrl, reason: reading.kind })
       setCurrency(countryFromUrl(pageUrl) === 'PL' ? 'PLN' : 'EUR')
       setStatus('')
     })
@@ -99,9 +101,7 @@ export function AddOfferForm({ productId }: { productId: Id<'products'> }) {
         {manualFor && (
           <div className="grid gap-3 rounded-2xl border bg-card p-4">
             <p className="text-sm text-muted-foreground">
-              {manualFor.blocked
-                ? `${shopFromUrl(manualFor.url)} blocked our request, so enter its price yourself.`
-                : `We couldn't find a price on ${shopFromUrl(manualFor.url)}, so enter it yourself.`}
+              {noPriceReason(manualFor.reason, manualFor.url)} Enter it yourself.
             </p>
             <PriceFields price={price} currency={currency} onPriceChange={setPrice} onCurrencyChange={setCurrency} />
             <div className="flex gap-2">

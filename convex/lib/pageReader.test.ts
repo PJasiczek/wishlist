@@ -50,6 +50,34 @@ describe('readProductPage', () => {
     })
   })
 
+  // Structure of a Shoper product page (kropky.com, pancernik.eu).
+  const shoper = (price: string) => `<title>Miska</title>
+    <div itemscope itemtype="https://schema.org/Product"><h1 itemprop="name">Miska</h1>
+      <div itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+        <link itemprop="availability" href="https://schema.org/OutOfStock" />
+        ${price}<meta itemprop="priceCurrency" content="PLN">
+      </div></div>
+    <div itemscope itemtype="https://schema.org/Product">
+      <div itemprop="offers" itemscope itemtype="https://schema.org/Offer"><span itemprop="price">5.00</span></div></div>`
+
+  it('reads the price and availability from microdata', () => {
+    expect(readProductPage(shoper('<span class="none" itemprop="price">\n 120.00\n </span>'), 'https://kropky.com/miska')).toMatchObject({
+      kind: 'full', price: { amount: 12000, currency: 'PLN' }, inStock: false,
+    })
+  })
+
+  it('never takes the price of a related product', () => {
+    expect(readProductPage(shoper(''), 'https://kropky.com/miska').kind).toBe('no-price')
+  })
+
+  it('takes the sale price when the regular one is listed next to it', () => {
+    const spec = (type: string, price: string) => ({ priceType: `https://schema.org/${type}`, price, priceCurrency: 'PLN' })
+    const ld = { '@type': 'Product', name: 'Wanna', offers: [{ priceSpecification: [spec('ListPrice', '166.99'), spec('SalePrice', '133.59')] }] }
+    expect(readProductPage(`<script type="application/ld+json">${JSON.stringify(ld)}</script>`, 'https://4fizjo.pl/wanna')).toMatchObject({
+      kind: 'full', price: { amount: 13359, currency: 'PLN' },
+    })
+  })
+
   it('falls back to a name from the link when the page says nothing', () => {
     expect(readProductPage('<html></html>', BIKE_URL)).toEqual({
       kind: 'blocked',
@@ -82,8 +110,15 @@ describe('parseDecimal', () => {
 
 describe('urls', () => {
   it('drops tracking parameters and the fragment but keeps the variant', () => {
-    expect(normalizeUrl(`${BIKE_URL}&utm_source=x&gclid=1#opinie`)).toBe(BIKE_URL)
+    expect(normalizeUrl(`${BIKE_URL}&utm_source=x&gclid=1&gad_source=1&gbraid=0A#opinie`)).toBe(BIKE_URL)
   })
+
+  it.each([
+    ['https://allegro.pl/produkt/lampa?offerId=18&reco_id=d5&sid=34', 'https://allegro.pl/produkt/lampa?offerId=18'],
+    ['https://www.empik.com/lampa,p1,p?mpShopId=7&gclsrc=aw.ds', 'https://www.empik.com/lampa,p1,p?mpShopId=7'],
+    ['https://www.amazon.pl/dp/B0?tag=x&hvadid=1&th=1&psc=1', 'https://www.amazon.pl/dp/B0?th=1&psc=1'],
+    ['https://notallegro.pl/p?sid=34', 'https://notallegro.pl/p?sid=34'],
+  ])('keeps only the offer or variant on marketplaces: %s', (url, clean) => expect(normalizeUrl(url)).toBe(clean))
 
   it.each([
     ['https://www.x-kom.pl/p/1', 'PL'],

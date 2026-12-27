@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useMutation } from 'convex/react'
 import { api } from '../../convex/_generated/api'
-import { countryFromUrl, shopFromUrl, type PageReading } from '../../convex/lib/pageReader'
+import { countryFromUrl } from '../../convex/lib/pageReader'
+import type { ShopReading } from '../../convex/lib/shopPage'
+import { noPriceReason } from '@/lib/no-price-reason'
 import { SizeFields, useSizeDraft } from '@/components/size-fields'
 import { sizeFromInput } from '../../convex/lib/sizes'
 import type { ProductSize } from '../../convex/lib/sizes'
@@ -17,20 +19,20 @@ type Props = {
   categoryName?: string
   size?: ProductSize
   url: string
-  reading: Exclude<PageReading, { kind: 'full' }>
+  reading: Exclude<ShopReading, { kind: 'full' }>
   onCancel: () => void
   onAdded: (message: string) => void
 }
 
 // Shown when a shop page can't give us a price. If the page loaded we keep its name and
-// photo; if the shop blocked us we only have a name guessed from the link, so it's editable.
+// photo; if we couldn't read it we only have a name guessed from the link, so it's editable.
 export function ManualPriceForm({ url, reading, onCancel, onAdded, categoryId, categoryName, size: initialSize }: Props) {
   const id = useId()
   const size = useSizeDraft(categoryName, initialSize)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const addProduct = useMutation(api.products.add)
   const product = reading.kind === 'no-price' ? reading.product : undefined
-  const [name, setName] = useState(product?.name ?? (reading.kind === 'blocked' ? reading.suggestedName : ''))
+  const [name, setName] = useState(product?.name ?? (reading.kind === 'no-price' ? '' : reading.suggestedName))
   const [price, setPrice] = useState('')
   const [currency, setCurrency] = useState(countryFromUrl(url) === 'PL' ? 'PLN' : 'EUR')
   const [error, setError] = useState('')
@@ -75,10 +77,7 @@ export function ManualPriceForm({ url, reading, onCancel, onAdded, categoryId, c
         Enter the price yourself
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        {reading.kind === 'blocked'
-          ? `${shopFromUrl(url)} blocked our request, so we couldn't read the page.`
-          : `We found the product on ${shopFromUrl(url)} but not its price.`}{' '}
-        You can change the price later.
+        {noPriceReason(reading.kind, url)} You can change the price later.
       </p>
 
       <form
