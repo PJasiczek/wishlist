@@ -50,7 +50,6 @@ export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: 
         </div>
       )}
       <div className="flex flex-1 flex-col px-1 pt-4">
-        {product.brand && <p className="mb-2 text-xs tracking-widest text-muted-foreground uppercase">{product.brand}</p>}
         <h3 className="text-lg leading-snug font-medium tracking-tight">
           {/* Stretched link: the whole card opens the product page; Remove sits above it. */}
           <Link

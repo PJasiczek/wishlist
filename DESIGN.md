@@ -114,8 +114,10 @@ Placeholder text supplements a label rather than replacing it.
 ### Product cards
 
 Keep the reading order in [`ProductCard`](src/components/product-card.tsx):
-photo and status badges, brand when available, product name, shop context,
-price, price change, sparkline, and removal action. The move handle sits on the photo.
+photo and status badges, product name, shop context, price, price change,
+sparkline, and removal action. The move handle sits on the photo. Do not show the
+brand above the product name, here or on the product page: only some shops provide
+it, so cards would differ.
 
 The product-name link stretches across the card. The removal button sits above
 that link as a separate control. Preserve independent keyboard access and the

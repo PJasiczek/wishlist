@@ -68,8 +68,7 @@ function ProductPage() {
         </div>
 
         <div className="min-w-0">
-          {product.brand && <p className="text-sm text-muted-foreground">{product.brand}</p>}
-          <h1 className="mt-1 text-3xl leading-tight font-semibold tracking-tight lg:text-5xl">{product.name}</h1>
+          <h1 className="text-3xl leading-tight font-semibold tracking-tight lg:text-5xl">{product.name}</h1>
           <p className="mt-2 tabular-nums text-xs text-muted-foreground">
             {product.ean ? `EAN ${product.ean} · ` : ''}added {added}
           </p>
