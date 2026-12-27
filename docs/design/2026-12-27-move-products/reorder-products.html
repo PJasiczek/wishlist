@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reorder products</title>
+<meta name="claude:search" content="Static UI mocks for reordering product cards within a category, with three replacements for a scrolling move menu: moving in place with arrow buttons, a shelf map dialog, and a compact popover. Dark page with lime accents and a comparison table.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#000;color:#f3f5f7;font:16px/1.5 "Geist Variable",ui-sans-serif,system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+h2{font-size:22px;line-height:1.3;margin:56px 0 4px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:75ch}
+main>ul{margin:0 0 12px;padding-left:20px;max-width:75ch}
+a{color:#c5ff63}
+:focus-visible{outline:2px solid #c5ff63;outline-offset:2px}
+kbd{font:600 13px/1.4 ui-monospace,monospace;border:1px solid #84909d;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;margin-top:16px}
+.states>div{min-width:0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #454d58}
+
+/* Everything below approximates the shipped theme (src/styles.css). */
+.app{position:relative;border:1px solid #454d58;border-radius:16px;overflow:hidden;background:#090c0e;padding:16px;font-size:14px;line-height:1.4}
+.phone{max-width:340px}
+.shelf{position:relative;border-top:1px solid #454d58;padding:12px 0 18px}
+.shelf:first-child{border-top:0;padding-top:0}
+.name{font-size:18px;font-weight:600;margin-bottom:10px}
+.dim{color:#b3bac5;font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:12px}
+.card{position:relative;min-width:0;border:1px solid #303740;border-radius:18px;padding:8px;background:linear-gradient(155deg,#20262c,#11161b 36%,#0d1115)}
+.photo{height:104px;border-radius:13px;background:#dcdad5;color:#30363c;display:grid;place-items:center}
+.photo svg{width:62px;height:62px}
+.title{margin:8px 4px 0;font-weight:500;overflow-wrap:anywhere}
+.price{margin:4px;font-size:17px;font-weight:500}
+.grip{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #84909d;background:#090d11;color:#f3f5f7;display:grid;place-items:center}
+.grip svg{width:18px;height:18px}
+.focus{outline:3px solid #c5ff63;outline-offset:3px}
+.lifted{border:2px dashed #84909d;background:none;min-height:172px;display:grid;place-items:center;text-align:center;color:#b3bac5}
+.ghost{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:8px 14px 8px 8px;border:1px solid #c5ff63;border-radius:16px;background:#20262c;box-shadow:0 14px 30px #000c;font-weight:600}
+.thumb{flex:none;width:44px;height:44px;border-radius:11px;background:#dcdad5;color:#30363c;display:grid;place-items:center}
+.thumb svg{width:30px;height:30px}
+.cursor{flex:none;width:22px;height:22px}
+.target{outline:2px solid #c5ff63;outline-offset:-1px;border-radius:16px;background:#171e12;padding:12px;border-top-color:transparent}
+.drop{color:#d2ff80;font-weight:600;margin-bottom:10px}
+.slim{border:1px dashed #84909d;border-radius:14px;padding:12px;margin-top:10px}
+.menu{border:1px solid #68727f;border-radius:14px;background:#191d23;padding:6px;box-shadow:0 14px 30px #000c}
+.menu .head{padding:8px 12px;color:#b3bac5}
+.item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;padding:6px 12px;border-radius:9px}
+.item.on{background:#2b3322;outline:2px solid #c5ff63;outline-offset:-2px}
+.dock{margin:0 -16px -16px;padding:14px 16px 16px;border-top:1px solid #68727f;background:#191d23;box-shadow:0 -16px 30px #000a}
+.dockhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:16px;font-weight:600}
+.cancel{border:1px solid #84909d;border-radius:99px;min-height:44px;padding:10px 16px;font-size:14px;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:8px}
+.tile{min-height:64px;padding:9px 11px;border:1px solid #84909d;border-radius:13px;background:#0d1115;font-weight:600}
+.tile small,.item small{display:block;font-size:13px;font-weight:400;color:#b3bac5}
+.tile.here{border-style:dashed;background:none;color:#b3bac5}
+.tile.over{border-color:#c5ff63;box-shadow:0 0 0 2px #c5ff63;background:#2b3322}
+.tile.over small,.item.on small{color:#f3f5f7}
+.over-ghost{margin:-6px 0 0 24%;position:relative;z-index:2}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:64px;padding:9px 12px;border:1px solid #454d58;border-radius:14px;margin-top:8px}
+.row .label{flex:1 1 120px;font-size:16px;font-weight:600}
+.row.on{border-color:#c5ff63;box-shadow:0 0 0 1px #c5ff63;background:#171e12}
+.thumbs{display:flex;gap:6px}
+.slot{border:2px dashed #84909d;background:none}
+.toast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border:1px solid #68727f;border-radius:16px;background:#191d23;padding:10px 10px 10px 16px;font-size:15px}
+
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.insert::before{content:"";position:absolute;left:-9px;top:0;bottom:0;width:4px;border-radius:4px;background:#c5ff63}
+.held{margin:-34px 0 0 22%;position:relative;z-index:2;width:max-content;max-width:78%}
+.pos{color:#d2ff80;font-size:13px}
+.rules{margin:0;padding-left:20px}.rules li{margin-bottom:8px}
+.up{border-color:#c5ff63;box-shadow:0 0 0 1px #c5ff63,0 18px 30px #000c;transform:translateY(-6px)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-top:12px;padding:10px 10px 10px 16px;border:1px solid #68727f;border-radius:20px;background:#191d23;box-shadow:0 14px 30px #000c}
+.bar.flat{box-shadow:none}
+.where{display:grid}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.end{justify-content:flex-end}
+.round{width:44px;height:44px;border:1px solid #84909d;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.round.off{border-style:dashed;color:#9aa3af}
+.sep{width:1px;height:28px;background:#68727f}
+.done{border-radius:99px;min-height:44px;padding:11px 18px;background:#c5ff63;color:#0b0e11;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #84909d;border-radius:99px;min-height:44px;padding:11px 16px}
+.chip.sel{background:#c5ff63;border-color:#c5ff63;color:#0b0e11;font-weight:600}
+.map{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 10px}
+.thumb.big{width:64px;height:64px}
+.gap{width:44px;height:64px;border:1px dashed #84909d;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.gap.picked{width:auto;height:auto;padding:4px;border:2px solid #c5ff63;border-radius:15px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:480px){.photo{height:80px}.three{gap:14px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="5" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="9" cy="19" r="1.7"/><circle cx="15" cy="5" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="15" cy="19" r="1.7"/></g></symbol>
+  <symbol id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2L8.500 21z" fill="#fff" stroke="#000" stroke-width="1.500"/></symbol>
+  <symbol id="jacket" viewBox="0 0 48 48"><path d="M18 6l6 5 6-5 10 6 4 24-7 1-2-14v19H13V23l-2 14-7-1 4-24z" fill="currentColor"/><path d="M24 12v29" stroke="#dcdad5" stroke-width="2"/></symbol>
+  <symbol id="shirt" viewBox="0 0 48 48"><path d="M17 7c2 5 12 5 14 0l12 7-5 9-4-2v20H14V21l-4 2-5-9z" fill="currentColor"/></symbol>
+  <symbol id="phones" viewBox="0 0 48 48"><path d="M9 29v-5a15 15 0 0 1 30 0v5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="5" y="26" width="10" height="16" rx="4" fill="currentColor"/><rect x="33" y="26" width="10" height="16" rx="4" fill="currentColor"/></symbol>
+  <symbol id="helmet" viewBox="0 0 48 48"><path d="M4 31C5 15 16 9 26 10c11 1 17 10 18 20l-14 3z" fill="currentColor"/><path d="M14 27l5-10M24 27l3-12M33 27l1-9" stroke="#dcdad5" stroke-width="3"/><path d="M12 32l8 9 9-8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<main>
+<h1>Reorder products, and replace the "Move to" menu</h1>
+<p>Dragging onto a shelf (variant A of the first round) stays. This round adds order within a category and offers three replacements for the scrolling menu. These are static pictures, so nothing here responds. My pick is A.</p>
+
+<h2>Shared: dragging to a position</h2>
+<div class="states">
+  <div><div class="app" role="img" aria-label="Rain jacket is held between Merino T-shirt and Road helmet. A vertical lime line marks the gap, with the label Position 2 of 4. Its old place is a dashed gap.">
+    <div class="shelf"><div class="name">Clothing &amp; accessories <span class="dim">· 4</span></div>
+    <div class="cards three">
+      <div class="card"><div class="photo"><svg><use href="#shirt"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Merino T-shirt</div><div class="price">249 PLN</div></div>
+      <div class="card insert"><div class="photo"><svg><use href="#helmet"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Road helmet</div><div class="price">599 PLN</div></div>
+      <div class="card lifted">Moving<br>Rain jacket</div>
+    </div>
+    <div class="held"><div class="ghost"><span class="thumb"><svg><use href="#jacket"/></svg></span><span>Rain jacket<br><span class="pos">Position 2 of 4</span></span></div><svg class="cursor"><use href="#cursor"/></svg></div></div>
+  </div></div>
+  <div><ul class="rules">
+    <li>A lime line shows where the product will land, on its own shelf or on another one.</li>
+    <li>Sort gets a new default, "My order". It starts out identical to "Recently added", and new products go first.</li>
+    <li>With "Price" or "Biggest drop" selected, a drag only changes the category, because the sort decides the order.</li>
+    <li>Undo also restores the position.</li>
+  </ul></div>
+</div>
+
+<h2 id="a">A. Move in place</h2>
+<p>No list at all. Click the handle or press <kbd>Enter</kbd>, and the card lifts with a small control bar under it. The card itself moves through the page as you press the arrows, so you see the result before you confirm.</p>
+<div class="states">
+  <div><h3>Lifted, position 2 of 4</h3><div class="app" role="img" aria-label="Rain jacket is lifted with a lime outline, second on its shelf. A bar below reads Clothing and accessories, position 2 of 4, with four arrow buttons, Cancel and Done.">
+    <div class="shelf"><div class="name">Clothing &amp; accessories <span class="dim">· 4</span></div>
+    <div class="cards three">
+      <div class="card"><div class="photo"><svg><use href="#shirt"/></svg></div><div class="title">Merino T-shirt</div><div class="price">249 PLN</div></div>
+      <div class="card up"><div class="photo"><svg><use href="#jacket"/></svg></div><div class="title">Rain jacket</div><div class="price">899 PLN</div></div>
+      <div class="card"><div class="photo"><svg><use href="#helmet"/></svg></div><div class="title">Road helmet</div><div class="price">599 PLN</div></div>
+    </div>
+    <div class="bar"><div class="where"><b>Clothing &amp; accessories</b><span class="dim">Position 2 of 4</span></div>
+      <div class="ctl"><span class="round focus">←</span><span class="round">→</span><span class="sep"></span><span class="round">↑</span><span class="round">↓</span></div>
+      <div class="ctl"><span class="cancel">Cancel</span><span class="done">Done</span></div></div></div>
+  </div></div>
+  <div><h3>After ↓, on the next shelf</h3><div class="app" role="img" aria-label="Rain jacket now sits first on the Sport and outdoors shelf, still lifted. The bar reads Sport and outdoors, position 1 of 3, clears size M.">
+    <div class="shelf"><div class="name">Sport &amp; outdoors <span class="dim">· 2</span></div>
+    <div class="cards three">
+      <div class="card up"><div class="photo"><svg><use href="#jacket"/></svg></div><div class="title">Rain jacket</div><div class="price">899 PLN</div></div>
+      <div class="card"><div class="photo"><svg><use href="#helmet"/></svg></div><div class="title">Bike helmet</div><div class="price">429 PLN</div></div>
+      <div class="card"><div class="photo"><svg><use href="#shirt"/></svg></div><div class="title">Cycling jersey</div><div class="price">319 PLN</div></div>
+    </div>
+    <div class="bar"><div class="where"><b>Sport &amp; outdoors</b><span class="dim">Position 1 of 3. Clears size M</span></div>
+      <div class="ctl"><span class="round off">←</span><span class="round">→</span><span class="sep"></span><span class="round">↑</span><span class="round focus">↓</span></div>
+      <div class="ctl"><span class="cancel">Cancel</span><span class="done">Done</span></div></div></div>
+  </div></div>
+</div>
+<p style="margin-top:12px"><kbd>←</kbd> <kbd>→</kbd> position, <kbd>↑</kbd> <kbd>↓</kbd> category, <kbd>Enter</kbd> on Done saves, <kbd>Esc</kbd> cancels. The arrows are also real buttons, so mouse, touch and screen reader users get the same controls. Each step is announced.</p>
+
+<h2 id="b">B. Shelf map</h2>
+<p>A centered dialog. Categories are chips that wrap, and the chosen category shows its products as a row of thumbnails. Pick a gap to place the product there.</p>
+<div class="app" style="max-width:640px" role="img" aria-label="Dialog titled Move Rain jacket. Five category chips, with Sport and outdoors selected and checked. Below, three thumbnails with gaps between them; the second gap is selected and holds the jacket. Buttons Cancel and Move here.">
+  <div class="dockhead"><span>Move Rain jacket</span></div>
+  <div class="chips"><span class="chip">Clothing &amp; accessories</span><span class="chip sel">✓ Sport &amp; outdoors</span><span class="chip">Electronics</span><span class="chip">Books &amp; games</span><span class="chip">Uncategorized</span></div>
+  <div class="map"><span class="thumb big"><svg><use href="#helmet"/></svg></span><span class="gap picked"><span class="thumb big"><svg><use href="#jacket"/></svg></span></span><span class="thumb big"><svg><use href="#shirt"/></svg></span><span class="gap">+</span><span class="thumb big"><svg><use href="#phones"/></svg></span><span class="gap">+</span></div>
+  <p class="dim">Position 2 of 4. Clears size M.</p>
+  <div class="ctl end"><span class="cancel">Cancel</span><span class="done">Move here</span></div>
+</div>
+
+<h2 id="c">C. Compact popover</h2>
+<p>Closest to the current menu, without the scrolling. Categories become small tiles in two columns next to the handle, with a position stepper below them.</p>
+<div class="app" style="max-width:400px" role="img" aria-label="Popover with five category tiles in two columns, Clothing and accessories selected and checked. Below, a stepper reads Position 2 of 4 with minus and plus buttons, then a Done button.">
+  <div class="tiles two"><div class="tile over">✓ Clothing &amp; accessories<small>4 products</small></div><div class="tile">Sport &amp; outdoors<small>Clears size M</small></div><div class="tile">Electronics<small>Clears size M</small></div><div class="tile">Books &amp; games<small>Clears size M</small></div><div class="tile">Uncategorized<small>Clears size M</small></div></div>
+  <div class="bar flat"><div class="where"><b>Position</b><span class="dim">2 of 4</span></div><div class="ctl"><span class="round">←</span><span class="round">→</span><span class="done">Done</span></div></div>
+</div>
+
+<h2>Comparison</h2>
+<div class="tablewrap" role="region" aria-label="Comparison of variants" tabindex="0"><table>
+<thead><tr><th scope="col">Question</th><th scope="col">A. In place</th><th scope="col">B. Map</th><th scope="col">C. Popover</th></tr></thead>
+<tbody>
+<tr><th scope="row">Scrolling inside the control</th><td>Never</td><td>Only with very many products</td><td>From about 12 categories</td></tr>
+<tr><th scope="row">You see the result before saving</th><td>Yes, on the page</td><td>As thumbnails</td><td>No</td></tr>
+<tr><th scope="row">Jump to a distant category</th><td>One press per category</td><td>One click</td><td>One click</td></tr>
+<tr><th scope="row">Main cost</th><td>The page scrolls along with the card</td><td>Covers the collection</td><td>Still a menu, only shorter</td></tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Move products between categories</title>
+<meta name="claude:search" content="Static UI mocks comparing three ways to move a product card between category shelves, with mouse and keyboard states side by side: drop on shelves, a category dock, and collapsed shelves. Dark page with lime accents and a comparison table.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#000;color:#f3f5f7;font:16px/1.5 "Geist Variable",ui-sans-serif,system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+h2{font-size:22px;line-height:1.3;margin:56px 0 4px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:75ch}
+main>ul{margin:0 0 12px;padding-left:20px;max-width:75ch}
+a{color:#c5ff63}
+:focus-visible{outline:2px solid #c5ff63;outline-offset:2px}
+kbd{font:600 13px/1.4 ui-monospace,monospace;border:1px solid #84909d;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;margin-top:16px}
+.states>div{min-width:0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #454d58}
+
+/* Everything below approximates the shipped theme (src/styles.css). */
+.app{position:relative;border:1px solid #454d58;border-radius:16px;overflow:hidden;background:#090c0e;padding:16px;font-size:14px;line-height:1.4}
+.phone{max-width:340px}
+.shelf{position:relative;border-top:1px solid #454d58;padding:12px 0 18px}
+.shelf:first-child{border-top:0;padding-top:0}
+.name{font-size:18px;font-weight:600;margin-bottom:10px}
+.dim{color:#b3bac5;font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:12px}
+.card{position:relative;min-width:0;border:1px solid #303740;border-radius:18px;padding:8px;background:linear-gradient(155deg,#20262c,#11161b 36%,#0d1115)}
+.photo{height:104px;border-radius:13px;background:#dcdad5;color:#30363c;display:grid;place-items:center}
+.photo svg{width:62px;height:62px}
+.title{margin:8px 4px 0;font-weight:500;overflow-wrap:anywhere}
+.price{margin:4px;font-size:17px;font-weight:500}
+.grip{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #84909d;background:#090d11;color:#f3f5f7;display:grid;place-items:center}
+.grip svg{width:18px;height:18px}
+.focus{outline:3px solid #c5ff63;outline-offset:3px}
+.lifted{border:2px dashed #84909d;background:none;min-height:172px;display:grid;place-items:center;text-align:center;color:#b3bac5}
+.ghost{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:8px 14px 8px 8px;border:1px solid #c5ff63;border-radius:16px;background:#20262c;box-shadow:0 14px 30px #000c;font-weight:600}
+.thumb{flex:none;width:44px;height:44px;border-radius:11px;background:#dcdad5;color:#30363c;display:grid;place-items:center}
+.thumb svg{width:30px;height:30px}
+.cursor{flex:none;width:22px;height:22px}
+.target{outline:2px solid #c5ff63;outline-offset:-1px;border-radius:16px;background:#171e12;padding:12px;border-top-color:transparent}
+.drop{color:#d2ff80;font-weight:600;margin-bottom:10px}
+.slim{border:1px dashed #84909d;border-radius:14px;padding:12px;margin-top:10px}
+.menu{border:1px solid #68727f;border-radius:14px;background:#191d23;padding:6px;box-shadow:0 14px 30px #000c}
+.menu .head{padding:8px 12px;color:#b3bac5}
+.item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;padding:6px 12px;border-radius:9px}
+.item.on{background:#2b3322;outline:2px solid #c5ff63;outline-offset:-2px}
+.dock{margin:0 -16px -16px;padding:14px 16px 16px;border-top:1px solid #68727f;background:#191d23;box-shadow:0 -16px 30px #000a}
+.dockhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:16px;font-weight:600}
+.cancel{border:1px solid #84909d;border-radius:99px;min-height:44px;padding:10px 16px;font-size:14px;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:8px}
+.tile{min-height:64px;padding:9px 11px;border:1px solid #84909d;border-radius:13px;background:#0d1115;font-weight:600}
+.tile small,.item small{display:block;font-size:13px;font-weight:400;color:#b3bac5}
+.tile.here{border-style:dashed;background:none;color:#b3bac5}
+.tile.over{border-color:#c5ff63;box-shadow:0 0 0 2px #c5ff63;background:#2b3322}
+.tile.over small,.item.on small{color:#f3f5f7}
+.over-ghost{margin:-6px 0 0 24%;position:relative;z-index:2}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:64px;padding:9px 12px;border:1px solid #454d58;border-radius:14px;margin-top:8px}
+.row .label{flex:1 1 120px;font-size:16px;font-weight:600}
+.row.on{border-color:#c5ff63;box-shadow:0 0 0 1px #c5ff63;background:#171e12}
+.thumbs{display:flex;gap:6px}
+.slot{border:2px dashed #84909d;background:none}
+.toast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border:1px solid #68727f;border-radius:16px;background:#191d23;padding:10px 10px 10px 16px;font-size:15px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="5" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="9" cy="19" r="1.7"/><circle cx="15" cy="5" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="15" cy="19" r="1.7"/></g></symbol>
+  <symbol id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2L8.500 21z" fill="#fff" stroke="#000" stroke-width="1.500"/></symbol>
+  <symbol id="jacket" viewBox="0 0 48 48"><path d="M18 6l6 5 6-5 10 6 4 24-7 1-2-14v19H13V23l-2 14-7-1 4-24z" fill="currentColor"/><path d="M24 12v29" stroke="#dcdad5" stroke-width="2"/></symbol>
+  <symbol id="shirt" viewBox="0 0 48 48"><path d="M17 7c2 5 12 5 14 0l12 7-5 9-4-2v20H14V21l-4 2-5-9z" fill="currentColor"/></symbol>
+  <symbol id="phones" viewBox="0 0 48 48"><path d="M9 29v-5a15 15 0 0 1 30 0v5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="5" y="26" width="10" height="16" rx="4" fill="currentColor"/><rect x="33" y="26" width="10" height="16" rx="4" fill="currentColor"/></symbol>
+  <symbol id="helmet" viewBox="0 0 48 48"><path d="M4 31C5 15 16 9 26 10c11 1 17 10 18 20l-14 3z" fill="currentColor"/><path d="M14 27l5-10M24 27l3-12M33 27l1-9" stroke="#dcdad5" stroke-width="3"/><path d="M12 32l8 9 9-8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<main>
+<h1>Move products between categories</h1>
+<p>Three variants, each shown with a mouse and with a keyboard. These are static pictures, so nothing here responds. My pick is B.</p>
+<h2>Shared by every variant</h2>
+<ul>
+  <li>Each card gets a 44 px handle in the top right corner of its photo. Drag it to move the product. Click, tap or press <kbd>Enter</kbd> on it to move without dragging (WCAG 2.5.7 and 2.1.1).</li>
+  <li>The rest of the card still opens the product page. "Category &amp; size" stays.</li>
+  <li><kbd>Esc</kbd> cancels, and focus returns to the handle. After a move, focus follows the product's handle to its new shelf. If a filter hides the product, focus goes to the "Your collection" heading.</li>
+  <li>A size only fits its own kind of category, so some moves clear it. The target says so before the drop, and Undo restores both the category and the size.</li>
+  <li>Products cannot be reordered within a category. The Sort control still decides that order.</li>
+</ul>
+<div class="app" role="img" aria-label="Message after a move: Moved Rain jacket to Sport and outdoors. Size M cleared. An Undo button follows." style="max-width:560px">
+  <div class="toast"><span>Moved Rain jacket to Sport &amp; outdoors. Size M cleared.</span><span class="cancel">Undo</span></div>
+</div>
+
+<h2 id="a">A. Drop on the shelf</h2>
+<p>The page stays as it is and the shelves become drop targets. Empty categories appear as slim rows during the drag. The page scrolls when the pointer nears an edge. The keyboard gets a menu.</p>
+<div class="states">
+  <div><h3>Mouse: dragging over a shelf</h3>
+    <div class="app" role="img" aria-label="Rain jacket has left a dashed gap on the Clothing shelf. The Sport and outdoors shelf has a lime outline and the text Drop to move here, clears size M. The empty Books and games category is a slim dashed row.">
+      <div class="shelf"><div class="name">Clothing &amp; accessories <span class="dim">· 2</span></div>
+        <div class="cards"><div class="card lifted">Moving<br>Rain jacket</div>
+        <div class="card"><div class="photo"><svg><use href="#shirt"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Merino T-shirt</div><div class="price">249 PLN</div></div></div></div>
+      <div class="shelf target"><div class="name">Sport &amp; outdoors <span class="dim">· 1</span></div><div class="drop">↓ Drop to move here. Clears size M.</div>
+        <div class="cards"><div class="card"><div class="photo"><svg><use href="#helmet"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Road helmet</div><div class="price">599 PLN</div></div>
+        <div><div class="ghost"><span class="thumb"><svg><use href="#jacket"/></svg></span>Rain jacket</div><svg class="cursor"><use href="#cursor"/></svg></div></div></div>
+      <div class="slim">Books &amp; games <span class="dim">· empty</span></div>
+    </div></div>
+  <div><h3>Keyboard: menu open from the handle</h3>
+    <div class="app" role="img" aria-label="The Rain jacket handle has opened a menu titled Move to. Clothing and accessories is marked as current. Sport and outdoors is focused and notes that it clears size M. Electronics, Books and games and Uncategorized follow.">
+      <div class="shelf"><div class="name">Clothing &amp; accessories <span class="dim">· 2</span></div>
+        <div class="cards"><div class="card"><div class="photo"><svg><use href="#jacket"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Rain jacket</div><div class="dim" style="margin:0 4px">Size M</div><div class="price">899 PLN</div></div>
+        <div class="menu" style="grid-column:span 1;min-width:0"><div class="head">Move to</div>
+          <div class="item dim">✓ Clothing &amp; accessories (current)</div>
+          <div class="item on"><span>Sport &amp; outdoors<small>Clears size M</small></span></div>
+          <div class="item"><span>Electronics<small>Clears size M</small></span></div>
+          <div class="item"><span>Books &amp; games<small>Clears size M</small></span></div>
+          <div class="item"><span>Uncategorized<small>Clears size M</small></span></div></div></div></div>
+    </div>
+    <p style="margin-top:12px"><kbd>Enter</kbd> open, <kbd>↑</kbd> <kbd>↓</kbd> choose, <kbd>Enter</kbd> move, <kbd>Esc</kbd> cancel.</p></div>
+</div>
+
+<h2 id="b">B. Category dock</h2>
+<p>Picking up a product opens a dock at the bottom of the window with every category in it. Mouse, touch and keyboard all use the same dock. No scrolling, and it still works when the page is filtered to one category.</p>
+<div class="states">
+  <div><h3>Mouse: dragging over a tile</h3>
+    <div class="app" role="img" aria-label="Rain jacket has left a dashed gap on its shelf. A dock at the bottom lists all five categories. The pointer holds Rain jacket over the Sport and outdoors tile, which has a lime outline and reads Drop to move, clears size M.">
+      <div class="shelf"><div class="name">Clothing &amp; accessories <span class="dim">· 2</span></div>
+        <div class="cards"><div class="card lifted">Moving<br>Rain jacket</div>
+        <div class="card"><div class="photo"><svg><use href="#shirt"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Merino T-shirt</div><div class="price">249 PLN</div></div></div></div>
+      <div class="dock"><div class="dockhead"><span>Move Rain jacket to</span><span class="cancel">Cancel</span></div>
+        <div class="tiles"><div class="tile here">Clothing &amp; accessories<small>Current</small></div>
+        <div class="tile over">Sport &amp; outdoors<small>↓ Drop to move. Clears size M</small></div>
+        <div class="tile">Electronics<small>Clears size M</small></div>
+        <div class="tile">Books &amp; games<small>Clears size M</small></div>
+        <div class="tile">Uncategorized<small>Clears size M</small></div></div>
+        <div class="over-ghost"><svg class="cursor"><use href="#cursor"/></svg><div class="ghost"><span class="thumb"><svg><use href="#jacket"/></svg></span>Rain jacket</div></div></div>
+    </div></div>
+  <div><h3>Keyboard: dock open from the handle</h3>
+    <div class="app" role="img" aria-label="The same dock opened from the Rain jacket handle. Focus is on the Sport and outdoors tile, which notes that it clears size M. The current category is dashed and cannot be chosen.">
+      <div class="shelf"><div class="name">Clothing &amp; accessories <span class="dim">· 2</span></div>
+        <div class="cards"><div class="card" style="border-color:#c5ff63"><div class="photo"><svg><use href="#jacket"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Rain jacket</div><div class="dim" style="margin:0 4px">Size M</div><div class="price">899 PLN</div></div>
+        <div class="card"><div class="photo"><svg><use href="#shirt"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Merino T-shirt</div><div class="price">249 PLN</div></div></div></div>
+      <div class="dock"><div class="dockhead"><span>Move Rain jacket to</span><span class="cancel">Cancel</span></div>
+        <div class="tiles"><div class="tile here">Clothing &amp; accessories<small>Current</small></div>
+        <div class="tile focus">Sport &amp; outdoors<small>Clears size M</small></div>
+        <div class="tile">Electronics<small>Clears size M</small></div>
+        <div class="tile">Books &amp; games<small>Clears size M</small></div>
+        <div class="tile">Uncategorized<small>Clears size M</small></div></div></div>
+    </div>
+    <p style="margin-top:12px"><kbd>Enter</kbd> open, <kbd>Tab</kbd> next category, <kbd>Enter</kbd> move, <kbd>Esc</kbd> cancel. The dock is a modal dialog with plain buttons.</p></div>
+  <div><h3>Phone: opened with a tap</h3>
+    <div class="app phone" role="img" aria-label="On a phone the dock lists categories in two columns below the product card, with a Cancel button.">
+      <div class="shelf"><div class="card" style="border-color:#c5ff63"><div class="photo"><svg><use href="#jacket"/></svg></div><div class="grip"><svg><use href="#grip"/></svg></div><div class="title">Rain jacket</div><div class="price">899 PLN</div></div></div>
+      <div class="dock"><div class="dockhead"><span>Move Rain jacket to</span><span class="cancel">Cancel</span></div>
+        <div class="tiles"><div class="tile here">Clothing &amp; accessories<small>Current</small></div><div class="tile">Sport &amp; outdoors<small>Clears size M</small></div><div class="tile">Electronics<small>Clears size M</small></div><div class="tile">Books &amp; games<small>Clears size M</small></div></div></div>
+    </div>
+    <p style="margin-top:12px">With many categories, the dock stops at half the window height and scrolls.</p></div>
+</div>
+
+<h2 id="c">C. Collapsed shelves</h2>
+<p>Picking up a product folds every shelf into one row, so the whole collection fits on the screen. The keyboard moves the product itself from row to row, which is closest to a real drag.</p>
+<div class="states">
+  <div><h3>Mouse: dragging over a row</h3>
+    <div class="app" role="img" aria-label="Four categories folded into rows with small product thumbnails. Rain jacket is held over the Sport and outdoors row, which has a lime outline and reads Drop to move here, clears size M.">
+      <div class="name">Move Rain jacket</div>
+      <div class="row"><span class="label">Clothing &amp; accessories</span><span class="thumbs"><span class="thumb slot"></span><span class="thumb"><svg><use href="#shirt"/></svg></span></span></div>
+      <div class="row on"><span class="label">Sport &amp; outdoors<br><span class="drop" style="font-size:14px">↓ Drop to move here. Clears size M.</span></span><span class="thumbs"><span class="thumb"><svg><use href="#helmet"/></svg></span></span><div style="flex-basis:100%;padding-left:20%"><div class="ghost"><span class="thumb"><svg><use href="#jacket"/></svg></span>Rain jacket</div><svg class="cursor"><use href="#cursor"/></svg></div></div>
+      <div class="row"><span class="label">Electronics</span><span class="thumbs"><span class="thumb"><svg><use href="#phones"/></svg></span></span></div>
+      <div class="row"><span class="label">Books &amp; games</span><span class="dim">Empty</span></div>
+    </div></div>
+  <div><h3>Keyboard: product carried to a row</h3>
+    <div class="app" role="img" aria-label="The same folded rows. Rain jacket now sits in the Sport and outdoors row with a focus outline. Position 2 of 4 is shown, with key hints below.">
+      <div class="name">Move Rain jacket <span class="dim">· row 2 of 4</span></div>
+      <div class="row"><span class="label">Clothing &amp; accessories</span><span class="thumbs"><span class="thumb slot"></span><span class="thumb"><svg><use href="#shirt"/></svg></span></span></div>
+      <div class="row on"><span class="label">Sport &amp; outdoors<br><span class="dim" style="font-size:14px">Clears size M</span></span><span class="thumbs"><span class="thumb"><svg><use href="#helmet"/></svg></span></span><div class="ghost focus"><span class="thumb"><svg><use href="#jacket"/></svg></span>Rain jacket</div></div>
+      <div class="row"><span class="label">Electronics</span><span class="thumbs"><span class="thumb"><svg><use href="#phones"/></svg></span></span></div>
+      <div class="row"><span class="label">Books &amp; games</span><span class="dim">Empty</span></div>
+    </div>
+    <p style="margin-top:12px"><kbd>Enter</kbd> pick up, <kbd>↑</kbd> <kbd>↓</kbd> change row, <kbd>Enter</kbd> drop, <kbd>Esc</kbd> cancel.</p></div>
+</div>
+
+<h2>Comparison</h2>
+<div class="tablewrap" role="region" aria-label="Comparison of variants" tabindex="0"><table>
+<thead><tr><th scope="col">Question</th><th scope="col">A. Shelf</th><th scope="col">B. Dock</th><th scope="col">C. Collapsed</th></tr></thead>
+<tbody>
+<tr><th scope="row">Scrolling while dragging</th><td>Yes, shelves are tall</td><td>None for most lists</td><td>Little</td></tr>
+<tr><th scope="row">Page filtered to one category</th><td>No other shelf to drop on, menu only</td><td>Works</td><td>Must show hidden categories</td></tr>
+<tr><th scope="row">Mouse and keyboard UI</th><td>Two separate ones</td><td>One</td><td>One view, two behaviors</td></tr>
+<tr><th scope="row">Screen reader risk</th><td>Low, standard menu</td><td>Low, dialog and buttons</td><td>Higher, arrow keys clash with browse mode</td></tr>
+<tr><th scope="row">Main cost</th><td>Auto-scroll code</td><td>Covers the lower part of the page</td><td>The layout jumps on pick up</td></tr>
+</tbody></table></div>
+<p style="margin-top:16px">B needs the least code for the most coverage. A feels more direct if you have two or three short categories.</p>
+</main>
+</body>
+</html>
