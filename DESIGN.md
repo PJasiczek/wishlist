@@ -87,9 +87,11 @@ at **44 × 44 px**, alongside the Wishlist wordmark. The symbol is decorative
 when the adjacent text already names the link.
 
 Product cards use a square photo frame and `object-contain` so the whole product
-remains visible. Images have 5% internal padding and use multiply blending over
-a warm neutral surface. Empty photo frames remain dark and show product initials.
-Badges sit at the upper left of the photo.
+remains visible. The image is positioned absolutely within the frame, so its
+proportions cannot stretch the frame's grid row and crop it. Images have 5%
+internal padding and use multiply blending over a warm neutral surface. Empty
+photo frames remain dark and show product initials. Badges sit at the upper left
+of the photo.
 
 Product-card photos use empty alt text because the adjacent linked name already
 identifies the product. For other image contexts, choose alt text according to

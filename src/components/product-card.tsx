@@ -28,7 +28,7 @@ export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: 
       mover.marker?.productId === product._id && `wishlist-insert wishlist-insert-${mover.marker.side}`,
     )}>
       <div className="wishlist-photo relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-muted">
-        <ProductImage src={product.imageUrl} loading="lazy" className="wishlist-product-image size-full object-contain" />
+        <ProductImage src={product.imageUrl} loading="lazy" className="wishlist-product-image absolute inset-0 size-full object-contain" />
         <div className="absolute top-3 right-16 left-3 flex flex-col items-start gap-1.5">
           {isAtLowest(product) && (
             <span className="wishlist-badge rounded-full border border-price-down/40 bg-background/85 px-2.5 py-1 text-xs font-medium text-price-down">
