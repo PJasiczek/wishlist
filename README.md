@@ -24,6 +24,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 ## Features
 
 - **Add by link.** Paste a product URL from a Polish or EU shop. The app reads the schema.org `Product` block that most shops publish for Google (JSON-LD or microdata), or Open Graph price tags. Tracking parameters are removed from the link. There is no per-shop parser.
+- **Add from the browser.** Some shops, such as Allegro and Media Expert, block our server but open fine in your browser. Drag the **Add to Wishlist** bookmark from under the add field to your bookmarks bar, then click it on a product page. A small window shows what it read, and nothing is saved until you confirm. On a product you already track, it offers the new price instead. The app has to be running.
 - **Rename a product.** Shop names are often long or cluttered. Use **Rename** on the product page to give a product your own name of up to 200 characters. Its shops, prices and history stay as they are.
 - **Manual price when a shop blocks reading.** If the page won't load or has no price, the product is still added and you type the price in PLN, EUR or USD. It's marked "Price entered by you" and you can update it later. A price you paste or type with a dot is rewritten with a decimal comma, so `5,999.00` becomes `5999,00`.
 - **Polish price format.** Prices use a decimal comma and put the currency code after the amount, for example `12 999,50 PLN` or `198,90 EUR`.
@@ -107,7 +108,7 @@ The fetcher sends an honest User-Agent, makes one request per offer per day and 
 > "Lowest price" means the lowest among the shops you track for that product, not the lowest on the internet. When a product has more than one shop, the card and the product page say "Lowest of N shops".
 
 > [!IMPORTANT]
-> Some shops block plain server requests (Cloudflare and similar). In tests, x-kom, MediaMarkt.pl and Centrum Rowerowe could be read. Komputronik, Carrefour and eBay could not. Products from blocked shops still work, but you keep their price up to date by hand, and the daily check skips them.
+> Some shops block plain server requests (Cloudflare and similar). In tests, x-kom, MediaMarkt.pl and Centrum Rowerowe could be read. Komputronik, Carrefour and eBay could not. Products from blocked shops still work, but you keep their price up to date yourself, by typing it or with the **Add to Wishlist** bookmark.
 
 ## Tech stack
 
@@ -160,7 +161,7 @@ pnpm dev
 convex/
   schema.ts          products, categories, offers, priceChecks, rates, perfumes, shops, shopCategories
   products.ts        products, categories, sizes, photos and fragrance ranking
-  offers.ts          add a shop, update a manual price, remove a shop
+  offers.ts          add a shop, update a price, find an offer by its page, remove a shop
   shops.ts           saved shops and their categories (Shops tab)
   shopLinks.ts       saved shops matched with tracked offers by domain
   prices.ts          price checks and the daily run
@@ -168,7 +169,7 @@ convex/
   crons.ts           daily check at 04:00 UTC
   lib/               page reader, robots.txt, currency, categories, sizes, photos (with tests)
 src/
-  routes/            home list, the product page and Shops
+  routes/            home list, the product page, Shops and the Add to Wishlist window
   components/        cards, forms, categories, photos, fragrance ranking, price charts
   lib/               money formatting, list filters, chart math (with tests)
 docs/

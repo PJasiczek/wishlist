@@ -11,6 +11,7 @@ import { api } from '../../convex/_generated/api'
 import type { ShopReading } from '../../convex/lib/shopPage'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { BrowserButtonSetup } from '@/components/browser-button-setup'
 import { ManualPriceForm } from '@/components/manual-price-form'
 import { toPageUrl } from '@/lib/links'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -127,6 +128,8 @@ export function AddProductForm({ defaultCategoryId }: { defaultCategoryId?: Id<'
           }}
         />
       )}
+
+      <BrowserButtonSetup />
     </div>
   )
 }

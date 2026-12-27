@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type Ref } from 'react'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CURRENCIES, normalizePriceInput } from '@/lib/money'
@@ -10,12 +10,13 @@ type Props = {
   onCurrencyChange: (currency: string) => void
   /** id of the element describing a validation error, when there is one */
   errorId?: string
+  priceRef?: Ref<HTMLInputElement>
 }
 
 // Price and currency inputs for prices typed in by hand. The parent owns the values and
 // parses them with parseMoneyInput when the form is submitted. A pasted price, or one
 // typed with a dot, is rewritten with a decimal comma ("5,999.00" → "5999,00").
-export function PriceFields({ price, currency, onPriceChange, onCurrencyChange, errorId }: Props) {
+export function PriceFields({ price, currency, onPriceChange, onCurrencyChange, errorId, priceRef }: Props) {
   const id = useId()
   return (
     <div className="flex gap-2">
@@ -25,6 +26,7 @@ export function PriceFields({ price, currency, onPriceChange, onCurrencyChange, 
         </label>
         <Input
           id={`${id}-price`}
+          ref={priceRef}
           inputMode="decimal"
           autoComplete="off"
           value={price}
@@ -48,7 +50,7 @@ export function PriceFields({ price, currency, onPriceChange, onCurrencyChange, 
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {CURRENCIES.map((code) => (
+            {[...new Set([...CURRENCIES, currency])].map((code) => (
               <SelectItem key={code} value={code}>
                 {code}
               </SelectItem>

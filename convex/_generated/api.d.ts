@@ -18,6 +18,7 @@ import type * as lib_perfumes from "../lib/perfumes.js";
 import type * as lib_productImages from "../lib/productImages.js";
 import type * as lib_productName from "../lib/productName.js";
 import type * as lib_robots from "../lib/robots.js";
+import type * as lib_seenPrice from "../lib/seenPrice.js";
 import type * as lib_shopLinks from "../lib/shopLinks.js";
 import type * as lib_shopPage from "../lib/shopPage.js";
 import type * as lib_shops from "../lib/shops.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   "lib/productImages": typeof lib_productImages;
   "lib/productName": typeof lib_productName;
   "lib/robots": typeof lib_robots;
+  "lib/seenPrice": typeof lib_seenPrice;
   "lib/shopLinks": typeof lib_shopLinks;
   "lib/shopPage": typeof lib_shopPage;
   "lib/shops": typeof lib_shops;
