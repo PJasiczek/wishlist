@@ -1,5 +1,5 @@
 import { ConvexError, v } from 'convex/values'
-import { mutation, type MutationCtx } from './_generated/server'
+import { internalMutation, mutation, type MutationCtx } from './_generated/server'
 import type { Id } from './_generated/dataModel'
 import { countryFromUrl, normalizeUrl, shopFromUrl, type Money } from './lib/pageReader'
 import { recordCheck } from './prices'
@@ -58,6 +58,31 @@ export const updatePrice = mutation({
     if (offer.priceSource !== 'manual' && offer.state !== 'forbidden') throw new ConvexError('This price is read from the shop page.')
     await ctx.db.patch(offerId, { price, priceSource: 'manual', state: undefined, checkedAt: Date.now() })
     await recordCheck(ctx, offer.productId)
+  },
+})
+
+// One-off repair: rewrites links saved before normalizeUrl learned more tracking parameters,
+// so duplicates are recognised and robots.txt is checked against the clean address. Only
+// reports unless called with { apply: true }. Links that would collide are left alone.
+export const cleanUrls = internalMutation({
+  args: { apply: v.optional(v.boolean()) },
+  handler: async (ctx, { apply = false }) => {
+    const offers = await ctx.db.query('offers').collect()
+    const taken = new Set(offers.map((offer) => offer.url))
+    const changed: { from: string; to: string }[] = []
+    const collisions: { from: string; to: string }[] = []
+    for (const offer of offers) {
+      const change = { from: offer.url, to: normalizeUrl(offer.url) }
+      if (change.from === change.to) continue
+      if (taken.has(change.to)) {
+        collisions.push(change)
+        continue
+      }
+      taken.add(change.to)
+      changed.push(change)
+      if (apply) await ctx.db.patch(offer._id, { url: change.to })
+    }
+    return { applied: apply, changed, collisions }
   },
 })
 

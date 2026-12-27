@@ -1,8 +1,9 @@
 import { ConvexError, v } from 'convex/values'
 import { action, internalAction, internalMutation, internalQuery, type MutationCtx } from './_generated/server'
 import { internal } from './_generated/api'
-import type { Id } from './_generated/dataModel'
+import type { Doc, Id } from './_generated/dataModel'
 import { pickLowest } from './lib/lowest'
+import type { Money } from './lib/pageReader'
 import { readShopPage } from './lib/shopPage'
 import { money, offerState } from './validators'
 import { loadRates } from './rates'
@@ -92,6 +93,41 @@ export const checkProduct = internalAction({
       )
     }
     await ctx.runMutation(internal.prices.record, { productId })
+  },
+})
+
+export const manualOffersAt = internalQuery({
+  args: { shop: v.string() },
+  handler: async (ctx, { shop }) =>
+    (await ctx.db.query('offers').withIndex('by_shop', (q) => q.eq('shop', shop)).collect()).filter((o) => o.priceSource === 'manual'),
+})
+
+export const switchToPage = internalMutation({
+  args: { offerId: v.id('offers'), price: money, inStock: v.optional(v.boolean()) },
+  handler: async (ctx, { offerId, price, inStock }) => {
+    const offer = await ctx.db.get(offerId)
+    if (!offer) return
+    await ctx.db.patch(offerId, { price, inStock, priceSource: 'page', state: 'ok', checkedAt: Date.now() })
+    await recordCheck(ctx, offer.productId)
+  },
+})
+
+// Tries a shop's hand-priced offers again, for when the shop became readable. Offers whose
+// page gives a price join the daily check. Only reports unless called with { apply: true }.
+export const retryManual = internalAction({
+  args: { shop: v.string(), apply: v.optional(v.boolean()) },
+  handler: async (ctx, { shop, apply = false }) => {
+    const report: { url: string; before?: Money; reading: string; after?: Money }[] = []
+    const offers: Doc<'offers'>[] = await ctx.runQuery(internal.prices.manualOffersAt, { shop })
+    for (const offer of offers) {
+      const reading = await readShopPage(offer.url)
+      const after = reading.kind === 'full' ? reading.price : undefined
+      report.push({ url: offer.url, before: offer.price, reading: reading.kind, after })
+      if (apply && reading.kind === 'full') {
+        await ctx.runMutation(internal.prices.switchToPage, { offerId: offer._id, price: reading.price, inStock: reading.inStock })
+      }
+    }
+    return report
   },
 })
 
