@@ -17,6 +17,7 @@ import { formatMoney } from '@/lib/money'
 import { isAtLowest } from '@/lib/price-change'
 import { ProductCategory } from '@/components/categories'
 import { ProductImage } from '@/components/product-image'
+import { TargetPriceForm } from '@/components/target-price-form'
 import { ProductPhotoDialog } from '@/components/product-photo-dialog'
 
 // Convex validates the id; an unknown or malformed one renders "not found" below.
@@ -155,6 +156,7 @@ function PriceCard({ product }: { product: LoadedProduct }) {
       <p role="status" className="mt-2 text-sm empty:hidden">
         {status}
       </p>
+      <TargetPriceForm productId={product._id} targetPln={product.targetPln} lowestPln={product.lowestPln} />
     </div>
   )
 }
