@@ -5,7 +5,7 @@ import { FILTERS, SORTS, type Filter, type ListSearch, type Sort } from '@/lib/l
 import { cn } from '@/lib/utils'
 
 const FILTER_LABELS: Record<Filter, string> = { all: 'All', dropped: 'Price dropped', lowest: 'At lowest price' }
-const SORT_LABELS: Record<Sort, string> = { added: 'Recently added', drop: 'Biggest drop', price: 'Price, low to high' }
+const SORT_LABELS: Record<Sort, string> = { order: 'My order', added: 'Recently added', drop: 'Biggest drop', price: 'Price, low to high' }
 
 // Price filters, category and sort above the gallery all write to the URL.
 // Chips are links (they change the view's address); the current one has aria-current.
@@ -55,10 +55,10 @@ export function ListToolbar({ search, counts, categories }: {
         <div className="flex max-w-full items-center gap-2 text-sm text-muted-foreground">
         <label htmlFor={sortId}>Sort</label>
         <Select
-          value={search.sort ?? 'added'}
+          value={search.sort ?? 'order'}
           onValueChange={(value) => {
             const sort = SORTS.find((s) => s === value)
-            void navigate({ search: (prev) => ({ ...prev, sort: sort === 'added' ? undefined : sort }) })
+            void navigate({ search: (prev) => ({ ...prev, sort: sort === 'order' ? undefined : sort }) })
           }}
         >
           <SelectTrigger

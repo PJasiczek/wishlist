@@ -10,21 +10,26 @@ import { isAtLowest, priceChange } from '@/lib/price-change'
 import { cn } from '@/lib/utils'
 import { ProductCategory } from '@/components/categories'
 import { ProductImage } from '@/components/product-image'
+import { MoveHandle, type ProductMover } from '@/components/move-product'
 
 export type ListedProduct = FunctionReturnType<typeof api.products.list>[number]
 
 // Variant A: a framed photo, name, the shop with the
 // lowest price, that price in PLN (plus the original if foreign), its change and a sparkline.
-export function ProductCard({ product, categoryName = 'Uncategorized' }: { product: ListedProduct; categoryName?: string }) {
+export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: { product: ListedProduct; mover: ProductMover; categoryName?: string }) {
   const offer = product.lowestOffer
   const change = priceChange(product)
   const foreign = offer?.price && offer.price.currency !== 'PLN' ? offer.price : undefined
 
   return (
-    <li className="wishlist-card relative flex min-w-0 flex-col rounded-[20px] border p-[11px]">
+    <li data-product={product._id} className={cn(
+      'wishlist-card relative flex min-w-0 flex-col rounded-[20px] border p-[11px]',
+      mover.lift?.product._id === product._id && 'wishlist-card-lifted',
+      mover.marker?.productId === product._id && `wishlist-insert wishlist-insert-${mover.marker.side}`,
+    )}>
       <div className="wishlist-photo relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-muted">
         <ProductImage src={product.imageUrl} loading="lazy" className="wishlist-product-image size-full object-contain" />
-        <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+        <div className="absolute top-3 right-16 left-3 flex flex-col items-start gap-1.5">
           {isAtLowest(product) && (
             <span className="wishlist-badge rounded-full border border-price-down/40 bg-background/85 px-2.5 py-1 text-xs font-medium text-price-down">
               <span aria-hidden="true">↓ </span>Lowest since added
@@ -36,7 +41,14 @@ export function ProductCard({ product, categoryName = 'Uncategorized' }: { produ
             </span>
           )}
         </div>
+        <MoveHandle product={product} mover={mover} />
       </div>
+      {/* Covers the card rather than replacing it: the handle must stay mounted to keep the pointer. */}
+      {mover.drag?.product._id === product._id && (
+        <div aria-hidden="true" className="absolute -inset-px z-20 grid place-items-center rounded-[20px] border-2 border-dashed border-input bg-background p-4 text-center text-muted-foreground">
+          Moving {product.name}
+        </div>
+      )}
       <div className="flex flex-1 flex-col px-1 pt-4">
         {product.brand && <p className="mb-2 text-xs tracking-widest text-muted-foreground uppercase">{product.brand}</p>}
         <h3 className="text-lg leading-snug font-medium tracking-tight">

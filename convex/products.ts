@@ -61,7 +61,7 @@ export const deleteCategory = mutation({
 })
 
 export const setCategory = mutation({
-  args: { productId: v.id('products'), categoryId: v.optional(v.id('categories')), size: v.optional(productSize) },
+  args: { productId: v.id('products'), categoryId: v.optional(v.id('categories')), size: v.optional(productSize), position: v.optional(v.number()) },
   handler: setCategoryHandler,
 })
 

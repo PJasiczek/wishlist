@@ -60,6 +60,13 @@ describe('category mutations', () => {
     await expect(setCategory(ctx, { productId, categoryId })).rejects.toThrow('no longer exists')
     expect(patch).not.toHaveBeenCalled()
   })
+  it('saves a position with the category and keeps it when none is given', async () => {
+    const { ctx, records } = database()
+    await setCategory(ctx, { productId, categoryId, position: 5 })
+    await setCategory(ctx, { productId })
+    expect(records.get(productId)).toMatchObject({ categoryId: undefined, position: 5 })
+    await expect(setCategory(ctx, { productId, position: Number.NaN })).rejects.toThrow('Invalid position')
+  })
   it('allows removing the assignment from a product', async () => {
     const { ctx, patch } = database()
     await setCategory(ctx, { productId })

@@ -25,6 +25,8 @@ export default defineSchema({
     ...productInfo.fields,
     size: v.optional(productSize),
     categoryId: v.optional(v.id('categories')),
+    // Place in "My order", highest first. Until a product is moved, _creationTime stands in.
+    position: v.optional(v.number()),
     // Manual choice takes precedence; imageUrl remains the original shop image.
     photo: v.optional(v.union(
       v.object({ kind: v.literal('file'), storageId: v.id('_storage') }),
