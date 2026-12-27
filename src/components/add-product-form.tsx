@@ -8,14 +8,14 @@ import { SizeFields, useSizeDraft } from '@/components/size-fields'
 import { sizeFromInput } from '../../convex/lib/sizes'
 import type { ProductSize } from '../../convex/lib/sizes'
 import { api } from '../../convex/_generated/api'
-import type { PageReading } from '../../convex/lib/pageReader'
+import type { ShopReading } from '../../convex/lib/shopPage'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ManualPriceForm } from '@/components/manual-price-form'
 import { toPageUrl } from '@/lib/links'
 import type { Id } from '../../convex/_generated/dataModel'
 
-type NeedsPrice = { url: string; categoryId?: Id<'categories'>; size?: ProductSize; reading: Exclude<PageReading, { kind: 'full' }> }
+type NeedsPrice = { url: string; categoryId?: Id<'categories'>; size?: ProductSize; reading: Exclude<ShopReading, { kind: 'full' }> }
 
 // The single entry point for adding products. Today it takes a shop link: pages we can
 // read are added with the selected category and size; unreadable prices open ManualPriceForm.

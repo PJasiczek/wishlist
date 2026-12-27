@@ -4,7 +4,7 @@ import { internal } from './_generated/api'
 import type { Id } from './_generated/dataModel'
 import { pickLowest } from './lib/lowest'
 import { readShopPage } from './lib/shopPage'
-import { money } from './validators'
+import { money, offerState } from './validators'
 import { loadRates } from './rates'
 
 const MANUAL_CHECK_COOLDOWN_MS = 15 * 60 * 1000
@@ -67,15 +67,12 @@ export const saveReading = internalMutation({
     offerId: v.id('offers'),
     price: v.optional(money),
     inStock: v.optional(v.boolean()),
-    readable: v.boolean(),
+    state: offerState,
   },
-  handler: async (ctx, { offerId, price, inStock, readable }) => {
-    // An unreadable page keeps its last known price; only the offer's state changes.
+  handler: async (ctx, { offerId, price, inStock, state }) => {
+    // A page we couldn't read keeps its last known price; only the offer's state changes.
     const checkedAt = Date.now()
-    await ctx.db.patch(
-      offerId,
-      readable ? { price, inStock, state: 'ok', checkedAt } : { state: 'unreadable', checkedAt },
-    )
+    await ctx.db.patch(offerId, state === 'ok' ? { price, inStock, state, checkedAt } : { state, checkedAt })
   },
 })
 
@@ -90,8 +87,8 @@ export const checkProduct = internalAction({
       await ctx.runMutation(
         internal.prices.saveReading,
         reading.kind === 'full'
-          ? { offerId: offer._id, price: reading.price, inStock: reading.inStock, readable: true }
-          : { offerId: offer._id, readable: false },
+          ? { offerId: offer._id, price: reading.price, inStock: reading.inStock, state: 'ok' }
+          : { offerId: offer._id, state: reading.kind === 'gone' || reading.kind === 'forbidden' ? reading.kind : 'unreadable' },
       )
     }
     await ctx.runMutation(internal.prices.record, { productId })

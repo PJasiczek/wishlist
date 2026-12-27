@@ -47,15 +47,16 @@ export const add = mutation({
   },
 })
 
-// Sets a new price on an offer whose price is typed in by hand (the shop blocks reading
-// or shows no price). Page-read offers are updated by the daily check instead.
+// Sets a new price on an offer whose price is typed in by hand (the shop blocks reading or
+// shows no price), or whose shop forbids automated reading; the latter becomes a manual
+// offer. Other page-read offers are updated by the daily check instead.
 export const updatePrice = mutation({
   args: { offerId: v.id('offers'), price: money },
   handler: async (ctx, { offerId, price }) => {
     const offer = await ctx.db.get(offerId)
     if (!offer) throw new ConvexError('This shop is no longer on the list.')
-    if (offer.priceSource !== 'manual') throw new ConvexError('This price is read from the shop page.')
-    await ctx.db.patch(offerId, { price, checkedAt: Date.now() })
+    if (offer.priceSource !== 'manual' && offer.state !== 'forbidden') throw new ConvexError('This price is read from the shop page.')
+    await ctx.db.patch(offerId, { price, priceSource: 'manual', state: undefined, checkedAt: Date.now() })
     await recordCheck(ctx, offer.productId)
   },
 })

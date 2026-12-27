@@ -101,7 +101,7 @@ flowchart LR
   E --> I[Lowest price in PLN<br>+ price history]
 ```
 
-The fetcher sends an honest User-Agent, makes one request per offer per day and skips any page that `robots.txt` disallows. Prices are stored in the shop's own currency as integers in minor units. The PLN value is computed at check time and saved with the check, so old history doesn't shift when exchange rates move.
+The fetcher sends an honest User-Agent, makes one request per offer per day and skips any page that `robots.txt` disallows. Shops whose terms forbid bots are listed in `convex/lib/shopPage.ts` and never requested. An offer whose link stopped leading to the product says so instead of looking blocked. Prices are stored in the shop's own currency as integers in minor units. The PLN value is computed at check time and saved with the check, so old history doesn't shift when exchange rates move.
 
 > [!NOTE]
 > "Lowest price" means the lowest among the shops you track for that product, not the lowest on the internet. When a product has more than one shop, the card and the product page say "Lowest of N shops".

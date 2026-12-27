@@ -151,7 +151,7 @@ function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: bo
               Open<span className="sr-only"> {offer.shop} (opens in a new tab)</span> <span aria-hidden="true">↗</span>
             </a>
           </Button>
-          {offer.priceSource === 'manual' && !editing && (
+          {(offer.priceSource === 'manual' || offer.state === 'forbidden') && !editing && (
             <Button variant="ghost" onClick={() => setEditing(true)} aria-label={`Update price at ${offer.shop}`}>
               Update price
             </Button>
@@ -196,6 +196,8 @@ function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: bo
 
 function stateText(offer: Offer): string {
   if (offer.priceSource === 'manual') return 'Price entered by you'
+  if (offer.state === 'forbidden') return "This shop doesn't allow automatic price checks, showing the last known price"
+  if (offer.state === 'gone') return 'This link no longer leads to the product, showing the last known price'
   if (offer.state === 'unreadable') return "Can't read the price right now, showing the last known one"
   if (offer.inStock === false) return 'Out of stock'
   if (offer.inStock === true) return 'In stock'
