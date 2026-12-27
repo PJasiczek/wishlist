@@ -113,7 +113,7 @@ Placeholder text supplements a label rather than replacing it.
 
 Keep the reading order in [`ProductCard`](src/components/product-card.tsx):
 photo and status badges, brand when available, product name, shop context,
-price, price change, sparkline, and removal action.
+price, price change, sparkline, and removal action. The move handle sits on the photo.
 
 The product-name link stretches across the card. The removal button sits above
 that link as a separate control. Preserve independent keyboard access and the
@@ -122,6 +122,28 @@ focus outline around the card when changing its structure.
 Show the lowest price in PLN when available and the original foreign price as
 supporting information. Missing prices display “No price yet”; manual prices
 carry “Price entered by you”. Multiple-shop products state “Lowest of N shops”.
+
+### Moving products
+
+Home cards combine variant A of
+[the move mocks](docs/design/2026-12-27-move-products/move-products.html) with variant A of
+[the reorder mocks](docs/design/2026-12-27-move-products/reorder-products.html).
+A 44 px handle sits at the upper right of the photo.
+
+- **Drag.** A lime line marks the landing place. A different target shelf also gets a lime
+  outline, and the card at the pointer names the category, the position and any size the
+  move clears. Categories without a shelf on the page appear as slim rows below the others.
+- **Click, tap or Enter.** The card lifts and a bar at the bottom of the window moves it.
+  Left and right change the position, up and down the category. The page previews each
+  step. Done saves, Cancel or Escape puts the card back. The bar is fixed so that its
+  buttons stay put while the card moves.
+
+"My order" is the default sort. Products that were never moved follow the time they were
+added, newest first. Under any other sort a move changes only the category.
+
+After a move, focus follows the product's handle, or goes to the collection heading if the
+current view hides the product. The result message stays until dismissed. Its Undo, also
+on Ctrl+Z, restores the category, the position and the size.
 
 ### Shops
 

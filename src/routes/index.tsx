@@ -8,7 +8,10 @@ import { AddProductForm } from '@/components/add-product-form'
 import { ListToolbar } from '@/components/list-toolbar'
 import { ProductCard } from '@/components/product-card'
 import { categoriesQuery, ManageCategories } from '@/components/categories'
+import { MoveBar, MoveResult } from '@/components/move-bar'
+import { shelfOf, useMoveProduct, type Shelf } from '@/components/move-product'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { applyListView, countByFilter, parseListSearch, totalPlnByCategory } from '@/lib/list-view'
 import { formatMoney } from '@/lib/money'
 
@@ -32,23 +35,28 @@ function Home() {
 
 // Variant C: category shelves retain price filters and sort within each shelf.
 function Wishlist() {
-  const { data: products } = useSuspenseQuery(productsQuery)
+  const { data: saved } = useSuspenseQuery(productsQuery)
   const categories = useQuery(categoriesQuery)
   const search = Route.useSearch()
   const selected = categories.data?.find((category) => category._id === search.category)
   const unavailable = !!search.category && search.category !== 'uncategorized' && !!categories.data && !selected
   const effective = { ...search, category: unavailable ? undefined : search.category }
-  const visible = applyListView(products, effective)
+  const allShelves: Shelf[] = [
+    ...(categories.data ?? []).map((category) => ({ id: category._id, name: category.name })),
+    { id: 'uncategorized', name: 'Uncategorized' },
+  ]
+  const mover = useMoveProduct(saved, allShelves, effective)
+  const { products, targetShelf } = mover
   const counts = new Map<string, number>()
   for (const product of products) {
     const key = product.categoryId ?? 'uncategorized'
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   const totals = totalPlnByCategory(products)
-  const shelves = [
-    ...(categories.data ?? []).map((category) => ({ id: category._id, name: category.name })),
-    { id: 'uncategorized', name: 'Uncategorized' },
-  ].filter((category) => !effective.category || effective.category === category.id)
+  // A lifted card stays in sight on whichever shelf it visits, even in a single-category view.
+  const isShown = ({ id }: Shelf) => (!!mover.lift && shelfOf(mover.lift) === id)
+    || (effective.category ? effective.category === id : !!counts.get(id))
+  const shelves = allShelves.filter(isShown)
 
   return <>
     <section aria-labelledby="page-title" className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
@@ -79,24 +87,31 @@ function Wishlist() {
       {products.length === 0 ? <div className="mt-5 rounded-2xl border border-dashed px-6 py-12 text-center">
         <p className="font-medium">Your wishlist is empty</p><p className="mt-1 text-sm text-muted-foreground">Paste a link to a product page above to add it.</p>
       </div> : <>
-        <p role="status" className="mb-5 text-sm text-muted-foreground">{visible.length} products shown</p>
+        <p role="status" className="mb-5 text-sm text-muted-foreground">{applyListView(products, effective).length} products shown</p>
         {shelves.map((category) => {
-          const items = visible.filter((product) => category.id === 'uncategorized' ? !product.categoryId : product.categoryId === category.id)
+          const items = mover.onShelf(category.id)
           const total = counts.get(category.id) ?? 0
-          if (!effective.category && total === 0) return null
-          return <section key={category.id} aria-label={category.name} className="mt-8 border-t pt-5">
+          return <section key={category.id} data-shelf={category.id} aria-label={category.name} className={cn('@container mt-8 border-t pt-5', targetShelf === category.id && 'wishlist-drop-target')}>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-semibold tracking-tight">{category.name} <span className="text-base font-normal text-muted-foreground">· {total}</span><TotalPln amount={totals.get(category.id)} /></h2>
               {!effective.category && <Link to="/" search={(prev) => ({ ...prev, category: category.id })} className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm" aria-label={`View category ${category.name}`}>View category</Link>}
             </div>
             {items.length ? <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
-              {items.map((product) => <ProductCard key={product._id} product={product} categoryName={category.name} />)}
+              {items.map((product) => <ProductCard key={product._id} product={product} mover={mover} categoryName={category.name} />)}
             </ul> : <div className="rounded-2xl border border-dashed p-6">
               <p>{total === 0 ? `No products in ${category.name} yet.` : 'No products match these filters.'}</p>
               {total > 0 && <Link to="/" search={(prev) => ({ ...prev, filter: undefined })} className="inline-flex min-h-11 items-center underline">Clear price filter</Link>}
             </div>}
           </section>
         })}
+        {/* Shelves that are not on the page. Last, so that they do not push the dragged card away. */}
+        {mover.drag && <div aria-hidden="true" className="mt-8 grid gap-6">
+          {allShelves.filter((shelf) => !isShown(shelf)).map((shelf) => <div key={shelf.id} data-shelf={shelf.id} className={cn('rounded-2xl border border-dashed border-input p-4', targetShelf === shelf.id && 'wishlist-drop-target')}>
+            <p className="font-medium">{shelf.name} <span className="font-normal text-muted-foreground">· {counts.get(shelf.id) ?? 'empty'}</span></p>
+          </div>)}
+        </div>}
+        {mover.lift && <MoveBar key={mover.lift.product._id} mover={mover} />}
+        <MoveResult mover={mover} />
       </>}
     </>}
   </>

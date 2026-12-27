@@ -85,6 +85,9 @@
 
 @layer base {
   html { scroll-padding-top: 7rem; }
+  /* Keep focused content clear of the fixed move message (WCAG 2.4.11). */
+  html:has(.wishlist-move-result) { scroll-padding-bottom: 9rem; }
+  html:has(.wishlist-move-bar) { scroll-padding-bottom: 14rem; }
   body {
     min-width: 320px;
     background:
@@ -204,6 +207,44 @@
   .wishlist-product-image {
     padding: 5%;
     mix-blend-mode: multiply;
+  }
+
+  /* Opaque, so the grip keeps its contrast on light product photos. */
+  .wishlist-move-handle[data-variant="outline"] {
+    border-color: #84909d;
+    background-color: #090d11;
+  }
+
+  .wishlist-card-lifted {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary), 0 18px 30px #000c;
+  }
+
+  /* Insertion line in the 20px gap between cards; horizontal once the shelf has one column
+   * (two 17rem cards and the gap no longer fit). */
+  .wishlist-insert::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 4px;
+    border-radius: 4px;
+    background: var(--primary);
+  }
+  .wishlist-insert-before::before { left: -13px; }
+  .wishlist-insert-after::before { right: -13px; }
+  @container (width < 35.25rem) {
+    .wishlist-insert::before { inset: auto 0; width: auto; height: 4px; }
+    .wishlist-insert-before::before { top: -13px; }
+    .wishlist-insert-after::before { bottom: -13px; }
+  }
+
+  .wishlist-drop-target {
+    border-color: transparent;
+    border-radius: 8px;
+    background: #171e12;
+    box-shadow: 0 0 0 8px #171e12;
+    outline: 2px solid var(--primary);
+    outline-offset: 8px;
   }
 
   .wishlist-badge {

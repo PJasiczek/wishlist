@@ -47,10 +47,12 @@ export async function deleteCategory(ctx: MutationCtx, { id }: { id: Id<'categor
   await ctx.db.delete(id)
 }
 
-export async function setCategory(ctx: MutationCtx, { productId, categoryId, size }: { size?: ProductSize; productId: Id<'products'>; categoryId?: Id<'categories'> }) {
+// Without a position the product keeps the one it has.
+export async function setCategory(ctx: MutationCtx, { productId, categoryId, size, position }: { size?: ProductSize; position?: number; productId: Id<'products'>; categoryId?: Id<'categories'> }) {
   if (!(await ctx.db.get(productId))) throw new ConvexError('Product no longer exists.')
   const category = categoryId ? await ctx.db.get(categoryId) : null
   if (categoryId && !category) throw new ConvexError('Category no longer exists. Choose another category.')
   validateSize(size, category?.normalizedName)
-  await ctx.db.patch(productId, { categoryId, size })
+  if (position !== undefined && !Number.isFinite(position)) throw new ConvexError('Invalid position.')
+  await ctx.db.patch(productId, { categoryId, size, ...(position !== undefined && { position }) })
 }

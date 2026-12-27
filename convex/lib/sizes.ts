@@ -25,6 +25,11 @@ export function validateSize(size: ProductSize | undefined, categoryName?: strin
   }
 }
 
+/** The size to keep when a product moves to a category: the same one if it fits, else none. */
+export function sizeForCategory(size: ProductSize | undefined, categoryName?: string) {
+  return size?.kind === sizeKind(categoryName) ? size : undefined
+}
+
 export function sizeFromInput(value: string, categoryName?: string): ProductSize | undefined {
   if (!value.trim()) return undefined
   const kind = sizeKind(categoryName)

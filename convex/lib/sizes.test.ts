@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CLOTHING_SIZES, sizeFromInput, sizeKind, validateSize } from './sizes'
+import { CLOTHING_SIZES, sizeForCategory, sizeFromInput, sizeKind, validateSize } from './sizes'
 
 describe('category sizes', () => {
   it('recognizes exact normalized category names, including the existing suggestion', () => {
@@ -26,5 +26,12 @@ describe('category sizes', () => {
     expect(() => validateSize({ kind: 'clothing', value: 'M' }, 'Shoes')).toThrow('category has changed')
     expect(() => validateSize({ kind: 'shoes', system: 'EU', value: Number.NaN }, 'Shoes')).toThrow('EU shoe size')
     expect(() => validateSize(undefined, 'Shoes')).not.toThrow()
+  })
+  it('keeps a size only when the product moves to a category of the same kind', () => {
+    const size = { kind: 'clothing', value: 'M' } as const
+    expect(sizeForCategory(size, 'Clothing & accessories')).toEqual(size)
+    expect(sizeForCategory(size, 'Shoes')).toBeUndefined()
+    expect(sizeForCategory(size, 'Uncategorized')).toBeUndefined()
+    expect(sizeForCategory(undefined, 'Clothing')).toBeUndefined()
   })
 })

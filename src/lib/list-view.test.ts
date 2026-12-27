@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyListView, countByFilter, parseListSearch, totalPlnByCategory } from './list-view'
+import { applyListView, countByFilter, parseListSearch, positionAt, totalPlnByCategory } from './list-view'
 
 const bike = { name: 'bike', _creationTime: 1, firstPln: 600000, lowestPln: 540000, lowestEverPln: 540000 } // −10%, lowest
 const shoes = { name: 'shoes', _creationTime: 2, firstPln: 60000, lowestPln: 66000, lowestEverPln: 60000 } // +10%
@@ -25,6 +25,21 @@ describe('applyListView', () => {
 
   it('counts each filter', () => {
     expect(countByFilter(all)).toEqual({ all: 3, dropped: 2, lowest: 1 })
+  })
+})
+
+describe('positionAt', () => {
+  const shelf = [kettle, shoes, bike].map((product) => ({ ...product, _creationTime: product._creationTime * 1e12 }))
+  const moved = { ...bike, name: 'moved', _creationTime: 9e12 }
+
+  it.each([0, 1, 2, 3])('places a product at index %i in My order', (index) => {
+    const result = applyListView([...shelf, { ...moved, position: positionAt(shelf, index) }], {})
+    expect(names(result).indexOf('moved')).toBe(index)
+  })
+
+  it('leaves Recently added alone, and needs no position on an empty shelf', () => {
+    expect(names(applyListView([...shelf, { ...moved, position: 0 }], { sort: 'added' }))[0]).toBe('moved')
+    expect(positionAt([], 0)).toBeUndefined()
   })
 })
 
