@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add products from the browser</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#000;color:#f3f5f7;font:16px/1.5 "Geist Variable",ui-sans-serif,system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+h2{font-size:22px;line-height:1.3;margin:56px 0 4px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:75ch}
+main>ul{margin:0 0 12px;padding-left:20px;max-width:75ch}
+a{color:#c5ff63}
+nav a{display:inline-flex;align-items:center;min-height:44px;margin-right:20px}
+:focus-visible{outline:2px solid #c5ff63;outline-offset:2px}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:24px;margin-top:16px}
+.states>div{min-width:0}
+.wide{margin-top:16px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #454d58}
+
+/* Everything below approximates the shipped theme (src/styles.css). */
+.win{border:1px solid #68727f;border-radius:12px;overflow:hidden;background:#090c0e;font-size:14px;line-height:1.4}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#20242a;color:#cbd1d9;font-size:13px}
+.bar .url{flex:1;min-width:0;border-radius:99px;background:#0d1013;padding:4px 12px;overflow-wrap:anywhere}
+.marks{display:flex;flex-wrap:wrap;gap:4px 16px;padding:6px 14px;background:#20242a;border-top:1px solid #343a42;color:#cbd1d9;font-size:13px}
+.marks b{color:#f3f5f7;outline:2px solid #c5ff63;outline-offset:3px;border-radius:3px;font-weight:600}
+.head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #2c323a;font-size:18px;font-weight:600}
+.dot{width:26px;height:26px;border-radius:8px;background:#c5ff63;color:#0b0e11;display:grid;place-items:center;font-size:15px}
+.body{padding:18px}
+.t{font-size:19px;line-height:1.3;font-weight:600;margin-bottom:4px}
+.big{font-size:26px;line-height:1.3;font-weight:600;margin-bottom:4px}
+.dim{color:#b3bac5}
+.product{display:flex;gap:14px;margin:16px 0}
+.product>div:last-child{min-width:0}
+.photo{flex:none;width:88px;height:88px;border-radius:13px;background:#dcdad5;color:#30363c;display:grid;place-items:center}
+.photo svg{width:62%;height:62%}
+.photo.xl{width:100%;height:auto;aspect-ratio:1;max-height:340px}
+.nm{font-weight:500;font-size:15px;overflow-wrap:anywhere}
+.pr{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.up{color:#fca5a5;font-weight:500}
+.lab{font-weight:500;margin:14px 0 6px}
+.field{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #68727f;border-radius:14px;background:#12161b;font-size:15px}
+.field.on{outline:2px solid #c5ff63;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 104px;gap:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border:1px solid #68727f;border-radius:99px;font-weight:500}
+.btn.go{border-color:#c5ff63;background:#c5ff63;color:#0b0e11}
+.btn.bare{border-color:transparent}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px;padding:28px 20px 32px;max-width:860px;margin:0 auto}
+/* Shop page behind the small window */
+.desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;align-items:start;padding:24px;background:#eceef0;color:#1d2329}
+.shop .photo{width:100%;max-width:300px;height:auto;aspect-ratio:1;background:#fff}
+.shop .buy{display:inline-flex;align-items:center;min-height:44px;border-radius:6px;background:#a43c08;color:#fff;padding:8px 24px;margin-top:12px}
+.shop .grey{color:#4b545e}
+.pop{color:#f3f5f7;box-shadow:0 18px 44px #0009;max-width:420px;width:100%;justify-self:end}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.card{border:1px solid #303740;border-radius:18px;padding:8px;background:linear-gradient(155deg,#20262c,#11161b 36%,#0d1115)}
+.card .photo{width:100%;height:96px}
+.card .nm,.card .pr{margin:6px 4px 0;font-size:14px}
+.card .pr{font-size:17px}
+.card.new{border-color:#c5ff63;box-shadow:0 0 0 1px #c5ff63}
+.toast{margin-top:16px;border:1px solid #68727f;border-radius:16px;background:#191d23;padding:14px 16px;font-size:15px}
+.toast .acts{margin-top:10px}
+.linkfield{display:flex;align-items:center;justify-content:space-between;border:1px solid #68727f;border-radius:99px;background:#12161b;padding:6px 6px 6px 20px;font-size:16px}
+.steps{margin:12px 0 0;padding-left:20px}
+.steps li{margin-bottom:8px}
+.mark{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:2px dashed #c5ff63;border-radius:12px;font-weight:600;margin:4px 0}
+.panel{border:1px solid #454d58;border-radius:16px;background:#191d23;padding:18px;margin-top:16px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="fan" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><g fill="currentColor"><path d="M24 22C18 17 19 8 27 8c5 1 3 9-1 13z"/><path d="M26 24c5-6 14-5 14 3-1 5-9 3-13-1z"/><path d="M24 26c6 5 5 14-3 14-5-1-3-9 1-13z"/><path d="M22 24c-5 6-14 5-14-3 1-5 9-3 13 1z"/><circle cx="24" cy="24" r="4"/></g></symbol>
+  <symbol id="cap" viewBox="0 0 48 48"><path d="M7 30C7 17 15 10 24 10s16 7 16 19c-10-4-22-4-33 1z" fill="currentColor"/><path d="M7 31c12-6 26-5 37 2-6 5-13 1-20 1-6 0-12 3-17-3z" fill="currentColor" opacity=".75"/><circle cx="24" cy="9" r="2" fill="currentColor"/></symbol>
+  <symbol id="vase" viewBox="0 0 48 48"><path d="M18 5h12v7c0 4 8 8 8 18 0 8-6 13-14 13s-14-5-14-13c0-10 8-14 8-18z" fill="currentColor"/></symbol>
+</svg>
+<main>
+<h1>Add products from the browser</h1>
+<p>You click "Add to Wishlist" in the bookmarks bar while looking at a product. What happens next? Three answers, each with a new product, a saved product and a missing price. These are static pictures. My pick is B.</p>
+<nav aria-label="Variants"><a href="#a">A. Full page</a><a href="#b">B. Small window</a><a href="#c">C. Save at once</a><a href="#setup">Setting it up</a><a href="#compare">Comparison</a></nav>
+
+<h2>Shared by every variant</h2>
+<ul>
+  <li>The bookmark reads the open page and passes the name, photo, price and stock to Wishlist on this computer. Nothing goes anywhere else.</li>
+  <li>Wishlist recognises a saved product by its link and offers a price update instead of a second copy.</li>
+  <li>Each saved price goes into the price history with today's date.</li>
+  <li>Wishlist has to be running. If it is off, the browser shows its own "can't connect" page.</li>
+</ul>
+
+<h2 id="a">A. Full page in a new tab</h2>
+<p>Wishlist opens in a new tab with a large photo and every field editable. You check, save, and close the tab to return to the shop.</p>
+<div class="wide"><h3>New product</h3>
+  <div class="win" role="img" aria-label="A Wishlist tab titled Add this product. Large photo of a fan on the left. On the right: product name, price 50 PLN, category Electronics, and the buttons Add product and Cancel.">
+    <div class="bar"><span class="url">localhost:3000/add</span></div>
+    <div class="head"><span class="dot">W</span>Wishlist</div>
+    <div class="split">
+      <div class="photo xl"><svg><use href="#fan"/></svg></div>
+      <div><div class="big">Add this product</div><div class="dim">From allegro.pl · In stock</div>
+        <div class="lab">Product name</div><div class="field">Wentylator NZXT 140 x 140 mm</div>
+        <div class="two"><div><div class="lab">Price</div><div class="field">50,00</div></div><div><div class="lab">Currency</div><div class="field">PLN <span>▾</span></div></div></div>
+        <div class="lab">Category</div><div class="field">Electronics <span>▾</span></div>
+        <div class="acts"><span class="btn go">Add product</span><span class="btn bare">Cancel</span></div></div>
+    </div>
+  </div></div>
+<div class="states">
+  <div><h3>Already saved, price changed</h3>
+    <div class="win" role="img" aria-label="Page titled Already on your list. Chenille S Snapback Cap, saved price 222.45 PLN, price now 226 PLN, up 1.6 percent. Buttons: Save new price and View product.">
+      <div class="head"><span class="dot">W</span>Wishlist</div>
+      <div class="body"><div class="big">Already on your list</div><div class="dim">From eu.stussy.com · In stock</div>
+        <div class="product"><div class="photo"><svg><use href="#cap"/></svg></div><div><div class="nm">Chenille S Snapback Cap</div><div class="dim">Saved: 222,45 PLN</div><div class="pr">226 PLN</div><div class="up">↑ 1.6% higher</div></div></div>
+        <div class="acts"><span class="btn go">Save new price</span><span class="btn">View product</span></div></div>
+    </div></div>
+  <div><h3>No price on the page</h3>
+    <div class="win" role="img" aria-label="Page titled Enter the price yourself. The name and photo of a ceramic vase are filled in. The price field is empty and focused. Buttons: Add product and Cancel.">
+      <div class="head"><span class="dot">W</span>Wishlist</div>
+      <div class="body"><div class="big">Enter the price yourself</div><div class="dim">We found the name and photo, but no price.</div>
+        <div class="product"><div class="photo"><svg><use href="#vase"/></svg></div><div><div class="nm">Ceramic vase</div><div class="dim">From zarahome.com</div></div></div>
+        <div class="two"><div><div class="lab">Price</div><div class="field on">&nbsp;</div></div><div><div class="lab">Currency</div><div class="field">PLN <span>▾</span></div></div></div>
+        <div class="acts"><span class="btn go">Add product</span><span class="btn bare">Cancel</span></div></div>
+    </div></div>
+</div>
+
+<h2 id="b">B. Small window beside the shop</h2>
+<p>A 420 px window opens over the shop, so you can compare the price with the page. After saving it says so and offers Close. The shop tab stays where it was.</p>
+<div class="wide"><h3>New product</h3>
+  <div class="win" role="img" aria-label="A shop page for a fan costing 50 PLN. In the bookmarks bar, Add to Wishlist is highlighted. A small Wishlist window sits on the right with the fan's photo, name, price 50 PLN, category Electronics, and the buttons Add product and Cancel.">
+    <div class="bar"><span class="url">allegro.pl/oferta/wentylator-nzxt-140</span></div>
+    <div class="marks"><b>Add to Wishlist</b><span>Mail</span><span>Calendar</span></div>
+    <div class="desk">
+      <div class="shop"><div class="photo"><svg><use href="#fan"/></svg></div><div class="t" style="margin-top:14px">Wentylator NZXT 140 x 140 mm</div><div class="pr">50,00 zł</div><div class="grey">Shop page</div><div class="buy">Dodaj do koszyka</div></div>
+      <div class="win pop"><div class="bar"><span class="url">Wishlist</span></div>
+        <div class="body"><div class="t">Add this product</div><div class="dim">From allegro.pl · In stock</div>
+          <div class="product"><div class="photo"><svg><use href="#fan"/></svg></div><div><div class="nm">Wentylator NZXT 140 x 140 mm</div><div class="pr">50 PLN</div><div style="text-decoration:underline;padding:10px 0">Edit name or price</div></div></div>
+          <div class="lab">Category</div><div class="field">Electronics <span>▾</span></div>
+          <div class="acts"><span class="btn go">Add product</span><span class="btn bare">Cancel</span></div></div></div>
+    </div>
+  </div></div>
+<div class="states">
+  <div><h3>Already saved, price changed</h3>
+    <div class="win" role="img" aria-label="Small window titled Already on your list. Chenille S Snapback Cap, saved at 222.45 PLN, now 226 PLN, up 1.6 percent. Buttons: Save new price and View product.">
+      <div class="bar"><span class="url">Wishlist</span></div>
+      <div class="body"><div class="t">Already on your list</div><div class="dim">From eu.stussy.com · In stock</div>
+        <div class="product"><div class="photo"><svg><use href="#cap"/></svg></div><div><div class="nm">Chenille S Snapback Cap</div><div class="dim">Saved: 222,45 PLN</div><div class="pr">226 PLN</div><div class="up">↑ 1.6% higher</div></div></div>
+        <div class="acts"><span class="btn go">Save new price</span><span class="btn">View product</span></div></div>
+    </div></div>
+  <div><h3>No price on the page</h3>
+    <div class="win" role="img" aria-label="Small window titled Enter the price yourself. Name and photo of a ceramic vase are filled in. The price field is empty and focused. Buttons: Add product and Cancel.">
+      <div class="bar"><span class="url">Wishlist</span></div>
+      <div class="body"><div class="t">Enter the price yourself</div><div class="dim">We found the name and photo, but no price.</div>
+        <div class="product"><div class="photo"><svg><use href="#vase"/></svg></div><div><div class="nm">Ceramic vase</div><div class="dim">From zarahome.com</div></div></div>
+        <div class="two"><div><div class="lab">Price</div><div class="field on">&nbsp;</div></div><div><div class="lab">Currency</div><div class="field">PLN <span>▾</span></div></div></div>
+        <div class="lab">Category</div><div class="field">Uncategorized <span>▾</span></div>
+        <div class="acts"><span class="btn go">Add product</span><span class="btn bare">Cancel</span></div></div>
+    </div></div>
+  <div><h3>After saving</h3>
+    <div class="win" role="img" aria-label="Small window titled Added to Electronics, with the fan's photo, name and price. Buttons: Close and View product.">
+      <div class="bar"><span class="url">Wishlist</span></div>
+      <div class="body"><div class="t">✓ Added to Electronics</div>
+        <div class="product"><div class="photo"><svg><use href="#fan"/></svg></div><div><div class="nm">Wentylator NZXT 140 x 140 mm</div><div class="pr">50 PLN</div></div></div>
+        <div class="acts"><span class="btn go">Close</span><span class="btn">View product</span></div></div>
+    </div></div>
+</div>
+
+<h2 id="c">C. Save at once, fix later</h2>
+<p>The click saves the product and opens your list with the new card marked. There is nothing to confirm. You correct mistakes afterwards, starting with Undo.</p>
+<div class="states">
+  <div><h3>New product</h3>
+    <div class="win" role="img" aria-label="The list with the new fan card outlined first in Uncategorized. A message says Added Wentylator NZXT for 50 PLN to Uncategorized, with buttons Undo and Choose category.">
+      <div class="head"><span class="dot">W</span>Wishlist</div>
+      <div class="body"><div class="t">Uncategorized</div>
+        <div class="cards"><div class="card new"><div class="photo"><svg><use href="#fan"/></svg></div><div class="nm">Wentylator NZXT</div><div class="pr">50 PLN</div></div><div class="card"><div class="photo"><svg><use href="#vase"/></svg></div><div class="nm">Ceramic vase</div><div class="pr">129 PLN</div></div></div>
+        <div class="toast">Added Wentylator NZXT for 50 PLN to Uncategorized.<div class="acts"><span class="btn">Undo</span><span class="btn">Choose category</span></div></div></div>
+    </div></div>
+  <div><h3>Already saved, price changed</h3>
+    <div class="win" role="img" aria-label="The list with the cap card outlined. A message says Price updated from 222.45 to 226 PLN, up 1.6 percent, with an Undo button.">
+      <div class="head"><span class="dot">W</span>Wishlist</div>
+      <div class="body"><div class="t">Clothing</div>
+        <div class="cards"><div class="card new"><div class="photo"><svg><use href="#cap"/></svg></div><div class="nm">Chenille S Snapback Cap</div><div class="pr">226 PLN</div></div></div>
+        <div class="toast">Price updated: 222,45 → 226 PLN <span class="up">↑ 1.6%</span><div class="acts"><span class="btn">Undo</span></div></div></div>
+    </div></div>
+  <div><h3>No price on the page</h3>
+    <div class="win" role="img" aria-label="The list with a dialog asking for the price of a ceramic vase. The price field is focused. Buttons: Add product and Cancel.">
+      <div class="head"><span class="dot">W</span>Wishlist</div>
+      <div class="body"><div class="panel" style="margin:0"><div class="t">Enter the price yourself</div><div class="dim">We found the name and photo, but no price.</div>
+        <div class="product"><div class="photo"><svg><use href="#vase"/></svg></div><div class="nm">Ceramic vase</div></div>
+        <div class="two"><div><div class="lab">Price</div><div class="field on">&nbsp;</div></div><div><div class="lab">Currency</div><div class="field">PLN <span>▾</span></div></div></div>
+        <div class="acts"><span class="btn go">Add product</span><span class="btn bare">Cancel</span></div></div></div>
+    </div></div>
+</div>
+
+<h2 id="setup">Setting it up, same in every variant</h2>
+<p>One line under the existing "Add a product" field opens the instructions. No new item in the sidebar, because you do this once per browser.</p>
+<div class="wide"><div class="win" role="img" aria-label="The Add a product field with a link field and Add button. Below it an open section titled Add from any shop with a browser button, holding a dashed Add to Wishlist button to drag, and a Copy bookmark link button for keyboard users." style="max-width:640px">
+  <div class="body"><div class="lab" style="margin-top:0">Add a product</div>
+    <div class="linkfield"><span class="dim">Paste a shop link</span><span class="btn go">Add</span></div>
+    <div style="margin-top:18px;font-weight:600">▾ Add from any shop with a browser button</div>
+    <div class="panel"><div>Works in shops that block us, such as Allegro and Media Expert.</div>
+      <ol class="steps"><li>Show the bookmarks bar: Ctrl+Shift+B.</li><li>Drag this button onto it:<br><span class="mark">Add to Wishlist</span></li><li>Open a product in a shop and click the bookmark.</li></ol>
+      <div class="dim">Using a keyboard? Copy the link and paste it as the address of a new bookmark.</div>
+      <div class="acts" style="margin-top:10px"><span class="btn">Copy bookmark link</span></div></div></div>
+</div></div>
+
+<h2 id="compare">Comparison</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Comparison of variants"><table>
+<thead><tr><th scope="col"></th><th scope="col">A. Full page</th><th scope="col">B. Small window</th><th scope="col">C. Save at once</th></tr></thead>
+<tbody>
+<tr><th scope="row">Clicks per product</th><td>2, plus closing the tab</td><td>2, plus closing the window</td><td>1, plus closing the tab</td></tr>
+<tr><th scope="row">See the shop price while confirming</th><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><th scope="row">Wrong price or variant</th><td>Caught before saving</td><td>Caught before saving, easiest to spot</td><td>Saved to history until you undo it</td></tr>
+<tr><th scope="row">Category</th><td>Chosen while adding</td><td>Chosen while adding</td><td>Extra step after adding</td></tr>
+<tr><th scope="row">Main risk</th><td>Tabs pile up</td><td>The browser may block the window. Fallback: open the same screen in a tab</td><td>Any website could add products unless the bookmark carries a secret key</td></tr>
+<tr><th scope="row">Work</th><td>Smallest</td><td>A plus the window and the fallback</td><td>Largest: undo and the secret key</td></tr>
+</tbody></table></div>
+<p style="margin-top:16px">Why B: the reader can pick the wrong size or colour variant, and seeing both prices together is the cheapest check. It uses the same screen as A, so a blocked window costs nothing.</p>
+
+<h2>Left out for now</h2>
+<ul>
+  <li>Adding the open page as another shop for a product you already have. "Add another shop" on the product page still does that.</li>
+  <li>Updating many products in one go. That belongs to the price alerts stage.</li>
+</ul>
+</main>
+</body>
+</html>
