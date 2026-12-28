@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { PriceDelta } from '@/components/price-delta'
 import { Disclosure } from '@/components/ui/disclosure'
 import { monthStarts, priceTicks, scale, stepPath } from '@/lib/chart'
@@ -16,8 +16,7 @@ const RANGES = [
 type RangeKey = (typeof RANGES)[number]['key']
 
 const DAY_MS = 24 * 60 * 60 * 1000
-const W = 660
-const H = 220
+const H = 240
 const PAD = { top: 16, right: 16, bottom: 28, left: 56 }
 
 const pln = (amount: number) => formatMoney({ amount, currency: 'PLN' })
@@ -46,7 +45,7 @@ export function PriceHistory({ history, targetPln }: { history: HistoryPoint[]; 
   const change = history.length > 1 ? priceChange({ firstPln: history[0].pln, lowestPln: history.at(-1)?.pln }) : undefined
 
   return (
-    <section aria-labelledby={titleId} className="mt-12 rounded-3xl border bg-card p-4 sm:p-6">
+    <section aria-labelledby={titleId} className="mt-8 border-b pb-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 id={titleId} className="text-xl font-semibold tracking-tight">
           Price history
@@ -102,7 +101,7 @@ export function PriceHistory({ history, targetPln }: { history: HistoryPoint[]; 
       )}
 
       <Disclosure className="mt-3" label="Show data as a table">
-        <table className="w-full max-w-3xl border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
               <th scope="col" className="border-b py-2 pr-2 font-medium">Checked</th>
@@ -137,6 +136,18 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
 
 function Chart({ points, end, targetPln }: { points: HistoryPoint[]; end: number; targetPln?: number }) {
   const [hover, setHover] = useState<HistoryPoint>()
+  const [W, setW] = useState(660)
+  const boxRef = useRef<HTMLDivElement>(null)
+
+  // Draw at the real width, so labels keep their size on a phone instead of shrinking with the chart.
+  useEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    const observer = new ResizeObserver(([entry]) => setW(Math.max(240, Math.round(entry.contentRect.width))))
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
+
   const ticks = priceTicks(points.map((p) => p.pln), targetPln)
   const x = scale(points[0].checkedAt, end, PAD.left, W - PAD.right)
   const y = scale(ticks[0], ticks.at(-1) ?? ticks[0], H - PAD.bottom, PAD.top)
@@ -147,7 +158,7 @@ function Chart({ points, end, targetPln }: { points: HistoryPoint[]; end: number
   const last = points.at(-1) ?? first
 
   return (
-    <div className="relative max-w-3xl">
+    <div ref={boxRef} className="relative">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
@@ -163,19 +174,19 @@ function Chart({ points, end, targetPln }: { points: HistoryPoint[]; end: number
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-border" />
-            <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" className="fill-muted-foreground tabular-nums text-[11px]">
+            <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" className="fill-muted-foreground tabular-nums text-xs">
               {Math.round(t / 100).toLocaleString('pl-PL')}
             </text>
           </g>
         ))}
-        <text x={PAD.left} y={H - 8} className="fill-muted-foreground tabular-nums text-[11px]">
+        <text x={PAD.left} y={H - 8} className="fill-muted-foreground tabular-nums text-xs">
           {shortDate.format(first.checkedAt)}
         </text>
-        <text x={W - PAD.right} y={H - 8} textAnchor="end" className="fill-muted-foreground tabular-nums text-[11px]">
+        <text x={W - PAD.right} y={H - 8} textAnchor="end" className="fill-muted-foreground tabular-nums text-xs">
           {shortDate.format(end)}
         </text>
         {months.map((m) => (
-          <text key={m} x={x(m)} y={H - 8} textAnchor="middle" className="fill-muted-foreground tabular-nums text-[11px]">
+          <text key={m} x={x(m)} y={H - 8} textAnchor="middle" className="fill-muted-foreground tabular-nums text-xs">
             {new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(m)}
           </text>
         ))}
@@ -185,7 +196,7 @@ function Chart({ points, end, targetPln }: { points: HistoryPoint[]; end: number
           <g>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(targetPln)} y2={y(targetPln)} strokeWidth="1.5" strokeDasharray="5 4" className="stroke-foreground" />
             {/* The outline keeps the label readable where it crosses a grid or price line. */}
-            <text x={PAD.left + 8} y={y(targetPln) - 7} strokeWidth="4" paintOrder="stroke" className="fill-foreground stroke-card text-[11px] font-medium">
+            <text x={PAD.left + 8} y={y(targetPln) - 7} strokeWidth="4" paintOrder="stroke" className="fill-foreground stroke-background text-xs font-medium">
               Target {pln(targetPln)}
             </text>
           </g>

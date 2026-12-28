@@ -33,13 +33,13 @@ export function OffersList({ productId, offers }: { productId: Id<'products'>; o
   const savedByHost = new Map(saved?.map((shop) => [shop.host, shop]))
   const others = saved?.filter((shop) => !offers.some((offer) => offer.shop === shop.host)) ?? []
   return (
-    <section aria-labelledby={titleId} className="mt-12">
+    <section aria-labelledby={titleId} className="mt-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 ref={titleRef} id={titleId} tabIndex={-1} className="text-xl font-semibold tracking-tight">
           Offers <span className="ml-1 tabular-nums text-sm font-medium text-muted-foreground">{offers.length}</span>
         </h2>
       </div>
-      <ul className="overflow-hidden rounded-2xl border bg-card">
+      <ul className="@container border-t">
         {offers.map((offer) => (
           <OfferRow key={offer._id} offer={offer} canRemove={offers.length > 1} savedShop={saved && (savedByHost.get(offer.shop) ?? null)}
             onRemoved={() => titleRef.current?.focus()} />
@@ -146,33 +146,34 @@ function OfferRow({ offer, canRemove, savedShop, onRemoved }: {
   }
 
   return (
-    <li className="border-t px-5 py-3 first:border-t-0">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span ref={shopRef} tabIndex={-1} className="min-w-40 font-medium">
+    <li className="border-b py-4">
+      {/* Shop and price share the first line; actions drop below the label when it is narrow. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2">
+        <span ref={shopRef} tabIndex={-1} className="font-medium">
           {offer.shop}
           {offer.country && (
             <span className="ml-1.5 rounded border px-1 py-px align-[1px] font-semibold tracking-wide text-[0.625rem]">{offer.country}</span>
           )}
         </span>
-        <div className="min-w-48 flex-1">
+        <div className="col-span-2 row-start-2 @lg:col-span-1">
           <PriceUpdateLabel offer={offer} />
           {!dead && offer.inStock !== undefined && (
             <p className="mt-1 text-sm text-muted-foreground">{offer.inStock ? 'In stock' : 'Out of stock'}</p>
           )}
+          {savedShop && (
+            <Link ref={shopLinkRef} to="/shops" search={{ q: savedShop.host }} className="inline-flex min-h-11 items-center">
+              <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">In Shops · {savedShop.categoryName ?? 'Uncategorized'}</span>
+              <span className="sr-only">, show {savedShop.host} in Shops</span>
+            </Link>
+          )}
         </div>
-        {savedShop && (
-          <Link ref={shopLinkRef} to="/shops" search={{ q: savedShop.host }} className="inline-flex min-h-11 items-center">
-            <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">In Shops · {savedShop.categoryName ?? 'Uncategorized'}</span>
-            <span className="sr-only">, show {savedShop.host} in Shops</span>
-          </Link>
-        )}
-        <span className="tabular-nums font-medium">
+        <span className="col-start-2 row-start-1 text-right text-lg tabular-nums font-medium">
           {offer.pln !== undefined ? formatMoney({ amount: offer.pln, currency: 'PLN' }) : '–'}
           {offer.price && offer.price.currency !== 'PLN' && (
             <span className="ml-1.5 text-xs text-muted-foreground">{formatMoney(offer.price)}</span>
           )}
         </span>
-        <span className="flex flex-wrap gap-1">
+        <span className="col-span-2 flex flex-wrap justify-end gap-1 @lg:col-span-1 @lg:col-start-2 @lg:row-start-2">
           {(offer.priceSource === 'manual' || offer.state === 'forbidden') && !editing && (
             <Button variant="outline" onClick={() => setEditing(true)} aria-label={`Update price at ${offer.shop}`}>
               Update price
