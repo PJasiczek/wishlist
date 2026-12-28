@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { niceTicks, scale, stepPath } from './chart'
+import { monthStarts, niceTicks, scale, stepPath } from './chart'
 
 describe('niceTicks', () => {
   it('covers the range with round steps', () => {
@@ -26,5 +26,22 @@ describe('stepPath', () => {
 describe('scale', () => {
   it('maps linearly, including inverted ranges for y', () => {
     expect(scale(0, 10, 200, 0)(5)).toBe(100)
+  })
+})
+
+describe('monthStarts', () => {
+  const day = 24 * 60 * 60 * 1000
+  const at = (month: number, date: number) => new Date(2026, month - 1, date).getTime()
+
+  it('is empty when the range stays inside one month', () => {
+    expect(monthStarts(at(12, 16), at(12, 28), day)).toEqual([])
+  })
+
+  it('leaves room for the dates at both ends', () => {
+    expect(monthStarts(at(1, 28), at(4, 3), 7 * day)).toEqual([at(3, 1)])
+  })
+
+  it('skips months that would sit too close together', () => {
+    expect(monthStarts(at(1, 1), at(7, 1), 45 * day)).toEqual([at(3, 1), at(5, 1)])
   })
 })

@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { PriceDelta } from '@/components/price-delta'
 import { Disclosure } from '@/components/ui/disclosure'
-import { niceTicks, scale, stepPath } from '@/lib/chart'
+import { monthStarts, niceTicks, scale, stepPath } from '@/lib/chart'
 import { formatMoney } from '@/lib/money'
 import { priceChange } from '@/lib/price-change'
 import { cn } from '@/lib/utils'
@@ -135,8 +135,9 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
   const x = scale(points[0].checkedAt, end, PAD.left, W - PAD.right)
   const y = scale(ticks[0], ticks.at(-1) ?? ticks[0], H - PAD.bottom, PAD.top)
   const line = stepPath(points.map((p) => ({ x: x(p.checkedAt), y: y(p.pln) })), x(end))
-  const months = monthStarts(points[0].checkedAt, end)
   const first = points[0]
+  // Labels are at least 56 units apart, so months never run into the first and last date.
+  const months = monthStarts(first.checkedAt, end, scale(0, W - PAD.left - PAD.right, 0, end - first.checkedAt)(56))
   const last = points.at(-1) ?? first
 
   return (
@@ -161,6 +162,12 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
             </text>
           </g>
         ))}
+        <text x={PAD.left} y={H - 8} className="fill-muted-foreground tabular-nums text-[11px]">
+          {shortDate.format(first.checkedAt)}
+        </text>
+        <text x={W - PAD.right} y={H - 8} textAnchor="end" className="fill-muted-foreground tabular-nums text-[11px]">
+          {shortDate.format(end)}
+        </text>
         {months.map((m) => (
           <text key={m} x={x(m)} y={H - 8} textAnchor="middle" className="fill-muted-foreground tabular-nums text-[11px]">
             {new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(m)}
@@ -191,14 +198,4 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
       )}
     </div>
   )
-}
-
-// First day of each month inside (from, to], for x-axis labels.
-function monthStarts(from: number, to: number): number[] {
-  const starts: number[] = []
-  const d = new Date(from)
-  d.setDate(1)
-  d.setHours(0, 0, 0, 0)
-  for (d.setMonth(d.getMonth() + 1); d.getTime() <= to; d.setMonth(d.getMonth() + 1)) starts.push(d.getTime())
-  return starts
 }

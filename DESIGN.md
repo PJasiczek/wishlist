@@ -243,6 +243,9 @@ Selected filters use lime and expose their current state semantically.
 buttons for 30 days, 90 days, and all history, and summary statistics. Range
 buttons expose `aria-pressed`. The default range is 90 days.
 
+The time axis always shows the first and last date of the range, with month names between them
+where they fit.
+
 The chart has a text description and a “Show data as a table” [disclosure](#disclosures). The
 table contains the full recorded history, independently of the chart range.
 Pointer hover readouts supplement that information. With fewer than two chart
