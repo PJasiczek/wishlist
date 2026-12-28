@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthStarts, niceTicks, scale, stepPath } from './chart'
+import { monthStarts, niceTicks, priceTicks, scale, stepPath } from './chart'
 
 describe('niceTicks', () => {
   it('covers the range with round steps', () => {
@@ -14,6 +14,13 @@ describe('niceTicks', () => {
     const ticks = niceTicks(5999, 5999)
     expect(ticks[0]).toBeLessThan(5999)
     expect(ticks.at(-1)).toBeGreaterThan(5999)
+  })
+})
+
+describe('priceTicks', () => {
+  it('keeps a target outside the price range on the axis', () => {
+    expect(priceTicks([949, 1069], 700)[0]).toBeLessThanOrEqual(700)
+    expect(priceTicks([949, 1069], 1200).at(-1)).toBeGreaterThanOrEqual(1200)
   })
 })
 

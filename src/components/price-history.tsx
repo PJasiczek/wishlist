@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { PriceDelta } from '@/components/price-delta'
 import { Disclosure } from '@/components/ui/disclosure'
-import { monthStarts, niceTicks, scale, stepPath } from '@/lib/chart'
+import { monthStarts, priceTicks, scale, stepPath } from '@/lib/chart'
 import { formatMoney } from '@/lib/money'
 import { priceChange } from '@/lib/price-change'
 import { cn } from '@/lib/utils'
@@ -27,7 +27,7 @@ const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'shor
 // "Price history" on the product page: range toggle, lowest/highest/change (one sentence
 // while the price has never moved), a step chart of the lowest price per check, and the same
 // data as a table for keyboard and screen reader users. The hover readout is extra, never the only way to get a value.
-export function PriceHistory({ history }: { history: HistoryPoint[] }) {
+export function PriceHistory({ history, targetPln }: { history: HistoryPoint[]; targetPln?: number }) {
   const titleId = useId()
   const [range, setRange] = useState<RangeKey>('90d')
   const days = RANGES.find((r) => r.key === range)?.days ?? Infinity
@@ -98,7 +98,7 @@ export function PriceHistory({ history }: { history: HistoryPoint[] }) {
           The chart appears after the next daily price check.
         </p>
       ) : (
-        <Chart points={points} end={now} />
+        <Chart points={points} end={now} targetPln={targetPln} />
       )}
 
       <Disclosure className="mt-3" label="Show data as a table">
@@ -135,10 +135,9 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
   )
 }
 
-function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
+function Chart({ points, end, targetPln }: { points: HistoryPoint[]; end: number; targetPln?: number }) {
   const [hover, setHover] = useState<HistoryPoint>()
-  const values = points.map((p) => p.pln)
-  const ticks = niceTicks(Math.min(...values), Math.max(...values))
+  const ticks = priceTicks(points.map((p) => p.pln), targetPln)
   const x = scale(points[0].checkedAt, end, PAD.left, W - PAD.right)
   const y = scale(ticks[0], ticks.at(-1) ?? ticks[0], H - PAD.bottom, PAD.top)
   const line = stepPath(points.map((p) => ({ x: x(p.checkedAt), y: y(p.pln) })), x(end))
@@ -152,7 +151,7 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Lowest price from ${pln(first.pln)} on ${longDate.format(first.checkedAt)} to ${pln(last.pln)} on ${longDate.format(last.checkedAt)}. Data in the table below.`}
+        aria-label={`Lowest price from ${pln(first.pln)} on ${longDate.format(first.checkedAt)} to ${pln(last.pln)} on ${longDate.format(last.checkedAt)}.${targetPln === undefined ? '' : ` Target price ${pln(targetPln)}.`} Data in the table below.`}
         className="block h-auto w-full"
         onPointerMove={(event) => {
           const box = event.currentTarget.getBoundingClientRect()
@@ -182,6 +181,15 @@ function Chart({ points, end }: { points: HistoryPoint[]; end: number }) {
         ))}
         <path d={`${line}V${H - PAD.bottom}H${PAD.left}Z`} className="fill-primary/10" />
         <path d={line} fill="none" strokeWidth="2" strokeLinejoin="round" className="stroke-primary" />
+        {targetPln !== undefined && (
+          <g>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(targetPln)} y2={y(targetPln)} strokeWidth="1.5" strokeDasharray="5 4" className="stroke-foreground" />
+            {/* The outline keeps the label readable where it crosses a grid or price line. */}
+            <text x={PAD.left + 8} y={y(targetPln) - 7} strokeWidth="4" paintOrder="stroke" className="fill-foreground stroke-card text-[11px] font-medium">
+              Target {pln(targetPln)}
+            </text>
+          </g>
+        )}
         <circle cx={x(end)} cy={y(last.pln)} r="4.5" strokeWidth="2" className="fill-primary stroke-background" />
         {hover && (
           <line

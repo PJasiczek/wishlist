@@ -247,6 +247,8 @@ sentence replaces the statistics, which would all repeat the same amount.
 The time axis always shows the first and last date of the range, with month names between them
 where they fit.
 
+A saved target price is a dashed line with its own label, and the price axis always includes it.
+
 The chart has a text description and a “Show data as a table” [disclosure](#disclosures). The
 table contains the full recorded history, independently of the chart range.
 Pointer hover readouts supplement that information. With fewer than two chart

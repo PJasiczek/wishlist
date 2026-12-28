@@ -96,7 +96,7 @@ function ProductPage() {
         </div>
       </div>
 
-      <PriceHistory history={product.history} />
+      <PriceHistory history={product.history} targetPln={product.targetPln} />
       <OffersList productId={product._id} offers={product.offers} />
     </main>
   )

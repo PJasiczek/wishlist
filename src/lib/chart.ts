@@ -17,6 +17,12 @@ export function niceTicks(min: number, max: number, target = 4): number[] {
   }
 }
 
+/** Y-axis ticks for the prices on the chart, stretched to keep the target price in view. */
+export function priceTicks(prices: number[], target?: number): number[] {
+  const shown = target === undefined ? prices : [...prices, target]
+  return niceTicks(Math.min(...shown), Math.max(...shown))
+}
+
 /** Maps a value from [domainMin, domainMax] onto [rangeMin, rangeMax]. */
 export function scale(domainMin: number, domainMax: number, rangeMin: number, rangeMax: number) {
   const span = domainMax - domainMin || 1
