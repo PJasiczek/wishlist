@@ -83,8 +83,9 @@ export function PerfumeList() {
 
   return (
     <section lang="en" aria-labelledby="perfumes-title">
-      <p className="mb-3 text-xs tracking-[0.18em] text-primary uppercase">Your purchase priorities</p>
-      <h1 id="perfumes-title" className="text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">Your next fragrance.</h1>
+      <h1 id="perfumes-title" className="text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+        Your next<br /><span className="wishlist-title-tag">fragrance.</span>
+      </h1>
       <p className="mt-4 text-muted-foreground">Ranked from 1 to n. You decide what to buy next.</p>
       <AddPerfumeForm />
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3">

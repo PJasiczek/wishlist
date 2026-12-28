@@ -61,9 +61,8 @@ function Wishlist() {
   return <>
     <section aria-labelledby="page-title" className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
       <div>
-        <p className="mb-3 text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">Your wishlist</p>
         <h1 id="page-title" className="text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-          Save what<br /><span className="text-muted-foreground">you love.</span>
+          Save what<br /><span className="wishlist-title-tag">you love.</span>
         </h1>
         <p className="mt-4 text-muted-foreground">Products, styles, ideas. All in one place.</p>
       </div>
