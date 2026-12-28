@@ -8,9 +8,10 @@ import { Button } from '@/components/ui/button'
 // stray click and keyboard focus stays on the same spot. After removal the card is gone,
 // so focus moves to the list heading (#products-title on the home route) unless the
 // caller handles it with onRemoved (the product page navigates home instead).
-type Props = { productId: Id<'products'>; name: string; onRemoved?: () => void }
+// `quiet` drops the outline, for a place where Remove sits next to more common actions.
+type Props = { productId: Id<'products'>; name: string; quiet?: boolean; onRemoved?: () => void }
 
-export function RemoveProductButton({ productId, name, onRemoved }: Props) {
+export function RemoveProductButton({ productId, name, quiet = false, onRemoved }: Props) {
   const remove = useMutation(api.products.remove)
   const [confirming, setConfirming] = useState(false)
   const confirmRef = useRef<HTMLButtonElement>(null)
@@ -21,7 +22,7 @@ export function RemoveProductButton({ productId, name, onRemoved }: Props) {
 
   if (!confirming) {
     return (
-      <Button variant="secondary" className="border" onClick={() => setConfirming(true)} aria-label={`Remove ${name}`}>
+      <Button variant={quiet ? 'ghost' : 'secondary'} className={quiet ? undefined : 'border'} onClick={() => setConfirming(true)} aria-label={`Remove ${name}`}>
         Remove
       </Button>
     )

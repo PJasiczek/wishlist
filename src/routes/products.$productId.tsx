@@ -85,10 +85,13 @@ function ProductPage() {
 
           {lowest && <PriceCard product={product} />}
 
-          <div className="mt-4">
+          {/* Variant A (docs/design/2026-12-28-product-actions): one row, Remove last and quiet. */}
+          <div className="mt-4 flex flex-wrap items-start gap-2">
             <RenameProductButton productId={product._id} name={product.name} />
             <ProductCategory productId={product._id} categoryId={product.categoryId} name={product.name} size={product.size} />
-            <RemoveProductButton productId={product._id} name={product.name} onRemoved={() => void navigate({ to: '/' })} />
+            <div className="lg:ml-auto">
+              <RemoveProductButton quiet productId={product._id} name={product.name} onRemoved={() => void navigate({ to: '/' })} />
+            </div>
           </div>
         </div>
       </div>
