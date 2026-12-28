@@ -241,7 +241,8 @@ Selected filters use lime and expose their current state semantically.
 
 [`PriceHistory`](src/components/price-history.tsx) uses a step chart, range
 buttons for 30 days, 90 days, and all history, and summary statistics. Range
-buttons expose `aria-pressed`. The default range is 90 days.
+buttons expose `aria-pressed`. The default range is 90 days. While the price has never moved, one
+sentence replaces the statistics, which would all repeat the same amount.
 
 The time axis always shows the first and last date of the range, with month names between them
 where they fit.

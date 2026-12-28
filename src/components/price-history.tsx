@@ -24,9 +24,9 @@ const pln = (amount: number) => formatMoney({ amount, currency: 'PLN' })
 const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-// "Price history" on the product page: range toggle, lowest/highest/change, a step chart
-// of the lowest price per check, and the same data as a table for keyboard and screen
-// reader users. The hover readout is extra, never the only way to get a value.
+// "Price history" on the product page: range toggle, lowest/highest/change (one sentence
+// while the price has never moved), a step chart of the lowest price per check, and the same
+// data as a table for keyboard and screen reader users. The hover readout is extra, never the only way to get a value.
 export function PriceHistory({ history }: { history: HistoryPoint[] }) {
   const titleId = useId()
   const [range, setRange] = useState<RangeKey>('90d')
@@ -42,6 +42,7 @@ export function PriceHistory({ history }: { history: HistoryPoint[] }) {
 
   const lowest = points.reduce<HistoryPoint | undefined>((m, p) => (!m || p.pln < m.pln ? p : m), undefined)
   const highest = points.reduce<HistoryPoint | undefined>((m, p) => (!m || p.pln > m.pln ? p : m), undefined)
+  const neverMoved = history.every((p) => p.pln === history[0].pln)
   const change = history.length > 1 ? priceChange({ firstPln: history[0].pln, lowestPln: history.at(-1)?.pln }) : undefined
 
   return (
@@ -68,7 +69,13 @@ export function PriceHistory({ history }: { history: HistoryPoint[] }) {
         </div>
       </div>
 
-      {lowest && highest && (
+      {lowest && neverMoved && (
+        <p className="mb-4 text-sm">
+          {history.length > 1 && <span className="font-medium">No change since added. </span>}
+          <span className="text-muted-foreground">{pln(lowest.pln)} since {longDate.format(history[0].checkedAt)}.</span>
+        </p>
+      )}
+      {lowest && highest && !neverMoved && (
         <dl className="mb-4 flex flex-wrap gap-10">
           <Stat label="Lowest" value={pln(lowest.pln)} note={`${shortDate.format(lowest.checkedAt)}${lowest.shop ? `, ${lowest.shop}` : ''}`} />
           <Stat label="Highest" value={pln(highest.pln)} note={`${shortDate.format(highest.checkedAt)}${highest.shop ? `, ${highest.shop}` : ''}`} />
