@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/zalando-sans";
 
 /*
  * Variant A (docs/design/2026-11-03-wishlist-redesign/wishlist-redesign.html).
@@ -35,7 +35,7 @@
 }
 
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Zalando Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --color-price-down: var(--price-down);
   --color-price-up: var(--price-up);
   --color-warning: var(--warning);
