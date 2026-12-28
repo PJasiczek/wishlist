@@ -181,6 +181,11 @@ Product actions follow the card in one wrapping row, variant A in
 Rename and Category & size come first. Remove is last, without an outline, and moves to the
 right edge at `lg`. Change photo stays under the photo.
 
+In the offers list, Open stays in the row next to the one repair the offer may need: Update price
+or Replace link. Save to Shops, Try automatic checks and Remove are in a More actions menu. A shop
+that is already saved shows an “In Shops” link instead. Removing an offer moves focus to the
+Offers heading.
+
 ### Moving products
 
 Home cards combine variant A of
