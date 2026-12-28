@@ -99,9 +99,16 @@ compact spacing inside controls, generous separation between page sections.
 
 ## Brand and product imagery
 
-Brand assets live in [`public/`](public/). The shared header uses `favicon.svg`
-at **44 × 44 px**, alongside the Wishlist wordmark. The symbol is decorative
-when the adjacent text already names the link.
+Brand assets live in [`public/`](public/). The shared header uses `logo.svg` at
+**215 × 55 px**, which puts the symbol at **44 × 44 px**. The name hangs from the symbol on
+a string, on a paper tag like the one in the page titles. This is variant N in
+[the logo mocks](docs/design/2026-12-28-logo/logo.html). Its alt text, "Wishlist", names the
+home link.
+
+The letters are Unbounded Bold converted to outlines, so the app does not load the font.
+Do not use Unbounded anywhere else. `favicon.svg` holds the symbol alone, and
+[`docs/logo-light.svg`](docs/logo-light.svg) is the logo with a dark string for the README on
+light backgrounds. When the symbol changes, update it in all three files.
 
 Product cards use a square photo frame and `object-contain` so the whole product
 remains visible. The image is positioned absolutely within the frame, so its
