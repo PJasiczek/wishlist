@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.svg" alt="" width="72" height="72">
+<img src="public/favicon.svg" alt="" width="72" height="72">
 
 # Wishlist
 
