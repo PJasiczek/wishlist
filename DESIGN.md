@@ -50,7 +50,7 @@ with direction and text; color alone must never carry meaning.
 
 ## Typography
 
-Use **Geist Variable**, followed by the system sans-serif fallback. Use the
+Use **Zalando Sans Variable**, followed by the system sans-serif fallback. Use the
 existing Tailwind typography classes rather than adding another type scale.
 
 - The home heading grows from `text-4xl` to `text-6xl`, with semibold weight,
