@@ -53,13 +53,18 @@ with direction and text; color alone must never carry meaning.
 Use **Zalando Sans Variable**, followed by the system sans-serif fallback. Use the
 existing Tailwind typography classes rather than adding another type scale.
 
-- The home heading grows from `text-4xl` to `text-6xl`, with semibold weight,
-  tight tracking, and a compact line height.
+- The home and perfume headings grow from `text-4xl` to `text-6xl`, with semibold
+  weight, tight tracking, and a compact line height. Their second line sits on a
+  price tag (`wishlist-title-tag`), variant C in
+  [the title mocks](docs/design/2026-12-28-titles/titles.html). The tag is decorative,
+  so it uses the warm photo neutral rather than lime.
+- Do not put small labels above titles, names or prices. Details go under them.
+  Group headings use normal case, not uppercase.
 - Section headings use `text-xl` and semibold weight.
 - Product names on cards use `text-lg`, medium weight, and snug line height.
 - Card prices use `text-2xl`, medium weight, and tabular numerals.
 - Supporting copy uses `text-sm` or the default body size; small labels use
-  `text-xs`. Uppercase brand and eyebrow labels have wider tracking.
+  `text-xs`.
 - Allow long names and links to wrap. Do not hide essential information to
   preserve equal card heights.
 
