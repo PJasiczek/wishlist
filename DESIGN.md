@@ -106,8 +106,9 @@ a string, on a paper tag like the one in the page titles. This is variant N in
 home link.
 
 The letters are Unbounded Bold converted to outlines, so the app does not load the font.
-Do not use Unbounded anywhere else. `favicon.svg` holds the symbol alone. When the symbol
-changes, update it in both files.
+Do not use Unbounded anywhere else. `favicon.svg` holds the symbol alone, and
+[`docs/logo-light.svg`](docs/logo-light.svg) is the logo with a dark string for the README on
+light backgrounds. When the symbol changes, update it in all three files.
 
 Product cards use a square photo frame and `object-contain` so the whole product
 remains visible. The image is positioned absolutely within the frame, so its

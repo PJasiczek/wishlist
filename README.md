@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="" width="72" height="72">
-
-# Wishlist
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/logo-light.svg">
+    <img src="public/logo.svg" alt="Wishlist" width="352" height="90">
+  </picture>
+</h1>
 
 **Paste a shop link. Get the photo, the description and the lowest price. Watch the price over time.**
 
