@@ -38,6 +38,7 @@ Use those tokens for new UI rather than repeating color literals.
 | `input` | `#68727f` | Input borders |
 | `price-down` | `#91ed9a` | Price decreases |
 | `price-up`, `destructive` | `#fca5a5` | Price increases and destructive actions |
+| `warning` | `#ffd479` | Prices that need attention, always next to words |
 
 The rendered page layers restrained radial lighting over a `#090c0e` base.
 Cards and the header use dark gradients, fine borders, subtle inset highlights,
@@ -60,7 +61,10 @@ existing Tailwind typography classes rather than adding another type scale.
   so it uses the warm photo neutral rather than lime.
 - Do not put small labels above titles, names or prices. Details go under them.
   Group headings use normal case, not uppercase.
-- Section headings use `text-xl` and semibold weight.
+- The Shops heading grows from `text-4xl` to `text-5xl`, the product name on its page from
+  `text-3xl` to `text-5xl`. Updates stays at `text-4xl`. None of them has a tag.
+- Section headings use `text-xl` and semibold weight. Category shelves and the sections of
+  the Updates page use `text-2xl`.
 - Product names on cards use `text-lg`, medium weight, and snug line height.
 - Card prices use `text-2xl`, medium weight, and tabular numerals.
 - Supporting copy uses `text-sm` or the default body size; small labels use
@@ -70,10 +74,18 @@ existing Tailwind typography classes rather than adding another type scale.
 
 ## Layout and shape
 
-The shared header and home content have a maximum width of **1440 px**, centered
-with **16 px** horizontal padding, increasing to **32 px** at `sm`.
-The sticky header contains the home link and brand; its tagline is hidden on
-small screens. Scroll padding accounts for the header.
+Page content has a maximum width of **1440 px**, centered with **16 px** horizontal
+padding, increasing to **32 px** at `sm`. Pages with the sidebar use **48 px** at `lg`, and
+Updates is capped at **1100 px**.
+The sticky header spans the window and is **84 px** high. It contains the home link and
+brand; its tagline is hidden on small screens. Scroll padding accounts for the header.
+
+A sticky [sidebar](src/components/app-sidebar.tsx) links to All, Fragrances, Shops and
+Updates. It is **64 px** wide, **102 px** from `sm`. Its links are icons with an accessible
+name and a visible label on hover and focus. The current one has `aria-current="page"`
+with a lime border and icon. Updates also shows the number of new price alerts, and its
+accessible name includes that number. The product page has no sidebar, only a link back to
+the wishlist.
 
 On large screens, the home introduction and URL form sit in two columns; on
 smaller screens they stack. The product list uses an auto-filling grid with a
@@ -116,21 +128,58 @@ Buttons have a **44 px** height; icon buttons are **44 × 44 px**. Keep visible
 field labels, validation messages, disabled states, and progress feedback.
 Placeholder text supplements a label rather than replacing it.
 
+Removing takes two steps. Remove changes in place into a destructive Remove and a Keep
+button, and focus moves to the first of them.
+
+### Disclosures
+
+Use [`Disclosure`](src/components/ui/disclosure.tsx) for anything that expands, variant A in
+[the disclosure mocks](docs/design/2026-12-28-disclosure/disclosure.html). It is a native
+`<details>` with a chevron in a 28 px circle that turns when open. The summary is at least
+44 px high and can show a count after its label. From `sm` the content lines up with the
+label.
+
 ### Product cards
 
 Keep the reading order in [`ProductCard`](src/components/product-card.tsx):
-photo and status badges, product name, shop context, price, price change,
-sparkline, and removal action. The move handle sits on the photo. Do not show the
-brand above the product name, here or on the product page: only some shops provide
-it, so cards would differ.
+photo and status badge, product name, category and size, shop, price, price change,
+how the price is updated, sparkline, then the Category & size and Remove actions. The move
+handle sits on the photo. Do not show the brand above the product name, here or on the
+product page: only some shops provide it, so cards would differ.
 
 The product-name link stretches across the card. The removal button sits above
 that link as a separate control. Preserve independent keyboard access and the
 focus outline around the card when changing its structure.
 
 Show the lowest price in PLN when available and the original foreign price as
-supporting information. Missing prices display “No price yet”; manual prices
-carry “Price entered by you”. Multiple-shop products state “Lowest of N shops”.
+supporting information. Missing prices display “No price yet”. Multiple-shop products
+state “Lowest of N shops” next to the shop, under the name on cards and under the price on
+the product page.
+
+### Price updates
+
+[`PriceUpdateLabel`](src/components/price-update-label.tsx) says how a price is kept up to
+date, on cards and in the offers list. An icon and a label come first, with a line of detail
+under them.
+
+| Label | Icon | Detail |
+| --- | --- | --- |
+| Automatic | Refresh | When it was last checked |
+| Automatic, not working | Warning triangle, in `warning` | Why the last checks failed |
+| Manual, with its age | Pencil | Why it can't be automatic, or “Price entered by you” |
+
+The label is text under the price, not a badge on the photo. The words carry the meaning.
+
+### Product page
+
+The photo and the details sit in two columns from `md`. The details run from the name, EAN
+and date added, size and description to the price card. The card holds the lowest price, its
+shop, the buy link, Check prices now and the optional target price.
+
+Product actions follow the card in one wrapping row, variant A in
+[the product action mocks](docs/design/2026-12-28-product-actions/product-actions.html).
+Rename and Category & size come first. Remove is last, without an outline, and moves to the
+right edge at `lg`. Change photo stays under the photo.
 
 ### Moving products
 
@@ -153,6 +202,23 @@ added, newest first. Under any other sort a move changes only the category.
 After a move, focus follows the product's handle, or goes to the collection heading if the
 current view hides the product. The result message stays until dismissed. Its Undo, also
 on Ctrl+Z, restores the category, the position and the size.
+
+### Updates
+
+The Updates page (`/updates`) is variant A in
+[the price alert mocks](docs/design/2026-12-27-price-alerts/price-alerts.html). Price alerts
+come first, grouped by day, then prices to check. Both use the same row with a 64 px photo,
+the product name, details, and a price or an action. Alerts already seen move to an
+Earlier alerts disclosure. Reasons to check a price use `warning` text. When an action
+removes its own button or row, focus moves to the section heading.
+
+### Add to Wishlist window
+
+The bookmark opens a small window (`/add`), variant B in
+[the browser mocks](docs/design/2026-12-27-add-from-browser/add-from-browser.html). It has one
+column up to `max-w-lg` and no header or sidebar. It shows what was read and saves only
+after the user confirms. Focus starts on the price field when the price is missing,
+otherwise on the heading.
 
 ### Shops
 
@@ -177,7 +243,7 @@ Selected filters use lime and expose their current state semantically.
 buttons for 30 days, 90 days, and all history, and summary statistics. Range
 buttons expose `aria-pressed`. The default range is 90 days.
 
-The chart has a text description and a “Show data as a table” disclosure. The
+The chart has a text description and a “Show data as a table” [disclosure](#disclosures). The
 table contains the full recorded history, independently of the chart range.
 Pointer hover readouts supplement that information. With fewer than two chart
 points, show the explanatory message instead of a misleading chart.
@@ -206,9 +272,12 @@ Read the full [accessibility checklist](docs/accessibility.md) before changing U
 - Provide text or icons alongside color-coded information and a table
   alternative to the chart.
 - Keep motion subtle. Card border and shadow transitions currently last
-  **180 ms** and hover decoration is limited to hover-capable devices.
+  **180 ms** and hover decoration is limited to hover-capable devices. Disclosures open
+  over **200 ms** where the browser supports it, otherwise at once.
 - Respect `prefers-reduced-motion`: the stylesheet disables animations,
-  transitions, and smooth scrolling in that mode.
+  transitions, and smooth scrolling in that mode. That reset does not reach
+  `::details-content`, so the disclosure animation is set only under
+  `prefers-reduced-motion: no-preference`.
 
 These are requirements, not a claim of certification. The implementation notes
 record static checks at desktop and 320 px widths; full live interaction and

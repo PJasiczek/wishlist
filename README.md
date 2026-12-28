@@ -32,11 +32,12 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 - **Daily price check.** A Convex cron runs at 04:00 UTC, refreshes NBP rates and re-reads every page-based offer on the main wishlist. Fragrance prices refresh only on demand.
 - **Price alerts.** The bell in the sidebar opens Updates (`/updates`). A check adds an alert when the lowest price drops by 5% or more, reaches the target price you set on the product page, or a product is back in stock. A drop of 50% or more asks you to check the price first, because it is often a misread page.
 - **Prices to check.** Updates also lists prices you keep yourself that are 14 days old, shops that couldn't be read 3 times in a row, and dead links, which you can replace there.
-- **Automatic or manual.** Every card says how its price is updated and when, and why a manual one can't be automatic. After 3 failed daily checks in a row an offer becomes manual and its shop is no longer asked. **Try automatic checks** on the product page switches it back if the page can be read. Filter the list with **Updates**.
+- **Automatic or manual.** Every card says how its price is updated and when, and why a manual one can't be automatic. After 3 failed daily checks in a row an offer becomes manual and its shop is no longer asked. **Try automatic checks** on the product page switches it back if the page can be read. The **Updates** menu above the list filters it to automatic, not working or manual prices.
 - **Price history.** Each product page has a step chart with 30 days, 90 days and all-time ranges, the lowest and highest price, and a "Show data as a table" view.
 - **Categories.** Create, rename and delete categories from the collection actions menu. Products appear on category shelves. Each shelf and the whole collection show the sum of current lowest prices in PLN. Select a category to narrow the list and add new products to it. Deleting a category moves its products to Uncategorized and keeps their price history.
+- **Move and reorder.** Drag a card by its handle to a new place or another category. Or click the handle, or press Enter on it, and move the card with the arrow keys or the buttons in the bar at the bottom of the window. **Undo** or Ctrl+Z puts it back. Dragging within a category works in **My order**, the default sort.
 - **Saved sizes.** Save an optional clothing size from XXS to XXXL or One Size in Clothing and Clothing & accessories. Shoes supports EU sizes from 20 to 50 in half-size steps. Change category and size from a card or product page. Moving to a different category type or deleting the category clears the saved size. Sizes are personal notes, not shop availability checks.
-- **Filter and sort.** Show all products, only those whose price dropped, or those at their lowest price. Sort by date added, biggest drop or price within each category shelf. Category, price filter and sort live in the URL, so a filtered view can be bookmarked.
+- **Filter and sort.** Show all products, only those whose price dropped, or those at their lowest price. Sort by your own order, date added, biggest drop or price within each category shelf. Category, filters and sort live in the URL, so a filtered view can be bookmarked.
 - **Your own product photos.** Replace a shop photo with a JPG, PNG or WebP upload up to 5 MB, or a direct HTTPS image link. Preview the replacement before saving and restore the shop photo later.
 - **Fragrance ranking.** Open Fragrances in the sidebar and paste a PerfumeHub link. Confirm the name, brand, volume and price, with manual entry when reading fails. Rank your next purchases by dragging or using arrow buttons, refresh prices on demand, and undo a removal. This separate list has no daily price checks or price history.
 - **Shops.** Open Shops in the sidebar (`/shops`) to keep links to shops you like, sorted into your own categories in a side rail. Paste a link and the shop's name and icon are read from its page. Add an optional note, edit, move or delete a shop. Each shop is saved once per domain. A shop lists the wishlist products you track there. On a product page, offers from saved shops are tagged, other offers have a Save to Shops button, and "Check your other shops" lists saved shops that don't track the product yet.
@@ -169,18 +170,20 @@ convex/
   shopLinks.ts       saved shops matched with tracked offers by domain
   prices.ts          price checks, alerts and the daily run
   updates.ts         price alerts and offers that need a check (Updates page)
+  pages.ts           reads shop and PerfumeHub pages
   rates.ts           NBP exchange rates
   crons.ts           daily check at 04:00 UTC
   lib/               page reader, robots.txt, currency, categories, sizes, photos (with tests)
 src/
   routes/            home list, the product page, Shops, Updates and the Add to Wishlist window
-  components/        cards, forms, categories, photos, fragrance ranking, price charts
+  components/        cards, forms, moving products, photos, fragrance ranking, price charts
   lib/               money formatting, list filters, chart math (with tests)
 docs/
   accessibility.md   the accessibility checklist the UI follows
-  design/            plan and mocks
+  design/            plans and mocks, one dated folder per change
+DESIGN.md            the visual language and interaction rules
 ```
 
 ## Accessibility
 
-The UI targets WCAG 2.2 level AA, plus 2.3.3 and 2.5.5 from AAA. Fragrance reordering has arrow buttons as an alternative to dragging. Category and photo dialogs support keyboard navigation and return focus when closed. A price change always has an arrow and text, not only a color. The history chart has a table version. Touch targets are at least 44 px, and the one hover animation turns off under `prefers-reduced-motion`. The full checklist is in [`docs/accessibility.md`](docs/accessibility.md).
+The UI targets WCAG 2.2 level AA, plus 2.3.3 and 2.5.5 from AAA. Products and fragrances can be moved with buttons as an alternative to dragging, and products with arrow keys too. Category and photo dialogs support keyboard navigation and return focus when closed. A price change always has an arrow and text, not only a color. The history chart has a table version. Touch targets are at least 44 px, and animations and transitions turn off under `prefers-reduced-motion`. The full checklist is in [`docs/accessibility.md`](docs/accessibility.md), and the design rules are in [`DESIGN.md`](DESIGN.md).
