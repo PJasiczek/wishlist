@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.svg" alt="" width="72" height="72">
+<img src="public/favicon.svg" alt="" width="72" height="72">
 
 # Wishlist
 
@@ -13,7 +13,7 @@
 
 [Features](#features) • [How it works](#how-it-works) • [Getting started](#getting-started) • [Project structure](#project-structure)
 
-<img src="docs/screenshots/list.png" alt="The wishlist with category shelves, price filters, category and sort menus. The collection totals 10 154 PLN and each shelf shows its product count and total, such as Sport & outdoors with 2 products for 8998 PLN. Product cards show saved clothing and EU shoe sizes alongside prices and price changes." width="800">
+<img src="docs/screenshots/list.png" alt="The wishlist with category shelves, price filters, and updates, category and sort menus. The sidebar bell shows 1 new price alert. The collection totals 10 154 PLN and each shelf shows its product count and total, such as Sport & outdoors with 2 products for 8998 PLN. Product cards show saved sizes, prices, price changes, whether the price updates automatically or by hand, and a handle for moving the card." width="800">
 
 </div>
 
@@ -32,19 +32,20 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 - **Daily price check.** A Convex cron runs at 04:00 UTC, refreshes NBP rates and re-reads every page-based offer on the main wishlist. Fragrance prices refresh only on demand.
 - **Price alerts.** The bell in the sidebar opens Updates (`/updates`). A check adds an alert when the lowest price drops by 5% or more, reaches the target price you set on the product page, or a product is back in stock. A drop of 50% or more asks you to check the price first, because it is often a misread page.
 - **Prices to check.** Updates also lists prices you keep yourself that are 14 days old, shops that couldn't be read 3 times in a row, and dead links, which you can replace there.
-- **Automatic or manual.** Every card says how its price is updated and when, and why a manual one can't be automatic. After 3 failed daily checks in a row an offer becomes manual and its shop is no longer asked. **Try automatic checks** on the product page switches it back if the page can be read. Filter the list with **Updates**.
+- **Automatic or manual.** Every card says how its price is updated and when, and why a manual one can't be automatic. After 3 failed daily checks in a row an offer becomes manual and its shop is no longer asked. **Try automatic checks** on the product page switches it back if the page can be read. The **Updates** menu above the list filters it to automatic, not working or manual prices.
 - **Price history.** Each product page has a step chart with 30 days, 90 days and all-time ranges, the lowest and highest price, and a "Show data as a table" view.
 - **Categories.** Create, rename and delete categories from the collection actions menu. Products appear on category shelves. Each shelf and the whole collection show the sum of current lowest prices in PLN. Select a category to narrow the list and add new products to it. Deleting a category moves its products to Uncategorized and keeps their price history.
+- **Move and reorder.** Drag a card by its handle to a new place or another category. Or click the handle, or press Enter on it, and move the card with the arrow keys or the buttons in the bar at the bottom of the window. **Undo** or Ctrl+Z puts it back. Dragging within a category works in **My order**, the default sort.
 - **Saved sizes.** Save an optional clothing size from XXS to XXXL or One Size in Clothing and Clothing & accessories. Shoes supports EU sizes from 20 to 50 in half-size steps. Change category and size from a card or product page. Moving to a different category type or deleting the category clears the saved size. Sizes are personal notes, not shop availability checks.
-- **Filter and sort.** Show all products, only those whose price dropped, or those at their lowest price. Sort by date added, biggest drop or price within each category shelf. Category, price filter and sort live in the URL, so a filtered view can be bookmarked.
+- **Filter and sort.** Show all products, only those whose price dropped, or those at their lowest price. Sort by your own order, date added, biggest drop or price within each category shelf. Category, filters and sort live in the URL, so a filtered view can be bookmarked.
 - **Your own product photos.** Replace a shop photo with a JPG, PNG or WebP upload up to 5 MB, or a direct HTTPS image link. Preview the replacement before saving and restore the shop photo later.
 - **Fragrance ranking.** Open Fragrances in the sidebar and paste a PerfumeHub link. Confirm the name, brand, volume and price, with manual entry when reading fails. Rank your next purchases by dragging or using arrow buttons, refresh prices on demand, and undo a removal. This separate list has no daily price checks or price history.
 - **Shops.** Open Shops in the sidebar (`/shops`) to keep links to shops you like, sorted into your own categories in a side rail. Paste a link and the shop's name and icon are read from its page. Add an optional note, edit, move or delete a shop. Each shop is saved once per domain. A shop lists the wishlist products you track there. On a product page, offers from saved shops are tagged, other offers have a Save to Shops button, and "Check your other shops" lists saved shops that don't track the product yet.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/product.png" alt="ORBEA Terra H45 1X product page with a shop photo, Rename, Change photo and Category & size controls, the lowest price of 3 shops at 5999 PLN, a price history chart and three offers, two of them tagged In Shops."></td>
-    <td width="50%"><img src="docs/screenshots/product-manual-price.png" alt="Salomon XT-6 product page with saved size EU 42, a manually entered price of 608 PLN, price history and an offer with an Update price button."></td>
+    <td width="50%"><img src="docs/screenshots/product.png" alt="ORBEA Terra H45 1X product page with a shop photo, the lowest price of 3 shops at 5999 PLN, a target price field, Rename, Category & size and Remove in one row, a price history chart and three automatically checked offers, two of them tagged In Shops."></td>
+    <td width="50%"><img src="docs/screenshots/product-manual-price.png" alt="Salomon XT-6 product page with saved size EU 42, a manually entered price of 608 PLN and price history. The offer says Manual, 2 days ago, shop blocks automatic checks, and has Update price and Try automatic checks buttons."></td>
   </tr>
   <tr>
     <td align="center">Price history read from the shop page</td>
@@ -52,7 +53,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
   </tr>
 </table>
 
-<img src="docs/screenshots/list-filtered.png" alt="The Shoes category selected with the Price dropped filter and Biggest drop sort. The Shoes shelf totals 608 PLN and the Salomon XT-6 card shows EU 42 and a five percent price drop." width="800">
+<img src="docs/screenshots/list-filtered.png" alt="The Shoes category selected with the Price dropped filter and Biggest drop sort. The Shoes shelf totals 608 PLN and the Salomon XT-6 card shows EU 42, a five percent price drop and a manual price from 2 days ago." width="800">
 
 ### Categories and sizes
 
@@ -169,18 +170,20 @@ convex/
   shopLinks.ts       saved shops matched with tracked offers by domain
   prices.ts          price checks, alerts and the daily run
   updates.ts         price alerts and offers that need a check (Updates page)
+  pages.ts           reads shop and PerfumeHub pages
   rates.ts           NBP exchange rates
   crons.ts           daily check at 04:00 UTC
   lib/               page reader, robots.txt, currency, categories, sizes, photos (with tests)
 src/
   routes/            home list, the product page, Shops, Updates and the Add to Wishlist window
-  components/        cards, forms, categories, photos, fragrance ranking, price charts
+  components/        cards, forms, moving products, photos, fragrance ranking, price charts
   lib/               money formatting, list filters, chart math (with tests)
 docs/
   accessibility.md   the accessibility checklist the UI follows
-  design/            plan and mocks
+  design/            plans and mocks, one dated folder per change
+DESIGN.md            the visual language and interaction rules
 ```
 
 ## Accessibility
 
-The UI targets WCAG 2.2 level AA, plus 2.3.3 and 2.5.5 from AAA. Fragrance reordering has arrow buttons as an alternative to dragging. Category and photo dialogs support keyboard navigation and return focus when closed. A price change always has an arrow and text, not only a color. The history chart has a table version. Touch targets are at least 44 px, and the one hover animation turns off under `prefers-reduced-motion`. The full checklist is in [`docs/accessibility.md`](docs/accessibility.md).
+The UI targets WCAG 2.2 level AA, plus 2.3.3 and 2.5.5 from AAA. Products and fragrances can be moved with buttons as an alternative to dragging, and products with arrow keys too. Category and photo dialogs support keyboard navigation and return focus when closed. A price change always has an arrow and text, not only a color. The history chart has a table version. Touch targets are at least 44 px, and animations and transitions turn off under `prefers-reduced-motion`. The full checklist is in [`docs/accessibility.md`](docs/accessibility.md), and the design rules are in [`DESIGN.md`](DESIGN.md).
