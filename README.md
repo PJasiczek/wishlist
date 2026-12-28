@@ -13,7 +13,7 @@
 
 [Features](#features) • [How it works](#how-it-works) • [Getting started](#getting-started) • [Project structure](#project-structure)
 
-<img src="docs/screenshots/list.png" alt="The wishlist with category shelves, price filters, category and sort menus. The collection totals 10 154 PLN and each shelf shows its product count and total, such as Sport & outdoors with 2 products for 8998 PLN. Product cards show saved clothing and EU shoe sizes alongside prices and price changes." width="800">
+<img src="docs/screenshots/list.png" alt="The wishlist with category shelves, price filters, and updates, category and sort menus. The sidebar bell shows 1 new price alert. The collection totals 10 154 PLN and each shelf shows its product count and total, such as Sport & outdoors with 2 products for 8998 PLN. Product cards show saved sizes, prices, price changes, whether the price updates automatically or by hand, and a handle for moving the card." width="800">
 
 </div>
 
@@ -44,8 +44,8 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/product.png" alt="ORBEA Terra H45 1X product page with a shop photo, Rename, Change photo and Category & size controls, the lowest price of 3 shops at 5999 PLN, a price history chart and three offers, two of them tagged In Shops."></td>
-    <td width="50%"><img src="docs/screenshots/product-manual-price.png" alt="Salomon XT-6 product page with saved size EU 42, a manually entered price of 608 PLN, price history and an offer with an Update price button."></td>
+    <td width="50%"><img src="docs/screenshots/product.png" alt="ORBEA Terra H45 1X product page with a shop photo, the lowest price of 3 shops at 5999 PLN, a target price field, Rename, Category & size and Remove in one row, a price history chart and three automatically checked offers, two of them tagged In Shops."></td>
+    <td width="50%"><img src="docs/screenshots/product-manual-price.png" alt="Salomon XT-6 product page with saved size EU 42, a manually entered price of 608 PLN and price history. The offer says Manual, 2 days ago, shop blocks automatic checks, and has Update price and Try automatic checks buttons."></td>
   </tr>
   <tr>
     <td align="center">Price history read from the shop page</td>
@@ -53,7 +53,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
   </tr>
 </table>
 
-<img src="docs/screenshots/list-filtered.png" alt="The Shoes category selected with the Price dropped filter and Biggest drop sort. The Shoes shelf totals 608 PLN and the Salomon XT-6 card shows EU 42 and a five percent price drop." width="800">
+<img src="docs/screenshots/list-filtered.png" alt="The Shoes category selected with the Price dropped filter and Biggest drop sort. The Shoes shelf totals 608 PLN and the Salomon XT-6 card shows EU 42, a five percent price drop and a manual price from 2 days ago." width="800">
 
 ### Categories and sizes
 
