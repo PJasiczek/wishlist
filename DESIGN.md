@@ -93,7 +93,7 @@ smaller screens they stack. The product list uses an auto-filling grid with a
 The layout must remain usable at **320 px** and when text wraps.
 
 The base radius token is **16 px**. Product cards use **20 px**, their photo
-frames **16 px**, and price-history panels use `rounded-3xl`. Buttons, filters,
+frames **16 px**, and the product page photo uses `rounded-3xl`. Buttons, filters,
 and range controls are pill shaped. Preserve the existing spacing rhythm:
 compact spacing inside controls, generous separation between page sections.
 
@@ -172,14 +172,24 @@ The label is text under the price, not a badge on the photo. The words carry the
 
 ### Product page
 
-The photo and the details sit in two columns from `md`. The details run from the name, EAN
-and date added, size and description to the price card. The card holds the lowest price, its
-shop, the buy link, Check prices now and the optional target price.
+The page is variant B in
+[the product page mocks](docs/design/2026-12-28-product-page/product-page.html). From `md` the
+photo sits in the left column and stays in view while the details scroll beside it, unless the
+window is too short to fit it with its button. The photo uses the same warm surface as the home
+cards. The details run in one column: name, EAN and date added, size and description, product
+actions, price, price history, then offers. Fine lines separate the sections instead of cards.
+The price section holds the lowest price, its shop, the buy link, Check prices now and the
+optional target price.
 
-Product actions follow the card in one wrapping row, variant A in
+Product actions are one wrapping row under the name, variant A in
 [the product action mocks](docs/design/2026-12-28-product-actions/product-actions.html).
 Rename and Category & size come first. Remove is last, without an outline, and moves to the
 right edge at `lg`. Change photo stays under the photo.
+
+In the offers list, Open stays in the row next to the one repair the offer may need: Update price
+or Replace link. Save to Shops, Try automatic checks and Remove are in a More actions menu. A shop
+that is already saved shows an “In Shops” link instead. Removing an offer moves focus to the
+Offers heading.
 
 ### Moving products
 
@@ -241,7 +251,14 @@ Selected filters use lime and expose their current state semantically.
 
 [`PriceHistory`](src/components/price-history.tsx) uses a step chart, range
 buttons for 30 days, 90 days, and all history, and summary statistics. Range
-buttons expose `aria-pressed`. The default range is 90 days.
+buttons expose `aria-pressed`. The default range is 90 days. While the price has never moved, one
+sentence replaces the statistics, which would all repeat the same amount.
+
+The chart fills its column and is drawn at that width, so its labels stay readable on a phone.
+The time axis always shows the first and last date of the range, with month names between them
+where they fit.
+
+A saved target price is a dashed line with its own label, and the price axis always includes it.
 
 The chart has a text description and a “Show data as a table” [disclosure](#disclosures). The
 table contains the full recorded history, independently of the chart range.

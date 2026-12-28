@@ -55,12 +55,14 @@ function ProductPage() {
         <span aria-hidden="true">←</span> Wishlist
       </Link>
 
-      <div className="mt-3 grid items-start gap-10 md:grid-cols-2">
-        <div>
-          <div className="wishlist-card relative grid aspect-[5/4] place-items-center overflow-hidden rounded-3xl border bg-card p-3">
-            <ProductImage src={product.imageUrl} className="absolute inset-3 h-[calc(100%_-_1.5rem)] w-[calc(100%_-_1.5rem)] rounded-2xl bg-[#e6e5df] object-contain p-5" />
+      {/* Variant B (docs/design/2026-12-28-product-page): the photo stays while the details scroll.
+          Short windows keep it in the flow, so Change photo is never cut off. */}
+      <div className="mt-3 grid grid-cols-1 items-start gap-x-12 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="[@media(min-width:48rem)_and_(min-height:46rem)]:sticky [@media(min-width:48rem)_and_(min-height:46rem)]:top-[108px]">
+          <div className="wishlist-photo relative grid aspect-[5/4] w-full place-items-center overflow-hidden rounded-3xl md:aspect-square md:max-h-[calc(100dvh-13rem)] md:min-h-60">
+            <ProductImage src={product.imageUrl} className="wishlist-product-image absolute inset-0 size-full object-contain" />
             {isAtLowest(product) && (
-              <span className="absolute top-4 left-4 rounded-full border border-price-down/40 bg-background/85 px-3 py-1 text-xs font-medium text-price-down">
+              <span className="wishlist-badge absolute top-4 left-4 rounded-full border border-price-down/40 px-3 py-1 text-xs font-medium text-price-down">
                 <span aria-hidden="true">↓ </span>Lowest since added
               </span>
             )}
@@ -69,7 +71,7 @@ function ProductPage() {
         </div>
 
         <div className="min-w-0">
-          <h1 className="text-3xl leading-tight font-semibold tracking-tight lg:text-5xl">{product.name}</h1>
+          <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance lg:text-5xl">{product.name}</h1>
           <p className="mt-2 tabular-nums text-xs text-muted-foreground">
             {product.ean ? `EAN ${product.ean} · ` : ''}added {added}
           </p>
@@ -83,8 +85,6 @@ function ProductPage() {
             </>
           )}
 
-          {lowest && <PriceCard product={product} />}
-
           {/* Variant A (docs/design/2026-12-28-product-actions): one row, Remove last and quiet. */}
           <div className="mt-4 flex flex-wrap items-start gap-2">
             <RenameProductButton productId={product._id} name={product.name} />
@@ -93,11 +93,12 @@ function ProductPage() {
               <RemoveProductButton quiet productId={product._id} name={product.name} onRemoved={() => void navigate({ to: '/' })} />
             </div>
           </div>
+
+          {lowest && <PriceSummary product={product} />}
+          <PriceHistory history={product.history} targetPln={product.targetPln} />
+          <OffersList productId={product._id} offers={product.offers} />
         </div>
       </div>
-
-      <PriceHistory history={product.history} />
-      <OffersList productId={product._id} offers={product.offers} />
     </main>
   )
 }
@@ -105,7 +106,7 @@ function ProductPage() {
 type LoadedProduct = NonNullable<FunctionReturnType<typeof api.products.get>>
 
 // The lowest price now, where it is, and the two things you can do about it.
-function PriceCard({ product }: { product: LoadedProduct }) {
+function PriceSummary({ product }: { product: LoadedProduct }) {
   const checkNow = useAction(api.prices.checkNow)
   const [status, setStatus] = useState('')
   const [checking, setChecking] = useState(false)
@@ -113,54 +114,58 @@ function PriceCard({ product }: { product: LoadedProduct }) {
   const hasPageOffers = product.offers.some((offer) => offer.priceSource === 'page')
 
   return (
-    <div className="mt-6 wishlist-card rounded-3xl border p-5 sm:p-6">
-      <p className="tabular-nums break-words text-4xl font-medium tracking-tight">
-        {lowest.pln !== undefined ? formatMoney({ amount: lowest.pln, currency: 'PLN' }) : 'No price yet'}
-        {lowest.price && lowest.price.currency !== 'PLN' && (
-          <span className="ml-2 text-base text-muted-foreground">{formatMoney(lowest.price)}</span>
-        )}
-      </p>
-      <p className="mt-1 text-sm">
-        {product.offers.length > 1 ? `Lowest of ${product.offers.length} shops, at ` : ''}
-        {lowest.shop}
-        {lowest.country ? ` · ${lowest.country}` : ''}
-      </p>
-      <p className="text-sm text-muted-foreground">
-        Item price, shipping not included
-        {lowest.priceSource === 'manual' ? ' · entered by you' : ''}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button asChild>
-          <a href={lowest.url} target="_blank" rel="noopener noreferrer">
-            Buy at {lowest.shop} <span aria-hidden="true">↗</span>
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        </Button>
-        {hasPageOffers && (
-          <Button
-            variant="outline"
-            disabled={checking}
-            onClick={async () => {
-              setChecking(true)
-              setStatus('Checking prices…')
-              try {
-                await checkNow({ productId: product._id })
-                setStatus('Prices checked.')
-              } catch (error) {
-                setStatus(error instanceof ConvexError ? String(error.data) : 'Checking failed. Try again later.')
-              } finally {
-                setChecking(false)
-              }
-            }}
-          >
-            Check prices now
-          </Button>
-        )}
+    <div className="@container mt-6 border-y py-6">
+      <div className="grid gap-x-8 gap-y-5 @xl:grid-cols-2">
+        <div className="min-w-0">
+          <p className="tabular-nums break-words text-4xl font-medium tracking-tight">
+            {lowest.pln !== undefined ? formatMoney({ amount: lowest.pln, currency: 'PLN' }) : 'No price yet'}
+            {lowest.price && lowest.price.currency !== 'PLN' && (
+              <span className="ml-2 text-base text-muted-foreground">{formatMoney(lowest.price)}</span>
+            )}
+          </p>
+          <p className="mt-1 text-sm">
+            {product.offers.length > 1 ? `Lowest of ${product.offers.length} shops, at ` : ''}
+            {lowest.shop}
+            {lowest.country ? ` · ${lowest.country}` : ''}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Item price, shipping not included
+            {lowest.priceSource === 'manual' ? ' · entered by you' : ''}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button asChild>
+              <a href={lowest.url} target="_blank" rel="noopener noreferrer">
+                Buy at {lowest.shop} <span aria-hidden="true">↗</span>
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </Button>
+            {hasPageOffers && (
+              <Button
+                variant="outline"
+                disabled={checking}
+                onClick={async () => {
+                  setChecking(true)
+                  setStatus('Checking prices…')
+                  try {
+                    await checkNow({ productId: product._id })
+                    setStatus('Prices checked.')
+                  } catch (error) {
+                    setStatus(error instanceof ConvexError ? String(error.data) : 'Checking failed. Try again later.')
+                  } finally {
+                    setChecking(false)
+                  }
+                }}
+              >
+                Check prices now
+              </Button>
+            )}
+          </div>
+          <p role="status" className="mt-2 text-sm empty:hidden">
+            {status}
+          </p>
+        </div>
+        <TargetPriceForm productId={product._id} targetPln={product.targetPln} lowestPln={product.lowestPln} />
       </div>
-      <p role="status" className="mt-2 text-sm empty:hidden">
-        {status}
-      </p>
-      <TargetPriceForm productId={product._id} targetPln={product.targetPln} lowestPln={product.lowestPln} />
     </div>
   )
 }

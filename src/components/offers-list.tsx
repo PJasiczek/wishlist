@@ -3,7 +3,8 @@ import { useAction, useMutation } from 'convex/react'
 import { useQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { Link } from '@tanstack/react-router'
-import { ExternalLink } from 'lucide-react'
+import { DropdownMenu } from 'radix-ui'
+import { ExternalLink, MoreHorizontal } from 'lucide-react'
 import { ConvexError } from 'convex/values'
 import type { FunctionReturnType } from 'convex/server'
 import { api } from '../../convex/_generated/api'
@@ -26,20 +27,22 @@ const savedShopsQuery = convexQuery(api.shopLinks.saved, {})
 // comes from. States are written out, never shown by colour or greying alone.
 export function OffersList({ productId, offers }: { productId: Id<'products'>; offers: Offer[] }) {
   const titleId = useId()
+  const titleRef = useRef<HTMLHeadingElement>(null)
   // Saved shops (Shops tab) match offers by host. Until they load, rows show no shop state.
   const saved = useQuery(savedShopsQuery).data
   const savedByHost = new Map(saved?.map((shop) => [shop.host, shop]))
   const others = saved?.filter((shop) => !offers.some((offer) => offer.shop === shop.host)) ?? []
   return (
-    <section aria-labelledby={titleId} className="mt-12">
+    <section aria-labelledby={titleId} className="mt-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id={titleId} className="text-xl font-semibold tracking-tight">
+        <h2 ref={titleRef} id={titleId} tabIndex={-1} className="text-xl font-semibold tracking-tight">
           Offers <span className="ml-1 tabular-nums text-sm font-medium text-muted-foreground">{offers.length}</span>
         </h2>
       </div>
-      <ul className="overflow-hidden rounded-2xl border bg-card">
+      <ul className="@container border-t">
         {offers.map((offer) => (
-          <OfferRow key={offer._id} offer={offer} canRemove={offers.length > 1} savedShop={saved && (savedByHost.get(offer.shop) ?? null)} />
+          <OfferRow key={offer._id} offer={offer} canRemove={offers.length > 1} savedShop={saved && (savedByHost.get(offer.shop) ?? null)}
+            onRemoved={() => titleRef.current?.focus()} />
         ))}
       </ul>
       <AddOfferForm productId={productId} />
@@ -78,124 +81,132 @@ function OtherShops({ shops }: { shops: SavedShop[] }) {
   )
 }
 
-// "In Shops · Bikes" when the offer's shop is saved, otherwise a one-click save to
-// Uncategorized. After saving, focus moves to the tag that replaces the button.
-function ShopState({ offer, savedShop }: { offer: Offer; savedShop: SavedShop | null }) {
-  const save = useMutation(api.shopLinks.saveFromOffer)
-  const tagRef = useRef<HTMLAnchorElement>(null)
-  const [justSaved, setJustSaved] = useState(false)
-  const [status, setStatus] = useState('')
-
-  useEffect(() => {
-    if (justSaved && savedShop) tagRef.current?.focus()
-  }, [justSaved, savedShop])
-
-  return (
-    <>
-      {savedShop ? (
-        <Link ref={tagRef} to="/shops" search={{ q: savedShop.host }}
-          className="inline-flex min-h-11 items-center">
-          <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">In Shops · {savedShop.categoryName ?? 'Uncategorized'}</span>
-          <span className="sr-only">, show {savedShop.host} in Shops</span>
-        </Link>
-      ) : (
-        <Button variant="outline" onClick={async () => {
-          try {
-            await save({ offerId: offer._id })
-            setJustSaved(true)
-            setStatus(`Saved ${offer.shop} to Shops.`)
-          } catch (e) {
-            setStatus(e instanceof ConvexError ? String(e.data) : 'Saving failed. Try again.')
-          }
-        }}>
-          Save to Shops<span className="sr-only"> {offer.shop}</span>
-        </Button>
-      )}
-      <span role="status" className="sr-only">{status}</span>
-    </>
-  )
-}
+const MENU_ITEM = 'flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none focus:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-disabled:cursor-default data-disabled:opacity-50'
 
 // savedShop: the matching saved shop, null when there is none, undefined while loading.
-function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: boolean; savedShop?: SavedShop | null }) {
+// The everyday actions stay in the row; saving the shop, retrying automatic checks and
+// removing the offer are in the menu.
+function OfferRow({ offer, canRemove, savedShop, onRemoved }: {
+  offer: Offer; canRemove: boolean; savedShop?: SavedShop | null; onRemoved: () => void
+}) {
   const [editing, setEditing] = useState(false)
   const [confirmingRemove, setConfirmingRemove] = useState(false)
   const [error, setError] = useState('')
   const removeOffer = useMutation(api.offers.remove)
+  const saveShop = useMutation(api.shopLinks.saveFromOffer)
   const tryAutomatic = useAction(api.prices.tryAutomatic)
   const [replacing, setReplacing] = useState(false)
   const [trying, setTrying] = useState(false)
   const [status, setStatus] = useState('')
   const shopRef = useRef<HTMLSpanElement>(null)
   const confirmRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLButtonElement>(null)
+  const shopLinkRef = useRef<HTMLAnchorElement>(null)
+  const [justSaved, setJustSaved] = useState(false)
   const dead = offer.state === 'gone' || offer.manualReason === 'gone'
+  const canSave = savedShop === null
+  const isSaved = !!savedShop
+  const canTryAutomatic = offer.priceSource === 'manual' && !dead
 
-  // Keep keyboard focus on the confirm button that replaces Remove.
+  // Saving can empty the menu and remove its button, so focus moves to the new "In Shops" link.
   useEffect(() => {
-    if (confirmingRemove) confirmRef.current?.focus()
-  }, [confirmingRemove])
+    if (justSaved && isSaved) shopLinkRef.current?.focus()
+  }, [justSaved, isSaved])
+
+  async function saveToShops() {
+    setError('')
+    try {
+      await saveShop({ offerId: offer._id })
+      setJustSaved(true)
+      setStatus(`Saved ${offer.shop} to Shops.`)
+    } catch (e) {
+      setError(e instanceof ConvexError ? String(e.data) : 'Saving failed. Try again.')
+    }
+  }
+
+  async function tryAutomaticChecks() {
+    setTrying(true)
+    setError('')
+    setStatus('Reading the shop page…')
+    try {
+      const kind = await tryAutomatic({ offerId: offer._id })
+      setStatus(kind === 'full' ? 'It worked. We check this price daily now.' : `${MANUAL_REASONS[kind]}. The price stays manual.`)
+      if (kind === 'full') shopRef.current?.focus() // the menu may be gone now
+    } catch (e) {
+      setStatus('')
+      setError(e instanceof ConvexError ? String(e.data) : 'Something went wrong. Try again.')
+    } finally {
+      setTrying(false)
+    }
+  }
+
+  function keep() {
+    setConfirmingRemove(false)
+    menuRef.current?.focus()
+  }
 
   return (
-    <li className="border-t px-5 py-3 first:border-t-0">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span ref={shopRef} tabIndex={-1} className="min-w-40 font-medium">
+    <li className="border-b py-4">
+      {/* Shop and price share the first line; actions drop below the label when it is narrow. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2">
+        <span ref={shopRef} tabIndex={-1} className="font-medium">
           {offer.shop}
           {offer.country && (
             <span className="ml-1.5 rounded border px-1 py-px align-[1px] font-semibold tracking-wide text-[0.625rem]">{offer.country}</span>
           )}
         </span>
-        <div className="min-w-48 flex-1">
+        <div className="col-span-2 row-start-2 @lg:col-span-1">
           <PriceUpdateLabel offer={offer} />
           {!dead && offer.inStock !== undefined && (
             <p className="mt-1 text-sm text-muted-foreground">{offer.inStock ? 'In stock' : 'Out of stock'}</p>
           )}
+          {savedShop && (
+            <Link ref={shopLinkRef} to="/shops" search={{ q: savedShop.host }} className="inline-flex min-h-11 items-center">
+              <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">In Shops · {savedShop.categoryName ?? 'Uncategorized'}</span>
+              <span className="sr-only">, show {savedShop.host} in Shops</span>
+            </Link>
+          )}
         </div>
-        {savedShop !== undefined && <ShopState offer={offer} savedShop={savedShop} />}
-        <span className="tabular-nums font-medium">
+        <span className="col-start-2 row-start-1 text-right text-lg tabular-nums font-medium">
           {offer.pln !== undefined ? formatMoney({ amount: offer.pln, currency: 'PLN' }) : '–'}
           {offer.price && offer.price.currency !== 'PLN' && (
             <span className="ml-1.5 text-xs text-muted-foreground">{formatMoney(offer.price)}</span>
           )}
         </span>
-        <span className="flex flex-wrap gap-1">
+        <span className="col-span-2 flex flex-wrap justify-end gap-1 @lg:col-span-1 @lg:col-start-2 @lg:row-start-2">
+          {(offer.priceSource === 'manual' || offer.state === 'forbidden') && !editing && (
+            <Button variant="outline" onClick={() => setEditing(true)} aria-label={`Update price at ${offer.shop}`}>
+              Update price
+            </Button>
+          )}
+          {dead && !replacing && (
+            <Button variant="outline" onClick={() => setReplacing(true)} aria-label={`Replace link to ${offer.shop}`}>
+              Replace link
+            </Button>
+          )}
           <Button asChild variant="ghost">
             <a href={offer.url} target="_blank" rel="noopener noreferrer">
               Open<span className="sr-only"> {offer.shop} (opens in a new tab)</span> <span aria-hidden="true">↗</span>
             </a>
           </Button>
-          {(offer.priceSource === 'manual' || offer.state === 'forbidden') && !editing && (
-            <Button variant="ghost" onClick={() => setEditing(true)} aria-label={`Update price at ${offer.shop}`}>
-              Update price
-            </Button>
-          )}
-          {offer.priceSource === 'manual' && !dead && (
-            <Button variant="ghost" disabled={trying} aria-label={`Try automatic checks at ${offer.shop}`} onClick={async () => {
-              setTrying(true)
-              setError('')
-              setStatus('Reading the shop page…')
-              try {
-                const kind = await tryAutomatic({ offerId: offer._id })
-                setStatus(kind === 'full' ? 'It worked. We check this price daily now.' : `${MANUAL_REASONS[kind]}. The price stays manual.`)
-                if (kind === 'full') shopRef.current?.focus() // the button is gone now
-              } catch (e) {
-                setStatus('')
-                setError(e instanceof ConvexError ? String(e.data) : 'Something went wrong. Try again.')
-              } finally {
-                setTrying(false)
-              }
-            }}>
-              Try automatic checks
-            </Button>
-          )}
-          {dead && !replacing && (
-            <Button variant="ghost" onClick={() => setReplacing(true)} aria-label={`Replace link to ${offer.shop}`}>
-              Replace link
-            </Button>
-          )}
-          {canRemove && !confirmingRemove && (
-            <Button variant="ghost" onClick={() => setConfirmingRemove(true)} aria-label={`Remove ${offer.shop}`}>
-              Remove
-            </Button>
+          {(canSave || canTryAutomatic || canRemove) && (
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <Button ref={menuRef} variant="ghost" size="icon" aria-label={`More actions for ${offer.shop}`}><MoreHorizontal aria-hidden="true" /></Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content align="end" sideOffset={6} className="z-30 min-w-48 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
+                  onCloseAutoFocus={(event) => {
+                    if (!confirmingRemove) return
+                    event.preventDefault()
+                    confirmRef.current?.focus()
+                  }}>
+                  {canSave && <DropdownMenu.Item className={MENU_ITEM} onSelect={() => void saveToShops()}>Save to Shops</DropdownMenu.Item>}
+                  {canTryAutomatic && <DropdownMenu.Item className={MENU_ITEM} disabled={trying} onSelect={() => void tryAutomaticChecks()}>Try automatic checks</DropdownMenu.Item>}
+                  {canRemove && <DropdownMenu.Item className={MENU_ITEM} onSelect={() => setConfirmingRemove(true)}>Remove</DropdownMenu.Item>}
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
           )}
           {confirmingRemove && (
             <span role="group" aria-label={`Remove ${offer.shop}?`} className="flex gap-1">
@@ -205,15 +216,16 @@ function OfferRow({ offer, canRemove, savedShop }: { offer: Offer; canRemove: bo
                 onClick={async () => {
                   try {
                     await removeOffer({ offerId: offer._id })
+                    onRemoved()
                   } catch (e) {
                     setError(e instanceof ConvexError ? String(e.data) : 'Removing failed. Try again.')
-                    setConfirmingRemove(false)
+                    keep()
                   }
                 }}
               >
                 Remove
               </Button>
-              <Button variant="ghost" onClick={() => setConfirmingRemove(false)}>
+              <Button variant="ghost" onClick={keep}>
                 Keep
               </Button>
             </span>

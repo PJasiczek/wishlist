@@ -15,7 +15,7 @@ export function TargetPriceForm({ productId, targetPln, lowestPln }: { productId
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
 
-  return <form className="mt-5" onSubmit={async (event) => {
+  return <form onSubmit={async (event) => {
     event.preventDefault()
     setStatus('')
     const target = parseMoneyInput(value, 'PLN')?.amount
