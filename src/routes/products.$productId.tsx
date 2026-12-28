@@ -111,18 +111,19 @@ function PriceCard({ product }: { product: LoadedProduct }) {
 
   return (
     <div className="mt-6 wishlist-card rounded-3xl border p-5 sm:p-6">
-      <p className="text-sm text-muted-foreground">
-        {product.offers.length > 1 ? `Lowest of ${product.offers.length} shops` : 'Price'}
-      </p>
-      <p className="mt-1 tabular-nums break-words text-4xl font-medium tracking-tight">
+      <p className="tabular-nums break-words text-4xl font-medium tracking-tight">
         {lowest.pln !== undefined ? formatMoney({ amount: lowest.pln, currency: 'PLN' }) : 'No price yet'}
         {lowest.price && lowest.price.currency !== 'PLN' && (
           <span className="ml-2 text-base text-muted-foreground">{formatMoney(lowest.price)}</span>
         )}
       </p>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="mt-1 text-sm">
+        {product.offers.length > 1 ? `Lowest of ${product.offers.length} shops, at ` : ''}
         {lowest.shop}
-        {lowest.country ? ` · ${lowest.country}` : ''} · item price, shipping not included
+        {lowest.country ? ` · ${lowest.country}` : ''}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Item price, shipping not included
         {lowest.priceSource === 'manual' ? ' · entered by you' : ''}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">

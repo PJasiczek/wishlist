@@ -63,7 +63,7 @@ export function ShopList({ search }: { search: ShopSearch }) {
     <div className="mt-6 grid gap-8 md:grid-cols-[15rem_minmax(0,1fr)]">
       <nav aria-labelledby={`${selectId}-rail`} className="hidden md:block">
         <div className="mb-2 flex items-center justify-between">
-          <h2 id={`${selectId}-rail`} className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">Categories</h2>
+          <h2 id={`${selectId}-rail`} className="text-lg font-semibold">Categories</h2>
           <NewCategoryButton onCreated={(id) => void navigate({ search: toCategory(id) })} />
         </div>
         <ul className="grid gap-1">

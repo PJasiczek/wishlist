@@ -62,7 +62,7 @@ function OtherShops({ shops }: { shops: SavedShop[] }) {
       <p className="text-sm text-muted-foreground">Saved shops that don't track this product yet. Found it there? Paste the link in "Add another shop".</p>
       {names.map((name) => (
         <div key={name} className="mt-4">
-          <h3 className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">{name}</h3>
+          <h3 className="font-semibold">{name}</h3>
           <ul className="mt-1 flex flex-wrap gap-x-5">
             {groups.get(name)?.map((shop) => (
               <li key={shop._id}>
