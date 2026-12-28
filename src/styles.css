@@ -112,6 +112,22 @@
  * Focus outlines remain independent of these decorative shadows.
  */
 @layer components {
+  /* Slides open where the browser supports it, otherwise opens at once. The reduced-motion
+   * reset above doesn't reach ::details-content, so motion is opt-in here.
+   * The clip margin keeps focus outlines inside the content visible. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) {
+      [data-slot="disclosure"] { interpolate-size: allow-keywords; }
+      [data-slot="disclosure"]::details-content {
+        height: 0;
+        overflow: clip;
+        overflow-clip-margin: 8px;
+        transition: height 200ms ease, content-visibility 200ms allow-discrete;
+      }
+      [data-slot="disclosure"][open]::details-content { height: auto; }
+    }
+  }
+
   .wishlist-sidebar {
     position: sticky;
     top: 84px;

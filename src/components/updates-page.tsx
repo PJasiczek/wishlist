@@ -12,6 +12,7 @@ import { errorMessage } from '@/components/form-dialog'
 import { ProductImage } from '@/components/product-image'
 import { ReplaceLinkForm } from '@/components/replace-link-form'
 import { Button } from '@/components/ui/button'
+import { Disclosure } from '@/components/ui/disclosure'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { formatMoney } from '@/lib/money'
 import { compareToSaved } from '@/lib/price-change'
@@ -59,10 +60,9 @@ function PriceAlerts() {
     {fresh.length > 0
       ? <AlertDays alerts={fresh} />
       : <p className="mt-3 text-muted-foreground">Nothing new. An alert appears when a price drops by 5% or more, reaches your target, or a product is back in stock.</p>}
-    {earlier.length > 0 && <details className="mt-4">
-      <summary className="min-h-11 py-2.5 font-medium">Earlier alerts <span className="text-sm text-muted-foreground">{earlier.length}</span></summary>
+    {earlier.length > 0 && <Disclosure className="mt-4" label="Earlier alerts" count={earlier.length}>
       <AlertDays alerts={earlier} />
-    </details>}
+    </Disclosure>}
   </section>
 }
 

@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { PriceDelta } from '@/components/price-delta'
+import { Disclosure } from '@/components/ui/disclosure'
 import { niceTicks, scale, stepPath } from '@/lib/chart'
 import { formatMoney } from '@/lib/money'
 import { priceChange } from '@/lib/price-change'
@@ -93,9 +94,8 @@ export function PriceHistory({ history }: { history: HistoryPoint[] }) {
         <Chart points={points} end={now} />
       )}
 
-      <details className="mt-3 text-sm">
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium">Show data as a table</summary>
-        <table className="w-full max-w-3xl border-collapse">
+      <Disclosure className="mt-3" label="Show data as a table">
+        <table className="w-full max-w-3xl border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
               <th scope="col" className="border-b py-2 pr-2 font-medium">Checked</th>
@@ -113,7 +113,7 @@ export function PriceHistory({ history }: { history: HistoryPoint[] }) {
             ))}
           </tbody>
         </table>
-      </details>
+      </Disclosure>
     </section>
   )
 }

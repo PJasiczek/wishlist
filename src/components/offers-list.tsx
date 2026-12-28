@@ -13,6 +13,7 @@ import { PriceFields } from '@/components/price-fields'
 import { PriceUpdateLabel } from '@/components/price-update-label'
 import { ReplaceLinkForm } from '@/components/replace-link-form'
 import { Button } from '@/components/ui/button'
+import { Disclosure } from '@/components/ui/disclosure'
 import { formatMoney, parseMoneyInput } from '@/lib/money'
 import { MANUAL_REASONS } from '@/lib/price-updates'
 
@@ -57,11 +58,8 @@ function OtherShops({ shops }: { shops: SavedShop[] }) {
   }
   const names = [...groups.keys()].sort((a, b) => a === 'Uncategorized' ? 1 : b === 'Uncategorized' ? -1 : a.localeCompare(b))
   return (
-    <details className="mt-8">
-      <summary className="inline-flex min-h-11 items-center text-lg font-semibold">
-        Check your other shops <span className="ml-2 tabular-nums text-sm font-medium text-muted-foreground">{shops.length}</span>
-      </summary>
-      <p className="mt-1 text-sm text-muted-foreground">Saved shops that don't track this product yet. Found it there? Paste the link in "Add another shop".</p>
+    <Disclosure className="mt-8" label="Check your other shops" count={shops.length}>
+      <p className="text-sm text-muted-foreground">Saved shops that don't track this product yet. Found it there? Paste the link in "Add another shop".</p>
       {names.map((name) => (
         <div key={name} className="mt-4">
           <h3 className="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">{name}</h3>
@@ -76,7 +74,7 @@ function OtherShops({ shops }: { shops: SavedShop[] }) {
           </ul>
         </div>
       ))}
-    </details>
+    </Disclosure>
   )
 }
 

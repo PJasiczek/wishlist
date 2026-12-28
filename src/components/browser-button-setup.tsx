@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Disclosure } from '@/components/ui/disclosure'
 import { bookmarkHref } from '@/lib/browser-button'
 
 // How to install the "Add to Wishlist" bookmark. Collapsed, because it's done once per browser.
@@ -16,9 +17,8 @@ export function BrowserButtonSetup() {
   }
 
   return (
-    <details className="mt-3 ml-1">
-      <summary className="min-h-11 py-2.5 text-sm font-medium">Add from any shop with a browser button</summary>
-      <div className="mt-1 rounded-2xl border bg-card p-5 text-sm">
+    <Disclosure className="mt-3 ml-1" label="Add from any shop with a browser button">
+      <div className="rounded-2xl border bg-card p-5 text-sm">
         <p>Works in shops that block us, such as Allegro and Media Expert.</p>
         <ol className="mt-3 list-decimal space-y-2 pl-5">
           <li>Show the bookmarks bar: Ctrl+Shift+B.</li>
@@ -43,6 +43,6 @@ export function BrowserButtonSetup() {
         <Button type="button" variant="outline" className="mt-2" onClick={() => void copy()}>Copy bookmark link</Button>
         <p role="status" className="mt-2 empty:hidden">{status}</p>
       </div>
-    </details>
+    </Disclosure>
   )
 }
