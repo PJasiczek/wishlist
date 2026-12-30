@@ -8,6 +8,7 @@ const DAY_MS = 86_400_000
 
 type Offer = Doc<'offers'>
 export type ManualReason = NonNullable<Offer['manualReason']>
+export type OfferProblem = 'gone' | 'out-of-stock'
 export type UpdateMode = 'auto' | 'failing' | 'manual'
 
 export function updateMode({ priceSource, state }: Pick<Offer, 'priceSource' | 'state'>): UpdateMode {
@@ -34,12 +35,26 @@ export function failedCheckPatch(offer: Pick<Offer, 'failures' | 'readAt' | 'che
   return failures >= MAX_FAILURES ? { ...failed, priceSource: 'manual' as const, manualReason: reason } : failed
 }
 
+/**
+ * Why an offer can't be bought, as far as we know. A dead link wins, because without the page
+ * the stock is unknown. Shops that don't publish their stock have no problem to show.
+ */
+export function offerProblem({ state, manualReason, inStock }: Pick<Offer, 'state' | 'manualReason' | 'inStock'>): OfferProblem | undefined {
+  if (state === 'gone' || manualReason === 'gone') return 'gone'
+  return inStock === false ? 'out-of-stock' : undefined
+}
+
+/** True only when the last automatic check worked and the shop said the product is in stock. */
+export function isSurelyInStock(offer: Pick<Offer, 'priceSource' | 'state' | 'inStock'>): boolean {
+  return offer.inStock === true && updateMode(offer) === 'auto'
+}
+
 /** Why an offer belongs on the "To check" list, or undefined when it's fine. */
 export function toCheckReason(
-  offer: Pick<Offer, 'priceSource' | 'state' | 'manualReason' | 'failures' | 'readAt' | 'checkedAt'>,
+  offer: Pick<Offer, 'priceSource' | 'state' | 'manualReason' | 'failures' | 'readAt' | 'checkedAt' | 'inStock'>,
   now: number,
 ): 'gone' | 'failed' | 'old' | undefined {
-  if (offer.state === 'gone' || offer.manualReason === 'gone') return 'gone'
+  if (offerProblem(offer) === 'gone') return 'gone'
   if (offer.priceSource !== 'manual') return undefined
   if ((offer.failures ?? 0) >= MAX_FAILURES) return 'failed'
   return now - (confirmedAt(offer) ?? 0) >= STALE_DAYS * DAY_MS ? 'old' : undefined

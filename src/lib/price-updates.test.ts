@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysAgo, describeUpdates } from './price-updates'
+import { daysAgo, describeUpdates, lastPriceLabel } from './price-updates'
 
 const now = new Date(2026, 11, 27, 9).getTime()
 const at = (day: number, hour = 12) => new Date(2026, 11, day, hour).getTime()
@@ -8,6 +8,11 @@ it('counts calendar days', () => {
   expect(daysAgo(at(27, 1), now)).toBe('today')
   expect(daysAgo(at(26, 23), now)).toBe('yesterday')
   expect(daysAgo(at(6), now)).toBe('21 days ago')
+})
+
+it('dates the last price only when the date is known', () => {
+  expect(lastPriceLabel({ priceSource: 'page', state: 'gone', readAt: at(12), checkedAt: now })).toBe('Last price from 12 Dec 2026')
+  expect(lastPriceLabel({ priceSource: 'page', state: 'gone', checkedAt: now })).toBe('Last known price')
 })
 
 describe('describeUpdates', () => {
