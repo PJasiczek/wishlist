@@ -8,15 +8,17 @@ import { ExternalLink, MoreHorizontal } from 'lucide-react'
 import { ConvexError } from 'convex/values'
 import type { FunctionReturnType } from 'convex/server'
 import { api } from '../../convex/_generated/api'
+import { offerProblem } from '../../convex/lib/offerUpdates'
 import type { Id } from '../../convex/_generated/dataModel'
 import { AddOfferForm } from '@/components/add-offer-form'
+import { OfferStatusBadge } from '@/components/offer-status-badge'
 import { PriceFields } from '@/components/price-fields'
 import { PriceUpdateLabel } from '@/components/price-update-label'
 import { ReplaceLinkForm } from '@/components/replace-link-form'
 import { Button } from '@/components/ui/button'
 import { Disclosure } from '@/components/ui/disclosure'
 import { formatMoney, parseMoneyInput } from '@/lib/money'
-import { MANUAL_REASONS } from '@/lib/price-updates'
+import { lastPriceLabel, MANUAL_REASONS } from '@/lib/price-updates'
 
 type Offer = NonNullable<FunctionReturnType<typeof api.products.get>>['offers'][number]
 type SavedShop = FunctionReturnType<typeof api.shopLinks.saved>[number]
@@ -103,7 +105,8 @@ function OfferRow({ offer, canRemove, savedShop, onRemoved }: {
   const menuRef = useRef<HTMLButtonElement>(null)
   const shopLinkRef = useRef<HTMLAnchorElement>(null)
   const [justSaved, setJustSaved] = useState(false)
-  const dead = offer.state === 'gone' || offer.manualReason === 'gone'
+  const problem = offerProblem(offer)
+  const dead = problem === 'gone'
   const canSave = savedShop === null
   const isSaved = !!savedShop
   const canTryAutomatic = offer.priceSource === 'manual' && !dead
@@ -156,10 +159,10 @@ function OfferRow({ offer, canRemove, savedShop, onRemoved }: {
           )}
         </span>
         <div className="col-span-2 row-start-2 @lg:col-span-1">
-          <PriceUpdateLabel offer={offer} />
-          {!dead && offer.inStock !== undefined && (
-            <p className="mt-1 text-sm text-muted-foreground">{offer.inStock ? 'In stock' : 'Out of stock'}</p>
-          )}
+          {problem && <OfferStatusBadge problem={problem} className="mb-2" />}
+          {!dead && <PriceUpdateLabel offer={offer} />}
+          {dead && offer.price && <p className="text-sm text-muted-foreground">{lastPriceLabel(offer)}</p>}
+          {!problem && offer.inStock && <p className="mt-1 text-sm text-muted-foreground">In stock</p>}
           {savedShop && (
             <Link ref={shopLinkRef} to="/shops" search={{ q: savedShop.host }} className="inline-flex min-h-11 items-center">
               <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">In Shops · {savedShop.categoryName ?? 'Uncategorized'}</span>

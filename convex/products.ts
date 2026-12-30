@@ -5,6 +5,8 @@ import { internal } from './_generated/api'
 import { recordCheck } from './prices'
 import { loadRates } from './rates'
 import { toPln } from './lib/currency'
+import { pickLowest } from './lib/lowest'
+import { isSurelyInStock, offerProblem } from './lib/offerUpdates'
 import { normalizeUrl } from './lib/pageReader'
 import { insertOffer } from './offers'
 import { manualReason, money, priceSource, productInfo } from './validators'
@@ -130,11 +132,13 @@ export const setPerfumeRemoved = mutation({
 })
 
 // Every product, newest first, with the offer that currently has the lowest price (in
-// PLN), the number of shops tracked and the last few price checks for a sparkline.
+// PLN), the number of shops tracked and the last few price checks for a sparkline. When that
+// offer can't be bought, inStockOffer is the cheapest one that surely can.
 export const list = query({
   args: {},
   handler: async (ctx) => {
     const products = await ctx.db.query('products').order('desc').collect()
+    const rates = await loadRates(ctx)
     return Promise.all(
       products.map(async (product) => {
         const offers = await ctx.db
@@ -146,11 +150,15 @@ export const list = query({
           .withIndex('by_product_time', (q) => q.eq('productId', product._id))
           .order('desc')
           .take(SPARKLINE_POINTS)
+        const lowestOffer = offers.find((o) => o._id === product.lowestOfferId) ?? offers[0]
+        const inStock = lowestOffer && offerProblem(lowestOffer) && pickLowest(offers.filter(isSurelyInStock), rates)
+        const inStockShop = inStock && offers.find((o) => o._id === inStock.offerId)?.shop
         return {
           ...product,
           imageUrl: await effectivePhoto(ctx, product),
           shopCount: offers.length,
-          lowestOffer: offers.find((o) => o._id === product.lowestOfferId) ?? offers[0],
+          lowestOffer,
+          inStockOffer: inStock && inStockShop ? { shop: inStockShop, pln: inStock.pln } : undefined,
           history: recent.map((check) => check.lowestPln).reverse(),
         }
       }),

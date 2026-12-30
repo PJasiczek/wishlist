@@ -1,12 +1,15 @@
 import { formatSize } from '../../convex/lib/sizes'
+import { offerProblem } from '../../convex/lib/offerUpdates'
 import { Link } from '@tanstack/react-router'
 import type { FunctionReturnType } from 'convex/server'
 import type { api } from '../../convex/_generated/api'
+import { OfferStatusBadge } from '@/components/offer-status-badge'
 import { PriceDelta } from '@/components/price-delta'
 import { RemoveProductButton } from '@/components/remove-product-button'
 import { Sparkline } from '@/components/sparkline'
 import { formatMoney } from '@/lib/money'
 import { isAtLowest, priceChange } from '@/lib/price-change'
+import { lastPriceLabel } from '@/lib/price-updates'
 import { cn } from '@/lib/utils'
 import { ProductCategory } from '@/components/categories'
 import { PriceUpdateLabel } from '@/components/price-update-label'
@@ -17,9 +20,10 @@ export type ListedProduct = FunctionReturnType<typeof api.products.list>[number]
 
 // Variant A: a framed photo, name, the shop with the
 // lowest price, that price in PLN (plus the original if foreign), its change, how it's kept
-// up to date and a sparkline.
+// up to date and a sparkline. An offer that can't be bought gets a badge and a grey photo.
 export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: { product: ListedProduct; mover: ProductMover; categoryName?: string }) {
   const offer = product.lowestOffer
+  const problem = offer && offerProblem(offer)
   const change = priceChange(product)
   const foreign = offer?.price && offer.price.currency !== 'PLN' ? offer.price : undefined
 
@@ -29,9 +33,10 @@ export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: 
       mover.lift?.product._id === product._id && 'wishlist-card-lifted',
       mover.marker?.productId === product._id && `wishlist-insert wishlist-insert-${mover.marker.side}`,
     )}>
-      <div className="wishlist-photo relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-muted">
+      <div className={cn('wishlist-photo relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-muted', problem && 'wishlist-photo-dimmed')}>
         <ProductImage src={product.imageUrl} loading="lazy" className="wishlist-product-image absolute inset-0 size-full object-contain" />
         <div className="absolute top-3 right-16 left-3 flex flex-col items-start gap-1.5">
+          {problem && <OfferStatusBadge problem={problem} />}
           {isAtLowest(product) && (
             <span className="wishlist-badge rounded-full border border-price-down/40 bg-background/85 px-2.5 py-1 text-xs font-medium text-price-down">
               <span aria-hidden="true">↓ </span>Lowest since added
@@ -79,7 +84,15 @@ export function ProductCard({ product, mover, categoryName = 'Uncategorized' }: 
             {foreign && <span className="ml-1.5 text-xs text-muted-foreground">{formatMoney(foreign)}</span>}
           </p>
           {change && product.history.length > 1 && <PriceDelta change={change} />}
-          {offer && <PriceUpdateLabel offer={offer} className="mt-4" />}
+          {product.inStockOffer && (
+            <p className="mt-2 text-sm">
+              In stock at {product.inStockOffer.shop} for <span className="font-medium tabular-nums">{formatMoney({ amount: product.inStockOffer.pln, currency: 'PLN' })}</span>
+            </p>
+          )}
+          {/* A dead link is already named on the badge, so only the age of the price is left to say. */}
+          {offer && (problem === 'gone'
+            ? offer.price && <p className="mt-2 text-sm text-muted-foreground">{lastPriceLabel(offer)}</p>
+            : <PriceUpdateLabel offer={offer} className="mt-4" />)}
         </div>
         <Sparkline
           values={product.history}

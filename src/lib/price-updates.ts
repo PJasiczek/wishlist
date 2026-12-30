@@ -17,6 +17,13 @@ export function daysAgo(time: number, now: number): string {
   return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`
 }
 
+/** Dates the price behind a dead link, which is only the last known one. */
+export function lastPriceLabel(offer: Offer): string {
+  const confirmed = confirmedAt(offer)
+  return confirmed === undefined ? 'Last known price'
+    : `Last price from ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(confirmed)}`
+}
+
 /** How an offer's price is kept up to date, in words, for cards and the offers list. */
 export function describeUpdates(offer: Offer, now: number): { mode: UpdateMode; label: string; detail: string } {
   const mode = updateMode(offer)

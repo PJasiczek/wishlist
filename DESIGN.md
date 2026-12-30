@@ -181,6 +181,21 @@ under them.
 
 The label is text under the price, not a badge on the photo. The words carry the meaning.
 
+### Offers that can't be bought
+
+[`OfferStatusBadge`](src/components/offer-status-badge.tsx) says “Out of stock” or “Link no longer
+works”, variant B in [the offer status mocks](docs/design/2026-12-30-offer-status/offer-status.html).
+It is about the shop with the lowest price. It sits on the photo, on cards and on the product page,
+next to the price there, and on each affected row of the offers list. The photo turns grey, but the
+badge carries the meaning.
+
+- A dead link wins over stock. A shop that doesn't publish its stock gets no badge.
+- These offers still count towards the lowest price, its history and alerts.
+- When another shop surely has the product, the card adds “In stock at … for …”.
+- With a dead link, “Last price from” and its date replace the price update label.
+- On the product page the shop link is no longer the lime button. A dead link gets Replace link
+  in its place.
+
 ### Product page
 
 The page is variant B in

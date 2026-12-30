@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { confirmedAt, failedCheckPatch, toCheckReason, updateMode } from './offerUpdates'
+import { confirmedAt, failedCheckPatch, isSurelyInStock, offerProblem, toCheckReason, updateMode } from './offerUpdates'
 
 const DAY = 86_400_000
 const now = 100 * DAY
@@ -30,6 +30,24 @@ describe('toCheckReason', () => {
     expect(toCheckReason({ ...manual, failures: 3 }, now)).toBe('failed')
     expect(toCheckReason({ priceSource: 'page', state: 'unreadable', failures: 1, checkedAt: now }, now)).toBeUndefined()
   })
+})
+
+describe('offerProblem', () => {
+  it('puts a dead link before the last known stock', () => {
+    expect(offerProblem({ state: 'gone', inStock: false })).toBe('gone')
+    expect(offerProblem({ manualReason: 'gone', inStock: true })).toBe('gone')
+    expect(offerProblem({ state: 'ok', inStock: false })).toBe('out-of-stock')
+  })
+  it('says nothing when the shop does not publish its stock', () => {
+    expect(offerProblem({ state: 'ok' })).toBeUndefined()
+  })
+})
+
+it('trusts stock only from a working automatic check', () => {
+  expect(isSurelyInStock({ priceSource: 'page', state: 'ok', inStock: true })).toBe(true)
+  expect(isSurelyInStock({ priceSource: 'page', state: 'ok' })).toBe(false)
+  expect(isSurelyInStock({ priceSource: 'page', state: 'unreadable', inStock: true })).toBe(false)
+  expect(isSurelyInStock({ priceSource: 'manual', inStock: true })).toBe(false)
 })
 
 it('tells automatic, failing and manual offers apart', () => {

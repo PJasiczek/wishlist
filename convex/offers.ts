@@ -64,7 +64,8 @@ export const updatePrice = mutation({
     if (!offer) throw new ConvexError('This shop is no longer on the list.')
     if (offer.priceSource !== 'manual' && offer.state !== 'forbidden') throw new ConvexError('This price is read from the shop page.')
     await ctx.db.patch(offerId, {
-      price, priceSource: 'manual', state: undefined, checkedAt: Date.now(), readAt: Date.now(), failures: undefined,
+      // A typed price says nothing about stock, and nothing would clear an old "Out of stock".
+      price, priceSource: 'manual', inStock: undefined, state: undefined, checkedAt: Date.now(), readAt: Date.now(), failures: undefined,
       manualReason: offer.state === 'forbidden' ? 'forbidden' : offer.manualReason,
     })
     await recordCheck(ctx, offer.productId)
@@ -82,7 +83,7 @@ export const replaceUrl = mutation({
     const existing = await ctx.db.query('offers').withIndex('by_url', (q) => q.eq('url', url)).first()
     if (existing) throw new ConvexError(existing._id === offer._id ? 'This is the link we already have.' : 'This page is already on your list.')
     await ctx.db.patch(offer._id, {
-      url, shop: shopFromUrl(url), country: countryFromUrl(url), readAt: confirmedAt(offer), state: undefined, failures: undefined, manualReason: undefined,
+      url, shop: shopFromUrl(url), country: countryFromUrl(url), readAt: confirmedAt(offer), inStock: undefined, state: undefined, failures: undefined, manualReason: undefined,
     })
   },
 })
