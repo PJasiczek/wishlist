@@ -5,6 +5,7 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { api } from '../../convex/_generated/api'
 import { AddProductForm } from '@/components/add-product-form'
+import { BuyingNext } from '@/components/buying-next'
 import { ListToolbar } from '@/components/list-toolbar'
 import { ProductCard } from '@/components/product-card'
 import { categoriesQuery, ManageCategories } from '@/components/categories'
@@ -68,6 +69,7 @@ function Wishlist() {
       </div>
       {categories.data && <AddProductForm key={selected?._id ?? 'uncategorized'} defaultCategoryId={selected?._id} />}
     </section>
+    {saved.length > 0 && <BuyingNext products={saved} />}
     <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
       <h2 id="products-title" tabIndex={-1} className="text-xl font-semibold">Your collection<TotalPln amount={totals.get('all')} /></h2>
       <ManageCategories counts={counts} />

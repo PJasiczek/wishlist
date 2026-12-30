@@ -11,6 +11,7 @@ import { manualReason, money, priceSource, productInfo } from './validators'
 import { productSize, validateSize } from './lib/sizes'
 import { saveCategory as saveCategoryHandler, deleteCategory as deleteCategoryHandler, setCategory as setCategoryHandler } from './lib/categories'
 import { renameProduct } from './lib/productName'
+import { addSavings as addSavingsHandler, moveBuyingUp as moveBuyingUpHandler, setBuying as setBuyingHandler } from './lib/buying'
 import { cleanPhotoUpload as cleanPhotoUploadHandler, effectivePhoto, photoUrl, replacePhoto, uploadPhoto as uploadPhotoHandler } from './lib/productImages'
 
 const SPARKLINE_POINTS = 30
@@ -235,6 +236,22 @@ export const setTarget = mutation({
     if (!(await ctx.db.get(productId))) throw new ConvexError('Product not found.')
     await ctx.db.patch(productId, { targetPln })
   },
+})
+
+// "Buying next" on the home page: products picked from the collection, in buying order.
+export const setBuying = mutation({
+  args: { productId: v.id('products'), buying: v.boolean() },
+  handler: setBuyingHandler,
+})
+
+export const moveBuyingUp = mutation({
+  args: { productId: v.id('products') },
+  handler: moveBuyingUpHandler,
+})
+
+export const addSavings = mutation({
+  args: { productId: v.id('products'), amountPln: v.number() },
+  handler: addSavingsHandler,
 })
 
 // Deletes a product together with its offers, price history and alerts.

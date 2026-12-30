@@ -37,6 +37,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 - **Prices to check.** Updates also lists prices you keep yourself that are 14 days old, shops that couldn't be read 3 times in a row, and dead links, which you can replace there.
 - **Automatic or manual.** Every card says how its price is updated and when, and why a manual one can't be automatic. After 3 failed daily checks in a row an offer becomes manual and its shop is no longer asked. **Try automatic checks**, in the offer's menu on the product page, switches it back if the page can be read. The **Updates** menu above the list filters it to automatic, not working or manual prices.
 - **Price history.** Each product page has a step chart with 30 days, 90 days and all-time ranges, the lowest and highest price, and a "Show data as a table" view. Your target price is drawn on the chart. The photo stays in view while you scroll through the price, the history and the offers.
+- **Buying next.** Pick the products you plan to buy with **Add from collection**, searching by name or shop, and put them in order. Add any amount to any of them and see how much is left to the current lowest price, for each product and for the whole list. The first product that still needs money stays in view with a link to its cheapest offer, the others are folded. Start an amount with a minus to take money back.
 - **Categories.** Create, rename and delete categories from the collection actions menu. Products appear on category shelves. Each shelf and the whole collection show the sum of current lowest prices in PLN. Select a category to narrow the list and add new products to it. Deleting a category moves its products to Uncategorized and keeps their price history.
 - **Move and reorder.** Drag a card by its handle to a new place or another category. Or click the handle, or press Enter on it, and move the card with the arrow keys or the buttons in the bar at the bottom of the window. **Undo** or Ctrl+Z puts it back. Dragging within a category works in **My order**, the default sort.
 - **Saved sizes.** Save an optional clothing size from XXS to XXXL or One Size in Clothing and Clothing & accessories. Shoes supports EU sizes from 20 to 50 in half-size steps. Change category and size from a card or product page. Moving to a different category type or deleting the category clears the saved size. Sizes are personal notes, not shop availability checks.
@@ -176,10 +177,10 @@ convex/
   pages.ts           reads shop and PerfumeHub pages
   rates.ts           NBP exchange rates
   crons.ts           daily check at 04:00 UTC
-  lib/               page reader, robots.txt, currency, categories, sizes, photos (with tests)
+  lib/               page reader, robots.txt, currency, categories, sizes, photos, savings (with tests)
 src/
   routes/            home list, the product page, Shops, Updates and the Add to Wishlist window
-  components/        cards, forms, moving products, photos, fragrance ranking, price charts
+  components/        cards, forms, Buying next, moving products, photos, fragrance ranking, price charts
   lib/               money formatting, list filters, chart math (with tests)
 docs/
   accessibility.md   the accessibility checklist the UI follows

@@ -237,6 +237,25 @@
     background: #090c0e;
   }
 
+  /* Money saved for one product. The paper neutral, because lime is for actions; green once it
+   * covers the price, always next to a check. The outline shows only in high contrast mode. */
+  .wishlist-savings {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 99px;
+    outline: 1px solid transparent;
+    background: #262c34;
+    box-shadow: inset 0 1px 2px #0008;
+  }
+  .wishlist-savings > div {
+    min-width: 8px;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(#f4f2ed, #cfccc5);
+    transition: width 300ms ease;
+  }
+  .wishlist-savings > [data-full] { background: linear-gradient(#b4f7bb, #74d97f); }
+
   .wishlist-photo {
     background: radial-gradient(ellipse at 40% 30%, #34383a, #1a1e21 85%);
     box-shadow: inset 0 1px 1px #ffffff16, 0 5px 14px #0003;

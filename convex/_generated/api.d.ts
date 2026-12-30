@@ -9,6 +9,7 @@
  */
 
 import type * as crons from "../crons.js";
+import type * as lib_buying from "../lib/buying.js";
 import type * as lib_categories from "../lib/categories.js";
 import type * as lib_currency from "../lib/currency.js";
 import type * as lib_lowest from "../lib/lowest.js";
@@ -43,6 +44,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   crons: typeof crons;
+  "lib/buying": typeof lib_buying;
   "lib/categories": typeof lib_categories;
   "lib/currency": typeof lib_currency;
   "lib/lowest": typeof lib_lowest;
