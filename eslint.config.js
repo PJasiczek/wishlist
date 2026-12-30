@@ -5,7 +5,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['.output', '.scratch', 'docs', 'convex/_generated', 'src/routeTree.gen.ts'] },
+  { ignores: ['.output', '.scratch', '.claude', 'docs', 'convex/_generated', 'src/routeTree.gen.ts'] },
   js.configs.recommended,
   tseslint.configs.strict,
   jsxA11y.flatConfigs.strict,
