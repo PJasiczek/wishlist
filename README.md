@@ -16,7 +16,7 @@
 
 [Features](#features) • [How it works](#how-it-works) • [Getting started](#getting-started) • [Project structure](#project-structure)
 
-<img src="docs/screenshots/list.png" alt="The wishlist with category shelves, price filters, and updates, category and sort menus. The sidebar bell shows 1 new price alert. The collection totals 10 154 PLN and each shelf shows its product count and total, such as Sport & outdoors with 2 products for 8998 PLN. Product cards show saved sizes, prices, price changes, whether the price updates automatically or by hand, and a handle for moving the card." width="800">
+<img src="docs/screenshots/list.png" alt="The wishlist with a Buying next section, category shelves, price filters, and updates, category and sort menus. Buying next has a form for adding money and one bar for three products: Salomon XT-6 with enough saved, ORBEA Terra H45 1X at 70% and a Playseat at 12%. The ORBEA is on show with 1799 PLN to go. The sidebar bell shows 1 new price alert. The collection totals 10 154 PLN and each shelf shows its product count and total, such as Sport & outdoors with 2 products for 8998 PLN. Product cards show saved sizes, prices, price changes, whether the price updates automatically or by hand, and a handle for moving the card." width="800">
 
 </div>
 
@@ -57,7 +57,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
   </tr>
 </table>
 
-<img src="docs/screenshots/list-filtered.png" alt="The Shoes category selected with the Price dropped filter and Biggest drop sort. The Shoes shelf totals 608 PLN and the Salomon XT-6 card shows EU 42, a five percent price drop and a manual price from 2 days ago." width="800">
+<img src="docs/screenshots/list-filtered.png" alt="Buying next above the collection, and the Shoes category selected with the Price dropped filter and Biggest drop sort. The Shoes shelf totals 608 PLN and the Salomon XT-6 card shows EU 42, a five percent price drop and a manual price from 2 days ago." width="800">
 
 ### Categories and sizes
 
