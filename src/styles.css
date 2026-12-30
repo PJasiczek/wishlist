@@ -99,6 +99,24 @@
       #090c0e;
   }
   h1, h2, h3, p, a { overflow-wrap: anywhere; }
+  /* One scrollbar everywhere: a 6px pill in a 14px gutter that is easier to grab than it looks.
+   * High contrast mode keeps the system one. Firefox can only set a width and colours. */
+  @media (forced-colors: none) {
+    ::-webkit-scrollbar { width: 14px; height: 14px; }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+    ::-webkit-scrollbar-button { display: none; }
+    ::-webkit-scrollbar-thumb {
+      min-width: 44px;
+      min-height: 44px;
+      border: 4px solid transparent;
+      border-radius: 99px;
+      background: var(--input) content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: var(--muted-foreground); }
+    @supports not selector(::-webkit-scrollbar) {
+      * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation: none !important;

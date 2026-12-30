@@ -97,6 +97,10 @@ frames **16 px**, and the product page photo uses `rounded-3xl`. Buttons, filter
 and range controls are pill shaped. Preserve the existing spacing rhythm:
 compact spacing inside controls, generous separation between page sections.
 
+Every scrollbar, on the page and inside dialogs, is the same thin pill in `input` on a transparent
+track, without arrows. It turns `muted-foreground` on hover. The rule is global in the stylesheet,
+so do not style scrollbars per component. High contrast mode keeps the system scrollbar.
+
 ## Brand and product imagery
 
 Brand assets live in [`public/`](public/). The shared header uses `logo.svg` at
