@@ -99,6 +99,24 @@
       #090c0e;
   }
   h1, h2, h3, p, a { overflow-wrap: anywhere; }
+  /* One scrollbar everywhere: a 6px pill in a 14px gutter that is easier to grab than it looks.
+   * High contrast mode keeps the system one. Firefox can only set a width and colours. */
+  @media (forced-colors: none) {
+    ::-webkit-scrollbar { width: 14px; height: 14px; }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+    ::-webkit-scrollbar-button { display: none; }
+    ::-webkit-scrollbar-thumb {
+      min-width: 44px;
+      min-height: 44px;
+      border: 4px solid transparent;
+      border-radius: 99px;
+      background: var(--input) content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: var(--muted-foreground); }
+    @supports not selector(::-webkit-scrollbar) {
+      * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation: none !important;
@@ -236,6 +254,25 @@
     border-radius: 50%;
     background: #090c0e;
   }
+
+  /* Money saved for one product. The paper neutral, because lime is for actions; green once it
+   * covers the price, always next to a check. The outline shows only in high contrast mode. */
+  .wishlist-savings {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 99px;
+    outline: 1px solid transparent;
+    background: #262c34;
+    box-shadow: inset 0 1px 2px #0008;
+  }
+  .wishlist-savings > div {
+    min-width: 8px;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(#f4f2ed, #cfccc5);
+    transition: width 300ms ease;
+  }
+  .wishlist-savings > [data-full] { background: linear-gradient(#b4f7bb, #74d97f); }
 
   .wishlist-photo {
     background: radial-gradient(ellipse at 40% 30%, #34383a, #1a1e21 85%);

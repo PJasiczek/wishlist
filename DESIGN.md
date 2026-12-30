@@ -97,6 +97,10 @@ frames **16 px**, and the product page photo uses `rounded-3xl`. Buttons, filter
 and range controls are pill shaped. Preserve the existing spacing rhythm:
 compact spacing inside controls, generous separation between page sections.
 
+Every scrollbar, on the page and inside dialogs, is the same thin pill in `input` on a transparent
+track, without arrows. It turns `muted-foreground` on hover. The rule is global in the stylesheet,
+so do not style scrollbars per component. High contrast mode keeps the system scrollbar.
+
 ## Brand and product imagery
 
 Brand assets live in [`public/`](public/). The shared header uses `logo.svg` at
@@ -197,6 +201,29 @@ In the offers list, Open stays in the row next to the one repair the offer may n
 or Replace link. Save to Shops, Try automatic checks and Remove are in a More actions menu. A shop
 that is already saved shows an “In Shops” link instead. Removing an offer moves focus to the
 Offers heading.
+
+### Buying next
+
+The section between the home introduction and the collection holds the products to buy, in
+buying order. It is based on variant C in
+[the buying mocks](docs/design/2026-12-30-buying-next/buying-next.html), with one change: money
+is saved for each product, not in one shared amount.
+
+- One form adds any amount to any product on the list. A leading minus takes money back, and
+  Undo reverses the last change.
+- Products are chosen in a modal with a search field, both when adding to the list and when
+  picking what the money is for. It searches names and shops, and ignores Polish diacritics.
+- One bar shows every product, variant D in
+  [the progress bar mocks](docs/design/2026-12-30-buying-next/progress-bar.html). Each product has
+  a line, as long as its share of the total price, that leads to its photo. The number and the
+  percent stand under it. Lines wrap when they no longer fit.
+- The fill is the paper neutral, since lime is for actions. With enough saved it turns
+  `price-down` green, and the photo gets a green outline and a check.
+- Each product's row repeats its line between the amount to go and the amount saved.
+- The first product that still needs money is always on show. The others are in a
+  [disclosure](#disclosures).
+- The amount to go is the lowest tracked price minus the savings, so it follows the price.
+- Taking a product off the list keeps its savings for when it is added again.
 
 ### Moving products
 

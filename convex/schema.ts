@@ -38,7 +38,10 @@ export default defineSchema({
     lowestEverPln: v.optional(v.number()),
     firstPln: v.optional(v.number()),
     targetPln: v.optional(v.number()), // alert when the lowest price reaches it
-  }).index('by_category', ['categoryId']),
+    // "Buying next": place on the list, lowest first. Unset when the product is not on it.
+    buyRank: v.optional(v.number()),
+    savedPln: v.optional(v.number()), // money set aside (grosze); kept when it leaves the list
+  }).index('by_category', ['categoryId']).index('by_buy_rank', ['buyRank']),
 
   // One row per shop page tracked for a product.
   offers: defineTable({
