@@ -70,7 +70,7 @@ export function ShopList({ search }: { search: ShopSearch }) {
           {options.map((option) => {
             const current = (view.category ?? 'all') === option.id
             return <li key={option.id}>
-              <Link to="/shops" search={toCategory(option.id)} aria-current={current ? 'page' : undefined}
+              <Link to="/shops" search={toCategory(option.id)} activeOptions={{ explicitUndefined: true }} aria-current={current ? 'page' : undefined}
                 className={cn('relative flex min-h-11 items-center justify-between gap-3 rounded-xl px-3.5 hover:bg-accent', current && "bg-accent font-semibold before:absolute before:inset-y-3 before:left-1 before:w-[3px] before:rounded-full before:bg-primary before:content-['']")}>
                 <span className="min-w-0 break-words">{option.name}</span>
                 <span className="tabular-nums text-sm text-muted-foreground">{option.count}</span>
