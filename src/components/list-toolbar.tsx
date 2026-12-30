@@ -30,6 +30,8 @@ export function ListToolbar({ search, counts, categories }: {
             key={filter}
             to="/"
             search={(prev) => ({ ...prev, filter: filter === 'all' ? undefined : filter })}
+            // Without this the router also marks All as current, whatever filter is on.
+            activeOptions={{ explicitUndefined: true }}
             aria-current={filter === current ? 'true' : undefined}
             className={cn(
               'wishlist-filter inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium',
