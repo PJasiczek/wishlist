@@ -131,9 +131,9 @@ The fetcher sends an honest User-Agent, makes one request per offer per day and 
 
 | Layer | Choice |
 | --- | --- |
-| App | [TanStack Start](https://tanstack.com/start) (React 19, Vite 8), TanStack Router and React Query |
+| App | [TanStack Start](https://tanstack.com/start) (React 19, Vite 8.4), TanStack Router and React Query |
 | UI | Tailwind CSS v4, shadcn/ui with Radix, Zalando Sans font, lucide icons |
-| Backend, database, cron | [Convex](https://convex.dev) with `@convex-dev/react-query` for SSR prefetch |
+| Backend, database, cron | [Convex](https://convex.dev) 1.52 with `@convex-dev/react-query` for SSR prefetch |
 | Exchange rates | [NBP Web API](https://api.nbp.pl/), table A |
 | Tests and lint | Vitest, ESLint with `jsx-a11y`, `tsc --noEmit` |
 
