@@ -16,7 +16,7 @@
 
 [Features](#features) • [How it works](#how-it-works) • [Getting started](#getting-started) • [Project structure](#project-structure)
 
-<img src="docs/screenshots/list.png" alt="The wishlist with a Buying next section, category shelves, price filters, and updates, category and sort menus. Buying next has a form for adding money and one bar for three products: Salomon XT-6 with enough saved, ORBEA Terra H45 1X at 70% and a Playseat at 12%. The ORBEA is on show with 1799 PLN to go. The sidebar bell shows 1 new price alert. The collection totals 10 154 PLN and each shelf shows its product count and total, such as Sport & outdoors with 2 products for 8998 PLN. Product cards show saved sizes, prices, price changes, whether the price updates automatically or by hand, and a handle for moving the card." width="800">
+<img src="docs/screenshots/list.png" alt="The wishlist with a Buying next section, category shelves, price filters, and updates, category and sort menus. Buying next has a form for adding money and one bar for three products: Salomon XT-6 with enough saved, ORBEA Terra H45 1X at 70% and a Playseat at 12%. The ORBEA is on show with 1799 PLN to go. The sidebar bell shows 1 new price alert. The collection totals 10 154 PLN and each shelf shows its product count and total, such as Sport & outdoors with 2 products for 8998 PLN. Product cards show saved sizes, prices, price changes, whether the price updates automatically or by hand, and a handle for moving the card. Two cards have a grey photo and a badge: the Accolade sweatpant is Out of stock, with a line saying it is in stock at zalando.pl for 599 PLN, and the Playseat says Link no longer works, last price from 24 Dec 2026." width="800">
 
 </div>
 
@@ -35,6 +35,7 @@ It runs for free. There is no paid price API, no account and no card on file. Th
 - **Daily price check.** A Convex cron runs at 04:00 UTC, refreshes NBP rates and re-reads every page-based offer on the main wishlist. Fragrance prices refresh only on demand.
 - **Price alerts.** The bell in the sidebar opens Updates (`/updates`). A check adds an alert when the lowest price drops by 5% or more, reaches the target price you set on the product page, or a product is back in stock. A drop of 50% or more asks you to check the price first, because it is often a misread page.
 - **Prices to check.** Updates also lists prices you keep yourself that are 14 days old, shops that couldn't be read 3 times in a row, and dead links, which you can replace there.
+- **Out of stock and dead links.** When you can't buy from the cheapest shop, the photo turns grey and a badge says "Out of stock" or "Link no longer works". If another shop has the product, the card names it with its price. The offer still counts toward the lowest price and the history. On the product page, **Replace link** swaps a dead link for a new one. A shop that doesn't publish its stock gets no badge.
 - **Automatic or manual.** Every card says how its price is updated and when, and why a manual one can't be automatic. After 3 failed daily checks in a row an offer becomes manual and its shop is no longer asked. **Try automatic checks**, in the offer's menu on the product page, switches it back if the page can be read. The **Updates** menu above the list filters it to automatic, not working or manual prices.
 - **Price history.** Each product page has a step chart with 30 days, 90 days and all-time ranges, the lowest and highest price, and a "Show data as a table" view. Your target price is drawn on the chart. The photo stays in view while you scroll through the price, the history and the offers.
 - **Buying next.** Pick the products you plan to buy with **Add from collection**, searching by name or shop, and put them in order. Add any amount to any of them and see how much is left to the current lowest price, for each product and for the whole list. The first product that still needs money stays in view with a link to its cheapest offer, the others are folded. Start an amount with a minus to take money back.
@@ -54,6 +55,14 @@ It runs for free. There is no paid price API, no account and no card on file. Th
   <tr>
     <td align="center">Price history read from the shop page</td>
     <td align="center">A shop that blocks reading, priced by hand</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/product-out-of-stock.png" alt="Accolade Straight Leg Sweatpant product page with a grey photo and an Out of stock badge on the photo, next to the 548 PLN price and on the aloyoga.com offer. The shop button says Open aloyoga.com instead of Buy. The second offer, zalando.pl at 599 PLN, says In stock."></td>
+    <td width="50%"><img src="docs/screenshots/product-dead-link.png" alt="Playseat Formula Instinct product page with a grey photo and a Link no longer works badge. Under the 2999 PLN price it says Last price from 24 Dec 2026, paste a new link to keep tracking it. Replace link is the main button, next to Open old link."></td>
+  </tr>
+  <tr>
+    <td align="center">Sold out at the cheapest shop, in stock at another</td>
+    <td align="center">A dead link, waiting for a new one</td>
   </tr>
 </table>
 
